@@ -32,7 +32,8 @@ export const people = sqliteTable(
 		updatedAt: now('updated_at')
 	},
 	(t) => [
-		uniqueIndex('people_external_id').on(t.externalId),
+		// IDs match ignoring case everywhere in the app, so the database enforces the same.
+		uniqueIndex('people_external_id').on(sql`lower(${t.externalId})`),
 		index('people_building').on(t.building),
 		index('people_last_name').on(t.lastName)
 	]

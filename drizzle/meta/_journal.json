@@ -36,6 +36,13 @@
       "when": 1797274378147,
       "tag": "0004_custom_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797275221401,
+      "tag": "0005_external_id_nocase",
+      "breakpoints": true
     }
   ]
 }

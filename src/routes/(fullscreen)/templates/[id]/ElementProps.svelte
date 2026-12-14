@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { segmented } from '#lib/actions/segmented.ts';
 	import { ELEMENT_LABELS, round, type Align } from '#lib/badge/edit.ts';
 	import { FIELD_KEYS, FONTS, ROTATIONS, type BadgeElement, type Rotation, type TextStyle } from '#lib/badge/types.ts';
 
@@ -91,14 +92,14 @@
 		</label>
 	</div>
 	<div class="f">Align
-		<div class="seg">
+		<div class="seg" use:segmented>
 			{#each ['left', 'center', 'right'] as const as a (a)}
 				<button class:on={s.align === a} aria-pressed={s.align === a} onclick={() => setStyle({ align: a })}>{a[0].toUpperCase() + a.slice(1)}</button>
 			{/each}
 		</div>
 	</div>
 	<div class="f">Rotate
-		<div class="seg">
+		<div class="seg" use:segmented>
 			{#each ROTATIONS as r (r)}
 				<button class:on={(s.rotate ?? 0) === r} aria-pressed={(s.rotate ?? 0) === r} onclick={() => setRotation(r)}>{ROTATION_LABELS[r]}</button>
 			{/each}
@@ -301,6 +302,9 @@
 		cursor: pointer;
 	}
 	.seg button.on {
+		color: var(--ink);
+	}
+	.seg:not(.pill) button.on {
 		background: #fff;
 		color: var(--ink);
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);

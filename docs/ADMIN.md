@@ -141,14 +141,40 @@ Settings are saved in that computer's browser. A different computer or browser n
 photos, prints, template and field changes, building assignments and backups. Filter by kind or by person, page back with
 **Older**, or **Download CSV** for a spreadsheet. Entries are never deleted.
 
-## Updating
+## Versions and updating
+
+The running version shows at the bottom of the sidebar (for example **Lanyard v0.2.0**) and at
+`/healthz`, which anyone on the network can read without signing in:
 
 ```sh
-git pull
-docker compose up -d --build
+curl http://localhost:3000/healthz
+# {"status":"ok","version":"0.2.0","commit":"3f2a9c1"}
 ```
 
-Migrations apply on start. Download a backup first (**Admin → Backup**).
+**Image tags** (`ghcr.io/thequib/lanyard`):
+
+| Tag | What it is |
+|---|---|
+| `0.2.0` | Exactly that release. Pin this for schools. |
+| `0.2` | The newest 0.2.x: bug fixes only, no new features |
+| `latest` | The newest release |
+| `edge`, `sha-3f2a9c1` | Unreleased builds from `main`, for testing |
+
+**To update:** download a backup first (**Admin → Backup**), change the tag on the `image:` line in
+`docker-compose.yml`, then:
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+Migrations apply on start. **To roll back,** put the old tag back and restore the backup you took:
+an older version can't read a database a newer one has migrated.
+
+**Making a release (maintainers):** `npm version patch` (or `minor`, `major`) bumps
+`package.json` and creates the tag, then `git push --follow-tags`. The **Release image** workflow
+checks, builds and pushes the image with its tags. It refuses a tag that doesn't match
+`package.json`.
 
 ## Backup and restore
 

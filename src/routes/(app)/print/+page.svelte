@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { notify, notifyError } from '#lib/notify.ts';
 	import { onMount } from 'svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
@@ -15,7 +16,6 @@
 	const f = $derived(data.filters);
 	const rows = $derived(data.results.rows);
 	let unselected = $state<Record<string, boolean>>({});
-	let status = $state<string | null>(null);
 	const selected = $derived(rows.filter((r) => !unselected[r.id]));
 	const allOn = $derived(selected.length === rows.length && rows.length > 0);
 	const n = (v: number) => v.toLocaleString();
@@ -38,7 +38,7 @@
 	onMount(() => {
 		const onMessage = (e: MessageEvent) => {
 			if (e.origin === location.origin && e.data?.type === 'lanyard:printed') {
-				status = 'Print logged';
+				notify('Print logged');
 				invalidateAll();
 			}
 		};
@@ -142,7 +142,6 @@
 				<div class="sum"><span>{plural(selected.length, 'badge', 'badges')}</span>{#if selected.some((r) => !r.photoId)}<span class="warn">{n(selected.filter((r) => !r.photoId).length)} without a photo</span>{/if}</div>
 				<button class="btn primary big" disabled={selected.length === 0}>Print {plural(selected.length, 'badge', 'badges')}</button>
 				<p class="muted small">Opens a print page with the print dialog.</p>
-				{#if status}<p class="ok" role="status">{status}</p>{/if}
 			</form>
 			<PrintSettingsCard />
 		</aside>
@@ -306,11 +305,6 @@
 		justify-content: center;
 		padding: 12px;
 		font-size: 15px;
-	}
-	.ok {
-		color: var(--accent-ink);
-		font-weight: 700;
-		margin: 0;
 	}
 	/* Narrow screens: the print button stays pinned to the bottom. */
 	@media (max-width: 1023px) {

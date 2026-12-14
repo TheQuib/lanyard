@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { notify, notifyError } from '#lib/notify.ts';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import BulkEdit from './BulkEdit.svelte';
@@ -15,7 +16,6 @@
 	let picked = $state<Set<string>>(new Set());
 	let allMatching = $state(false);
 	let editing = $state(false);
-	let message = $state<string | null>(null);
 	$effect.pre(() => {
 		void data.filters;
 		picked = new Set();
@@ -45,16 +45,14 @@
 	}
 	const afterBulk: SubmitFunction = () => async ({ result, update }) => {
 		if (result.type === 'success') {
-			message = String(result.data?.bulkDone ?? 'Done.');
+			notify(String(result.data?.bulkDone ?? 'Done.'));
 			editing = false;
 			clearPick();
 			await invalidateAll();
 		} else await update({ reset: false });
 	};
 	$effect(() => {
-		if (!message) return;
-		const t = setTimeout(() => (message = null), 5000);
-		return () => clearTimeout(t);
+		if (form?.bulkError) notifyError(String(form.bulkError));
 	});
 
 	const f = $derived(data.filters);
@@ -143,8 +141,6 @@
 				</a>
 			</form>
 
-			{#if message}<p class="flash" role="status">{message}</p>{/if}
-			{#if form?.bulkError}<p class="flash error" role="alert">{form.bulkError}</p>{/if}
 
 			{#if data.canBulk && pickedCount > 0}
 				<div class="bulkbar" role="region" aria-label="Selected people">
@@ -314,18 +310,6 @@
 	}
 	.spacer {
 		flex: 1;
-	}
-	.flash {
-		margin: 0;
-		padding: 10px 14px;
-		border-radius: 10px;
-		background: var(--accent-soft);
-		color: var(--accent-ink);
-		font-weight: 600;
-	}
-	.flash.error {
-		background: #fdecec;
-		color: #9b1c1c;
 	}
 	.pick {
 		display: flex;

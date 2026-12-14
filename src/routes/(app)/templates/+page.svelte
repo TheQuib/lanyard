@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { notify, notifyError } from '#lib/notify.ts';
 	import { enhance } from '$app/forms';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import Badge from '#lib/components/Badge.svelte';
@@ -9,6 +10,11 @@
 		{ type: 'student' as const, label: 'Students', items: data.templates.filter((t) => t.personType === 'student') },
 		{ type: 'staff' as const, label: 'Staff', items: data.templates.filter((t) => t.personType === 'staff') }
 	]);
+	// Action results show as toasts.
+	$effect(() => {
+		if (form && 'ok' in form) notify(String(form.ok));
+		if (form && 'error' in form) notifyError(String(form.error));
+	});
 </script>
 
 <PageHeader title="Templates" subtitle="Badges print with the default template for students and for staff. Open a template to change who it’s for.">
@@ -17,8 +23,6 @@
 	{/snippet}
 </PageHeader>
 
-{#if form && 'error' in form}<p class="error" role="alert">{form.error}</p>{/if}
-{#if form && 'ok' in form}<p class="ok" role="status">{form.ok}</p>{/if}
 
 
 
@@ -40,7 +44,6 @@
 						<span class="tag">Default</span>
 					{:else}
 						<form method="POST" action="?/makeDefault" use:enhance><input type="hidden" name="id" value={t.id} /><button class="btn small">Make default</button></form>
-						<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(`Delete ${t.name}?`)) cancel(); }}><input type="hidden" name="id" value={t.id} /><button class="btn small danger">Delete</button></form>
 					{/if}
 				</div>
 			</article>
@@ -97,8 +100,12 @@
 	}
 	.row {
 		display: flex;
-		gap: 8px;
+		flex-wrap: wrap;
+		gap: 6px;
 		align-items: center;
+	}
+	.row .btn {
+		white-space: nowrap;
 	}
 	.tag {
 		font-size: 12px;
@@ -108,15 +115,5 @@
 	.btn.small {
 		padding: 5px 10px;
 		font-size: 12px;
-	}
-	.danger {
-		color: #9b1c1c;
-	}
-	.error {
-		color: #9b1c1c;
-	}
-	.ok {
-		color: var(--accent-ink);
-		font-weight: 600;
 	}
 </style>

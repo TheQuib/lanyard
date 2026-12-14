@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { notify, notifyError } from '#lib/notify.ts';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import PageHeader from '#lib/components/PageHeader.svelte';
@@ -25,8 +26,6 @@
 	let savedId = $state('');
 	let saveName = $state('');
 	let fileError = $state<string | null>(null);
-	let error = $state<string | null>(null);
-	let notice = $state<string | null>(null);
 	let busy = $state<'preview' | 'apply' | null>(null);
 	let preview = $state<{ key: string; result: ImportPreview } | null>(null);
 	let imported = $state<{ added: number; updated: number; deactivated: number; skipped: number } | null>(null);
@@ -49,7 +48,7 @@
 	async function onFile(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
 		const picked = input.files?.[0];
-		fileError = error = notice = null;
+		fileError = null;
 		imported = null;
 		if (!picked) return;
 		try {
@@ -84,7 +83,6 @@
 
 	function reset() {
 		file = mapping = preview = imported = null;
-		error = notice = null;
 		full = false;
 	}
 
@@ -92,13 +90,12 @@
 		const action = submitter?.getAttribute('formaction')?.includes('apply') ? 'apply' : 'preview';
 		const key = inputKey;
 		busy = action;
-		error = notice = null;
 		return async ({ result }) => {
 			busy = null;
 			if (result.type === 'failure') {
-				error = String(result.data?.error ?? "That didn't work. Try again.");
+				notifyError(String(result.data?.error ?? "That didn't work. Try again."));
 			} else if (result.type === 'error') {
-				error = "That didn't work. Try again.";
+				notifyError("That didn't work. Try again.");
 			} else if (result.type === 'success') {
 				if (result.data?.preview) preview = { key, result: result.data.preview as ImportPreview };
 				if (result.data?.imported) {
@@ -112,16 +109,15 @@
 	};
 
 	const submitMapping: SubmitFunction = () => {
-		error = notice = null;
 		return async ({ result }) => {
-			if (result.type === 'failure') error = String(result.data?.mappingError ?? "Couldn't save. Try again.");
+			if (result.type === 'failure') notifyError(String(result.data?.mappingError ?? "Couldn't save. Try again."));
 			if (result.type === 'success') {
 				if (result.data?.mappingSaved) {
-					notice = `Saved “${result.data.mappingSaved}”.`;
+					notify(`Saved “${result.data.mappingSaved}”`);
 					savedId = String(result.data.mappingId);
 				}
 				if (result.data?.mappingDeleted) {
-					notice = 'Deleted.';
+					notify('Mapping deleted');
 					savedId = '';
 				}
 				await invalidateAll();
@@ -129,11 +125,6 @@
 		};
 	};
 
-	$effect(() => {
-		if (!notice) return;
-		const t = setTimeout(() => (notice = null), 4000);
-		return () => clearTimeout(t);
-	});
 
 	/** Photo file name → ID, from the data file's photo column, so photos named anything still match. */
 	let photoMap = $state<Record<string, string> | null>(null);
@@ -352,8 +343,6 @@
 	{/if}
 {/if}
 
-{#if error}<p class="toast error" role="alert">{error}</p>{/if}
-{#if notice}<p class="toast" role="status">{notice}</p>{/if}
 
 <section class="card">
 	<h2><span class="num">{data.canImportPeople ? 4 : 1}</span> Photos</h2>
@@ -646,22 +635,5 @@
 	.error {
 		color: #9b1c1c;
 		margin: 0;
-	}
-	.toast {
-		position: fixed;
-		bottom: 20px;
-		left: 50%;
-		transform: translateX(-50%);
-		margin: 0;
-		padding: 10px 16px;
-		border-radius: 8px;
-		background: var(--ink);
-		color: #fff;
-		font-weight: 600;
-		max-width: calc(100vw - 32px);
-	}
-	.toast.error {
-		background: #9b1c1c;
-		color: #fff;
 	}
 </style>

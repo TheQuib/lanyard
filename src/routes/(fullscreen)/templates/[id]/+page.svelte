@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { segmented } from '#lib/actions/segmented.ts';
+	import { notify, notifyError } from '#lib/notify.ts';
 	import { onMount, untrack } from 'svelte';
 	import { beforeNavigate, invalidateAll } from '$app/navigation';
 	import { deserialize, enhance } from '$app/forms';
@@ -27,7 +29,6 @@
 	let snapOn = $state(true);
 	let showGrid = $state(false);
 	let saving = $state(false);
-	let message = $state<{ text: string; error?: boolean } | null>(null);
 	let stageW = $state(800);
 	let stageH = $state(600);
 	let dragging = $state(false);
@@ -211,7 +212,7 @@
 	let cardEl = $state<HTMLDivElement>();
 	let marquee = $state<{ x0: number; y0: number; x1: number; y1: number; add: string[] } | null>(null);
 	function startMarquee(e: PointerEvent) {
-		if (e.button !== 0 || !cardEl || (e.target as Element).closest('.toolbar, .message, .caption')) return;
+		if (e.button !== 0 || !cardEl || (e.target as Element).closest('.toolbar, .caption')) return;
 		const r = cardEl.getBoundingClientRect();
 		const x = (e.clientX - r.left) / scale;
 		const y = (e.clientY - r.top) / scale;
@@ -328,10 +329,7 @@
 		}
 	}
 
-	function flash(text: string, error = false) {
-		message = { text, error };
-		if (!error) setTimeout(() => message?.text === text && (message = null), 2500);
-	}
+	const flash = (text: string, error = false) => (error ? notifyError(text) : notify(text));
 
 	async function save() {
 		if (saving) return;
@@ -400,7 +398,7 @@
 			<input class="name" bind:value={name} aria-label="Template name" maxlength="80" />
 			<span class="muted">{tpl.orientation === 'portrait' ? 'Portrait' : 'Landscape'} · CR80 · {personType === 'student' ? 'Students' : 'Staff'}{data.isDefault ? ' · Default' : ''}</span>
 		</div>
-		<div class="seg" role="group" aria-label="Side">
+		<div class="seg" use:segmented role="group" aria-label="Side">
 			<button class:on={side === 'front'} aria-pressed={side === 'front'} onclick={() => ((side = 'front'), (picked = []))}>Front</button>
 			<button class:on={side === 'back'} aria-pressed={side === 'back'} disabled={!tpl.back} onclick={() => ((side = 'back'), (picked = []))}>Back</button>
 		</div>
@@ -502,7 +500,6 @@
 				</div>
 				<p class="caption muted">{card.width} × {card.height} in · Drag to move, drag empty space to select several, Alt turns snapping off{#if selected?.type === 'photo'}, Shift frees the photo shape{/if}</p>
 			{/if}
-			{#if message}<p class="message" class:error={message.error} role={message.error ? 'alert' : 'status'}>{message.text}</p>{/if}
 		</section>
 
 		<aside class="right">
@@ -513,7 +510,7 @@
 				</div>
 				<div class="f">
 					Line up with each other
-					<div class="seg wide aligns">
+					<div class="seg wide aligns" use:segmented>
 						<button onclick={() => alignPicked('left')} title="Left edges">⇤</button>
 						<button onclick={() => alignPicked('hcenter')} title="Centers across">↔</button>
 						<button onclick={() => alignPicked('right')} title="Right edges">⇥</button>
@@ -545,21 +542,21 @@
 				</div>
 				<fieldset>
 					<legend>For</legend>
-					<div class="seg wide">
+					<div class="seg wide" use:segmented>
 						<button class:on={personType === 'student'} aria-pressed={personType === 'student'} disabled={data.isDefault && data.personType !== 'student'} onclick={() => setPersonType('student')}>Students</button>
 						<button class:on={personType === 'staff'} aria-pressed={personType === 'staff'} disabled={data.isDefault && data.personType !== 'staff'} onclick={() => setPersonType('staff')}>Staff</button>
 					</div>
 					{#if data.isDefault}
 						<p class="muted small">Default for {data.personType === 'student' ? 'students' : 'staff'}: every {data.personType === 'student' ? 'student' : 'staff'} badge prints with it. To switch who it's for, make another template their default first.</p>
 					{:else}
-						<form method="POST" action="?/makeDefault" use:enhance={() => async ({ result }) => { if (result.type === 'success') { flash(`Now the default for ${personType === 'student' ? 'students' : 'staff'}`); await invalidateAll(); } }}>
+						<form class="makedefault" method="POST" action="?/makeDefault" use:enhance={() => async ({ result }) => { if (result.type === 'success') { flash(`Now the default for ${personType === 'student' ? 'students' : 'staff'}`); await invalidateAll(); } }}>
 							<button class="btn small" disabled={dirty} title={dirty ? 'Save first' : undefined}>Make default for {personType === 'student' ? 'students' : 'staff'}</button>
 						</form>
 					{/if}
 				</fieldset>
 				<fieldset>
 					<legend>Orientation</legend>
-					<div class="seg wide">
+					<div class="seg wide" use:segmented>
 						<button class:on={tpl.orientation === 'portrait'} onclick={() => setOrientation('portrait')}>Portrait</button>
 						<button class:on={tpl.orientation === 'landscape'} onclick={() => setOrientation('landscape')}>Landscape</button>
 					</div>
@@ -686,6 +683,9 @@
 		cursor: pointer;
 	}
 	.seg button.on {
+		color: var(--ink);
+	}
+	.seg:not(.pill) button.on {
 		background: #fff;
 		color: var(--ink);
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
@@ -780,6 +780,13 @@
 	.btn.small {
 		padding: 5px 12px;
 		font-size: 12px;
+	}
+	.makedefault {
+		margin-top: 10px;
+	}
+	.makedefault .btn {
+		width: 100%;
+		justify-content: center;
 	}
 	.tplactions {
 		display: flex;
@@ -972,19 +979,6 @@
 	}
 	.caption {
 		margin: 14px 0 auto;
-	}
-	.message {
-		position: absolute;
-		bottom: 16px;
-		background: var(--ink);
-		color: #fff;
-		padding: 8px 14px;
-		border-radius: 8px;
-		font-weight: 600;
-		margin: 0;
-	}
-	.message.error {
-		background: #9b1c1c;
 	}
 	.eyebrow {
 		font-size: 11px;

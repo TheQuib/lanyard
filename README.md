@@ -93,9 +93,14 @@ Point your reverse proxy at port 3000 (change the published port in `docker-comp
 needed), then start it:
 
 ```sh
-docker compose up -d --build
+docker compose up -d
 docker compose logs -f lanyard
 ```
+
+`docker-compose.yml` runs a pinned release image, `ghcr.io/thequib/lanyard:<version>`. The image is
+private while the repository is: on the Docker host, sign in once with a GitHub token that has
+`read:packages` (`docker login ghcr.io -u <github-user>`). To build from source instead, swap
+`image:` for `build: .` as the comment in the file shows, and run `docker compose up -d --build`.
 
 The container won't start if a required value is missing, and the log says which one. Open
 `PUBLIC_URL` and sign in with an account in the Admin group.

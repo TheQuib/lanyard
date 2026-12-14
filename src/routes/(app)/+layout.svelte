@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { COMMIT, VERSION, VERSION_LABEL } from '#lib/version.ts';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { APP_NAME } from '#lib/config.ts';
@@ -112,6 +113,7 @@
 				</button>
 			</form>
 		</div>
+		<p class="version" title={COMMIT ? `Lanyard ${VERSION}, built from ${COMMIT}` : `Lanyard ${VERSION}`}>Lanyard {VERSION_LABEL}</p>
 	</nav>
 
 	<main class="content">
@@ -195,6 +197,12 @@
 		font-size: 14px;
 		font-weight: 500;
 		color: var(--ink);
+	}
+	.version {
+		margin: 10px 8px 0;
+		font-size: 11px;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
 	}
 	.me {
 		display: flex;

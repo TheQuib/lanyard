@@ -4,8 +4,14 @@
 services:
   lanyard:
     container_name: lanyard
-    build: .
-    image: lanyard:latest
+    # Pin a release so updates only happen when you change this line.
+    #   0.1.0  exactly this release
+    #   0.1    this release plus later 0.1.x fixes
+    #   latest newest release (not recommended for schools)
+    # Releases: https://github.com/TheQuib/lanyard/releases
+    image: ghcr.io/thequib/lanyard:0.1.0
+    # To build from this checkout instead, comment out image above and uncomment:
+    # build: .
     restart: unless-stopped
     env_file: .env
     ports:

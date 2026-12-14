@@ -18,7 +18,8 @@
     "arctic": "^3.7.0",
     "better-sqlite3": "^13.2.0",
     "bwip-js": "^4.11.4",
-    "drizzle-orm": "^0.45.4"
+    "drizzle-orm": "^0.45.4",
+    "svelte-sonner": "^1.2.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

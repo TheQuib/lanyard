@@ -15,7 +15,7 @@ export const init: ServerInit = async () => {
 };
 
 /** Paths reachable without signing in. */
-const PUBLIC_PATHS = ['/signin', '/auth/'];
+const PUBLIC_PATHS = ['/signin', '/auth/', '/healthz'];
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;

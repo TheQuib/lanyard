@@ -2,7 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { toBadgeData } from '#lib/badge/data.ts';
 import { requireRole } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
-import { createTemplate, deleteTemplate, duplicateTemplate, listTemplates, setDefaultTemplate, toBadgeTemplate } from '#lib/server/templates.ts';
+import { createTemplate, duplicateTemplate, listTemplates, setDefaultTemplate, toBadgeTemplate } from '#lib/server/templates.ts';
 import { samplePeople } from '#lib/server/template-samples.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -30,11 +30,5 @@ export const actions: Actions = {
 		const user = requireRole(locals, 'admin');
 		await setDefaultTemplate(getPlatform(), user, String((await request.formData()).get('id')));
 		return { ok: 'Default changed' };
-	},
-	delete: async ({ request, locals }) => {
-		const user = requireRole(locals, 'admin');
-		const problem = await deleteTemplate(getPlatform(), user, String((await request.formData()).get('id')));
-		if (problem) return fail(400, { error: problem });
-		return { ok: 'Deleted' };
 	}
 };

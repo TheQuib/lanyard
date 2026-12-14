@@ -1,10 +1,14 @@
 <script lang="ts">
+	import { notify, notifyError } from '#lib/notify.ts';
 	import { enhance } from '$app/forms';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import PersonForm from '#lib/components/PersonForm.svelte';
 
 	let { data, form } = $props();
 	const fmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+	$effect(() => {
+		if (form && 'photoError' in form) notifyError(String(form.photoError));
+	});
 </script>
 
 <PageHeader title="Edit {data.name}" />
@@ -43,7 +47,6 @@
 			{/each}
 		</ul>
 	{/if}
-	{#if form && 'photoError' in form}<p class="error" role="alert">{form.photoError}</p>{/if}
 </section>
 
 <style>
@@ -109,8 +112,5 @@
 		font-size: 11px;
 		margin: 0;
 		text-align: center;
-	}
-	.error {
-		color: #9b1c1c;
 	}
 </style>

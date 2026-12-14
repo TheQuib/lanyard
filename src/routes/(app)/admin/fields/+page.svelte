@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { notify, notifyError } from '#lib/notify.ts';
 	import { enhance } from '$app/forms';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import AdminTabs from '#lib/components/AdminTabs.svelte';
@@ -17,13 +18,16 @@
 		queueMicrotask(() => reorderForm?.requestSubmit());
 	}
 	const byId = $derived(new Map(data.fields.map((f) => [f.id, f])));
+	// Action results show as toasts.
+	$effect(() => {
+		if (form && 'ok' in form) notify(String(form.ok));
+		if (form && 'error' in form) notifyError(String(form.error));
+	});
 </script>
 
 <PageHeader title="Admin" subtitle="Extra fields every person can have, students and staff alike." />
 <AdminTabs />
 
-{#if form && 'error' in form}<p class="error" role="alert">{form.error}</p>{/if}
-{#if form && 'ok' in form}<p class="ok" role="status">{form.ok}</p>{/if}
 
 <section class="card">
 	<form method="POST" action="?/add" class="add" use:enhance>
@@ -163,12 +167,5 @@
 	}
 	.small {
 		font-size: 12px;
-	}
-	.error {
-		color: #9b1c1c;
-	}
-	.ok {
-		color: var(--accent-ink);
-		font-weight: 600;
 	}
 </style>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ELEMENT_LABELS, round, type Align } from '#lib/badge/edit.ts';
-	import { FIELD_KEYS, FONTS, type BadgeElement, type TextStyle } from '#lib/badge/types.ts';
+	import { FIELD_KEYS, FONTS, ROTATIONS, type BadgeElement, type Rotation, type TextStyle } from '#lib/badge/types.ts';
 
 	let {
 		el,
@@ -27,6 +27,16 @@
 		...Object.entries(FIELD_KEYS).map(([value, label]) => ({ value, label })),
 		...customFields.map((k) => ({ value: `custom:${k}`, label: k }))
 	]);
+
+	/** Turning between flat and sideways swaps the box's width and height around its centre. */
+	function setRotation(r: Rotation) {
+		if (!('style' in el)) return;
+		const was = el.style.rotate ?? 0;
+		const flip = (was % 180 === 0) !== (r % 180 === 0);
+		const box = flip ? { x: round(el.x + el.w / 2 - el.h / 2), y: round(el.y + el.h / 2 - el.w / 2), w: el.h, h: el.w } : {};
+		onchange({ ...box, style: { ...el.style, rotate: r } } as Partial<BadgeElement>);
+	}
+	const ROTATION_LABELS: Record<Rotation, string> = { 0: 'None', 90: '90° ↻', 180: '180°', 270: '90° ↺' };
 
 	const setStyle = (patch: Partial<TextStyle>) => {
 		if ('style' in el) onchange({ style: { ...el.style, ...patch } } as Partial<BadgeElement>);
@@ -84,6 +94,13 @@
 		<div class="seg">
 			{#each ['left', 'center', 'right'] as const as a (a)}
 				<button class:on={s.align === a} aria-pressed={s.align === a} onclick={() => setStyle({ align: a })}>{a[0].toUpperCase() + a.slice(1)}</button>
+			{/each}
+		</div>
+	</div>
+	<div class="f">Rotate
+		<div class="seg">
+			{#each ROTATIONS as r (r)}
+				<button class:on={(s.rotate ?? 0) === r} aria-pressed={(s.rotate ?? 0) === r} onclick={() => setRotation(r)}>{ROTATION_LABELS[r]}</button>
 			{/each}
 		</div>
 	</div>

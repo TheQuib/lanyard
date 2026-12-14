@@ -42,7 +42,15 @@ export interface TextStyle {
 	uppercase: boolean;
 	/** Shrink the font (down to half size) so long values fit the box width. */
 	shrink: boolean;
+	/**
+	 * Quarter turns clockwise. At 90 and 270 the text runs along the box's height,
+	 * so a tall thin box holds vertical text. Missing means 0.
+	 */
+	rotate?: Rotation;
 }
+
+export const ROTATIONS = [0, 90, 180, 270] as const;
+export type Rotation = (typeof ROTATIONS)[number];
 
 interface Box {
 	id: string;

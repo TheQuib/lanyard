@@ -152,6 +152,7 @@
 	}
 	const hasPhotoColumn = $derived(targets.includes('photo'));
 
+	const when = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 	const n = (v: number) => v.toLocaleString();
 	const doneSummary = (r: NonNullable<typeof imported>) =>
 		[
@@ -366,7 +367,44 @@
 	{/key}
 </section>
 
+<section class="card history">
+	<div class="title-row">
+		<h2>Recent imports</h2>
+		{#if data.canImportPeople}<a class="small" href="/admin/audit?group=imports">Full history</a>{/if}
+	</div>
+	{#if data.history.length === 0}
+		<p class="muted">Nothing imported yet.</p>
+	{:else}
+		<ul class="hist">
+			{#each data.history as h (h.id)}
+				<li><span class="muted when">{when.format(new Date(h.at))}</span><span class="who">{h.who}</span><span>{h.what}</span></li>
+			{/each}
+		</ul>
+	{/if}
+</section>
+
 <style>
+	.hist {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font-size: 13px;
+	}
+	.hist li {
+		display: grid;
+		grid-template-columns: 130px 120px 1fr;
+		gap: 4px 12px;
+		padding: 8px 0;
+		border-top: 1px solid var(--border);
+	}
+	.hist .who {
+		font-weight: 600;
+	}
+	@media (max-width: 600px) {
+		.hist li {
+			grid-template-columns: 1fr;
+		}
+	}
 	.light {
 		font-weight: 400;
 		font-size: 13px;

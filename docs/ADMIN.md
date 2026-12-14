@@ -43,6 +43,9 @@ check the choices, then save them under a name to reuse next time.
 (when you imported one just before), otherwise by a file name that is the person's ID
 (`240318.jpg`). The preview lists anything that didn't match.
 
+**Recent imports** at the bottom of the Import page lists the last 15 imports with who ran them
+and what changed. **Full history** opens the audit log filtered to imports.
+
 **Year rollover:** import the new full export with **This file lists everyone**, then use bulk
 edit on **People** for anything the export doesn't carry (for example, tick grade 9 and set the
 building).
@@ -93,6 +96,8 @@ Operators can only change people in their buildings. Every bulk change is in the
 - Fonts are limited to Inter, Arial, Georgia and Courier New so badges look the same on every PC.
 - Logos are stored inside the template (PNG or JPEG, up to about 500 KB).
 - The district's return address and phone on the badge back are plain text in the template.
+- Text and data fields can be turned 90° either way or 180° (**Rotate** in the text properties),
+  for example a vertical grade or year along the edge of the badge.
 
 ## Printing
 

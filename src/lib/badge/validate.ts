@@ -1,4 +1,4 @@
-import { cardSize, FIELD_KEYS, FONTS, type BadgeElement, type BadgeSide, type BadgeTemplate, type TextStyle } from './types.ts';
+import { cardSize, FIELD_KEYS, FONTS, ROTATIONS, type BadgeElement, type BadgeSide, type BadgeTemplate, type TextStyle } from './types.ts';
 
 export class TemplateError extends Error {}
 
@@ -34,7 +34,8 @@ function style(v: unknown): TextStyle {
 		align: oneOf(s.align, ['left', 'center', 'right'] as const, 'center'),
 		letterSpacing: num(s.letterSpacing, -0.1, 0.5, 0),
 		uppercase: bool(s.uppercase),
-		shrink: s.shrink !== false
+		shrink: s.shrink !== false,
+		...(ROTATIONS.includes(s.rotate as never) && s.rotate !== 0 ? { rotate: s.rotate as TextStyle['rotate'] } : {})
 	};
 }
 

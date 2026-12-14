@@ -64,7 +64,7 @@ Map Entra group object IDs to roles with environment variables.
 - Drag on empty canvas (or Shift-click) to select several elements; move, nudge, line up or delete them together.
 - Reorder layers by dragging them in the Layers list.
 - New templates start blank by default, or as a copy of an existing one.
-- Text: font, size, weight, color, alignment, auto-shrink to fit.
+- Text: font, size, weight, color, alignment, auto-shrink to fit, and quarter-turn rotation (90° either way or 180°) for vertical text.
 - Live preview with sample or real person data.
 - Render every card as SVG. The same renderer is used for preview and print.
 
@@ -127,7 +127,7 @@ One **Import** page in the sidebar (people data for admins, photos for operators
 - **Photos:** a zip or loose images. Matched by the data file's photo column, then by ID file names. Optionally only fill in missing photos. Earlier photos are kept.
 - Year rollover is a normal full import plus bulk edit on People (for example, select a grade and change building).
 
-Still open: a past-imports list (the audit log has them today).
+- **Recent imports:** the last 15 people and photo imports (who, when, counts) at the bottom of the page, linked to the full history in the audit log.
 
 ## Out of scope for v1
 

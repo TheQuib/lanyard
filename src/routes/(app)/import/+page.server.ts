@@ -2,7 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { asc, eq } from 'drizzle-orm';
 import { knownBuildings } from '#lib/server/roster/buildings.ts';
 import { mappingProblems, parseMapping } from '#lib/roster/mapping.ts';
-import { audit } from '#lib/server/audit.ts';
+import { audit, listAudit } from '#lib/server/audit.ts';
 import { importMappings } from '#lib/server/db/schema.ts';
 import { requireRole } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
@@ -13,13 +13,14 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ locals }) => {
 	const user = requireRole(locals, 'operator');
 	// Operators import photos only; people data is admin-only.
-	if (user.role !== 'admin') return { canImportPeople: false, mappings: [], buildings: [] };
 	const { db } = getPlatform();
+	const history = (await listAudit(db, { group: 'imports', userId: null, before: null }, 15)).entries;
+	if (user.role !== 'admin') return { canImportPeople: false, mappings: [], buildings: [], history };
 	const [mappings, buildings] = await Promise.all([
 		db.select({ id: importMappings.id, name: importMappings.name, mapping: importMappings.mapping }).from(importMappings).orderBy(asc(importMappings.name)),
 		knownBuildings(db)
 	]);
-	return { canImportPeople: true, mappings, buildings };
+	return { canImportPeople: true, mappings, buildings, history };
 };
 
 async function readForm(request: Request) {

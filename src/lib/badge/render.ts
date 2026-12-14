@@ -53,6 +53,15 @@ function textEl(el: BadgeElement & { style: TextStyle }, raw: string, measure: M
 	const s = el.style;
 	const text = s.uppercase ? raw.toUpperCase() : raw;
 	if (!text) return '';
+	const turn = s.rotate ?? 0;
+	if (turn) {
+		// Lay the text out in an unturned box around the same centre, then turn it into place.
+		const sideways = turn === 90 || turn === 270;
+		const cx = el.x + el.w / 2, cy = el.y + el.h / 2;
+		const lw = sideways ? el.h : el.w, lh = sideways ? el.w : el.h;
+		const flat = { ...el, x: cx - lw / 2, y: cy - lh / 2, w: lw, h: lh, style: { ...s, rotate: 0 as const } };
+		return `<g transform="rotate(${turn} ${n(cx * DPI)} ${n(cy * DPI)})">${textEl(flat, raw, measure)}</g>`;
+	}
 	const x = el.x * DPI;
 	const w = el.w * DPI;
 	const { size, squeeze } = layoutText(text, s, w, measure);

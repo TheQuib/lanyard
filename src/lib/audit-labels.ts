@@ -1,7 +1,8 @@
 /** Plain-language names for audit log actions, grouped for filtering. */
 export const AUDIT_GROUPS = {
 	people: { label: 'People and imports', actions: ['person_create', 'person_update', 'roster_import', 'people_bulk_active'] },
-	photos: { label: 'Photos', actions: ['photo_save', 'photo_set_current'] },
+	photos: { label: 'Photos', actions: ['photo_save', 'photo_set_current', 'photo_import'] },
+	imports: { label: 'Imports', actions: ['roster_import', 'photo_import'] },
 	print: { label: 'Printing', actions: ['print'] },
 	templates: { label: 'Templates', actions: ['template_create', 'template_save', 'template_default', 'template_delete'] },
 	access: { label: 'Sign-in and users', actions: ['sign_in', 'sign_in_denied', 'sign_out', 'user_buildings'] },
@@ -24,7 +25,9 @@ export function describeAudit(action: string, details: Details, target: string |
 		case 'person_update':
 			return Array.isArray(d.fields) && d.fields.length ? `Edited ${who}: ${d.fields.join(', ')}` : `Edited ${who}`;
 		case 'roster_import':
-			return `Imported a roster: ${plural(d.added, 'added', 'added')}, ${plural(d.updated, 'updated', 'updated')}, ${plural(d.deactivated, 'marked inactive', 'marked inactive')}`;
+			return `Imported people${d.file ? ` from ${String(d.file)}` : ''}: ${plural(d.added, 'added', 'added')}, ${plural(d.updated, 'updated', 'updated')}, ${plural(d.deactivated, 'marked inactive', 'marked inactive')}${d.full ? ' (full list)' : ''}`;
+		case 'photo_import':
+			return `Imported photos: ${plural(d.saved, 'saved', 'saved')}${d.skipped ? `, ${plural(d.skipped, 'skipped (already had one)', 'skipped (already had one)')}` : ''}${d.failed ? `, ${plural(d.failed, 'failed', 'failed')}` : ''}${d.unmatched ? `, ${plural(d.unmatched, 'not matched', 'not matched')}` : ''}`;
 		case 'photo_save':
 			return `Saved a photo for ${who}${d.source === 'bulk' ? ' (bulk upload)' : ''}`;
 		case 'photo_set_current':

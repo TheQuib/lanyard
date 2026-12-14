@@ -107,6 +107,11 @@
 		};
 		await Promise.all([worker(), worker(), worker()]);
 		phase = 'done';
+		await fetch('/import/photos-log', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ saved: results.saved, skipped: results.skipped, failed: results.failed.length, unmatched: notFound.length + notAllowed.length })
+		}).catch(() => {});
 		await invalidateAll();
 	}
 

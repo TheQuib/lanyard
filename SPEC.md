@@ -109,8 +109,19 @@ docker-compose.yml        # Example with /data volume, no proxy-specific config
 5. Template designer.
 6. Batch printing, print log, reprint reasons.
 7. Audit log, backup download, admin docs.
+8. Data import hub: one Import page for roster updates, new-student adds, year rollover and photo updates (see below).
 
 Stop after each step, summarize what changed and list anything that needs a decision.
+
+## Data import hub (step 8)
+
+One **Import** page, admin only, with one card per job. Every job follows the same steps: choose a file, match columns, preview the changes, apply them, then see a summary. Nothing changes until you confirm the preview.
+
+- **Update roster:** the full student information system export. Adds new people, updates changed fields and marks missing people inactive (existing step 2 import).
+- **Add new students:** a partial file that only adds and updates and never marks anyone inactive. For mid-year enrollments.
+- **Year rollover:** a guided run of a full import at the start of the year. The preview groups changes by kind: grade moves, building moves (for example 8th grade to the High School), new people and graduates/leavers who become inactive. It flags anyone whose grade didn't change. Applying it tags the people whose grade or building changed as "needs new badge" so they show up in the print queue.
+- **Update photos:** a picture-day zip (existing step 3 bulk upload). Optionally only fill in missing photos. Earlier photos are kept.
+- **History:** a list of past imports (who ran it, when, and the counts), linked to the audit log.
 
 ## Out of scope for v1
 

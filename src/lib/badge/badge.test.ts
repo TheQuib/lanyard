@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import { schoolYear } from '#lib/config.ts';
+import { calibrationTemplate } from './calibration.ts';
+import { bwipCodes } from './codes.ts';
+import { toBadgeData } from './data.ts';
+import { defaultTemplateFor, defaultTemplates } from './defaults.ts';
+import { fieldValue, fillTokens } from './fields.ts';
+import { DEFAULT_PRINT_SETTINGS, placement } from './print-settings.ts';
+import { approximateMeasure, layoutText, renderSide } from './render.ts';
+import type { TextStyle } from './types.ts';
+
+const student = toBadgeData({
+	externalId: '240318', type: 'student', firstName: 'Avery', lastName: 'Kowalski', building: 'High School',
+	grade: '10', title: null, customFields: { Homeroom: '112' }, photoId: 'ph1'
+}, new Date('2026-09-01'));
+
+describe('fields', () => {
+	it('fills values and tokens', () => {
+		expect(fieldValue(student, 'roleLine')).toBe('Student · Grade 10');
+		expect(fieldValue(student, 'custom:Homeroom')).toBe('112');
+		expect(fillTokens('Valid for {schoolYear}', student)).toBe('Valid for 2026–27');
+		expect(fillTokens('{nope} {fullName}', student)).toBe('{nope} Avery Kowalski');
+		expect(fieldValue({ ...student, type: 'staff', title: 'Science' }, 'roleLine')).toBe('Staff · Science');
+	});
+	it('rolls the school year over on July 1', () => {
+		expect(schoolYear(new Date(2027, 5, 30))).toBe('2026–27');
+		expect(schoolYear(new Date(2027, 6, 1))).toBe('2027–28');
+		expect(schoolYear(new Date(2099, 7, 1))).toBe('2099–00');
+	});
+});
+
+describe('layoutText', () => {
+	const style: TextStyle = { font: 'Inter', size: 12, weight: 400, color: '#000', align: 'center', letterSpacing: 0, uppercase: false, shrink: true };
+	const measure = (t: string, _s: TextStyle, size: number) => t.length * size * 0.5;
+	it('keeps the size when it fits', () => expect(layoutText('Bell', style, 200, measure)).toEqual({ size: 16, squeeze: false }));
+	it('shrinks long text to fit', () => {
+		const { size, squeeze } = layoutText('Wolfeschlegelsteinhausen', style, 120, measure);
+		expect(size).toBeCloseTo(10, 5);
+		expect(squeeze).toBe(false);
+	});
+	it('stops at half size, then squeezes', () => expect(layoutText('x'.repeat(100), style, 100, measure)).toEqual({ size: 8, squeeze: true }));
+	it('squeezes without shrinking when shrink is off', () => expect(layoutText('x'.repeat(100), { ...style, shrink: false }, 100, measure).squeeze).toBe(true));
+});
+
+describe('renderSide', () => {
+	const t = defaultTemplateFor('student');
+	it('draws a CR80 portrait badge in inches', () => {
+		const svg = renderSide(t.front, t.orientation, student, { codes: bwipCodes });
+		expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 204 324" width="2.125in" height="3.375in"/);
+		expect(svg).toContain('>Kowalski</text>');
+		expect(svg).toContain('>Student · Grade 10</text>');
+		expect(svg).toContain('href="/photos/file/ph1"');
+		expect(svg).toContain('>2026–27</text>');
+		expect((svg.match(/<svg/g) ?? []).length).toBe(2); // badge + barcode
+	});
+	it('puts a QR code and building on the back', () => {
+		const svg = renderSide(t.back!, t.orientation, student, { codes: bwipCodes });
+		expect(svg).toContain('>High School</text>');
+		expect(svg).toContain('preserveAspectRatio="xMidYMid meet"');
+	});
+	it('escapes text', () => {
+		const svg = renderSide(t.front, t.orientation, { ...student, lastName: '<O\'Brien & "Co">' }, {});
+		expect(svg).toContain('&lt;O&#39;Brien &amp; &quot;Co&quot;&gt;');
+		expect(svg).not.toContain('<O\'Brien');
+	});
+	it('shows placeholders only in preview', () => {
+		const none = { ...student, photoUrl: null };
+		expect(renderSide(t.front, t.orientation, none, { placeholders: true })).toContain('Photo needed');
+		expect(renderSide(t.front, t.orientation, none, {})).not.toContain('Photo needed');
+	});
+	it('rejects unsafe colours', () => {
+		const svg = renderSide({ background: 'red" onload="x', elements: [] }, 'portrait', student);
+		expect(svg).not.toContain('onload');
+	});
+	it('squeezes long names with the approximate measure', () => {
+		const svg = renderSide(t.front, t.orientation, { ...student, lastName: 'Wolfeschlegelsteinhausenbergerdorff-Montgomery' }, { measure: approximateMeasure });
+		expect(svg).toContain('lengthAdjust="spacingAndGlyphs"');
+	});
+	it('ships student and staff templates', () => {
+		expect(defaultTemplates().map((d) => d.personType)).toEqual(['student', 'staff']);
+	});
+});
+
+describe('codes', () => {
+	it('encodes barcodes and QR codes', () => {
+		expect(bwipCodes('code128', '240318', '#1b1b1d')).toMatch(/^<svg viewBox/);
+		expect(bwipCodes('qrcode', '240318', '#000000')).toMatch(/^<svg viewBox="0 0 \d+ \d+"/);
+	});
+	it('returns null for values the symbology cannot hold', () => {
+		expect(bwipCodes('code39', 'lower-case é', '#000')).toBeNull();
+	});
+});
+
+describe('print placement', () => {
+	it('rotates portrait badges onto a landscape page', () => {
+		const p = placement('portrait', DEFAULT_PRINT_SETTINGS, false);
+		expect(p.page).toEqual({ width: 3.375, height: 2.125 });
+		expect(p.style).toContain('rotate(90deg)');
+		expect(p.style).toContain('left:0.625in;top:-0.625in');
+	});
+	it('matches the badge and flips backs when asked', () => {
+		const s = { ...DEFAULT_PRINT_SETTINGS, page: 'match' as const, flipBack: true, offsetX: 0.5, offsetY: -1 };
+		expect(placement('portrait', s, false).style).toContain('translate(0.5mm,-1mm) rotate(0deg)');
+		expect(placement('portrait', s, true).style).toContain('rotate(180deg)');
+	});
+	it('builds a calibration badge for either orientation', () => {
+		expect(calibrationTemplate('landscape').front.elements.length).toBeGreaterThan(50);
+		expect(renderSide(calibrationTemplate('portrait').front, 'portrait', student)).toContain('Lanyard alignment test · front');
+	});
+});

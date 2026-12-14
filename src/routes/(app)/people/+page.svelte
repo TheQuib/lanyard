@@ -3,12 +3,16 @@
 	import { page } from '$app/state';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import Empty from '#lib/components/Empty.svelte';
+	import Badge from '#lib/components/Badge.svelte';
+	import { toBadgeData } from '#lib/badge/data.ts';
+	import { defaultTemplateFor } from '#lib/badge/defaults.ts';
 	import { fullName, gradeOrDept, initials, lastPrintedLabel, typeLabel } from '#lib/people.ts';
 
 	let { data } = $props();
 
 	const f = $derived(data.filters);
 	const n = (v: number) => v.toLocaleString();
+	let side = $state<'front' | 'back'>('front');
 
 	/** Current URL with some params changed. `null` removes a param. Filters reset paging and selection. */
 	function href(changes: Record<string, string | null>, keepPage = false): string {
@@ -152,14 +156,15 @@
 					<h2>{fullName(s.person)}</h2>
 					<p class="muted">{s.person.externalId} · {typeLabel(s.person.type)}{#if !s.person.active} · Inactive{/if}</p>
 				</div>
-				<div class="photo" class:missing={!s.person.photoId}>
-					{#if s.person.photoId}
-						<img src="/photos/file/{s.person.photoId}" alt="Photo of {fullName(s.person)}" />
-					{:else}
-						<span>Photo needed</span>
-					{/if}
+				<div class="badge-preview">
+					<Badge template={defaultTemplateFor(s.person.type)} data={toBadgeData(s.person)} {side} />
+				</div>
+				<div class="sides" role="group" aria-label="Badge side">
+					<button class:on={side === 'front'} aria-pressed={side === 'front'} onclick={() => (side = 'front')}>Front</button>
+					<button class:on={side === 'back'} aria-pressed={side === 'back'} onclick={() => (side = 'back')}>Back</button>
 				</div>
 				{#if s.canEdit}
+					<a class="btn primary" href="/print/badges?ids={s.person.id}" target="_blank" rel="noopener">Print badge</a>
 					<div class="panel-actions">
 						<a class="btn" href="/photos/capture?id={s.person.id}">{s.person.photoId ? 'Retake photo' : 'Take photo'}</a>
 						<a class="btn" href="/people/{s.person.id}/edit">Edit</a>
@@ -393,34 +398,39 @@
 		margin: 2px 0 0;
 		font-size: 13px;
 	}
-	.photo {
+	.badge-preview {
 		align-self: center;
-		width: 144px;
-		height: 180px;
-		border-radius: 8px;
+		width: 204px;
+		border-radius: 10px;
 		overflow: hidden;
+		box-shadow: 0 0 0 1px var(--border), 0 4px 14px rgb(0 0 0 / 0.08);
 	}
-	.photo img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		display: block;
-		background: #e9e5dd;
+	.sides {
+		align-self: center;
+		display: flex;
+		background: var(--ground);
+		border-radius: 8px;
+		padding: 3px;
+	}
+	.sides button {
+		border: 0;
+		background: none;
+		padding: 4px 14px;
+		border-radius: 6px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--muted);
+		cursor: pointer;
+	}
+	.sides button.on {
+		background: #fff;
+		color: var(--ink);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 	}
 	.panel-actions {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 10px;
-	}
-	.photo.missing {
-		box-sizing: border-box;
-		border: 1.5px dashed var(--gray);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		color: var(--muted);
-		font-weight: 600;
-		font-size: 13px;
 	}
 	.panel .btn {
 		justify-content: center;

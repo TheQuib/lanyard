@@ -5,12 +5,14 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as schema from './schema.ts';
+import type { BatchItem } from 'drizzle-orm/batch';
 import type { AppDatabase } from './index.ts';
 
 export interface SqliteHandle {
 	db: AppDatabase;
 	/** Raw connection, for backups. Adapter-only. */
 	sqlite: Database.Database;
+	batch(queries: BatchItem<'sqlite'>[]): Promise<void>;
 	close(): void;
 }
 
@@ -23,5 +25,16 @@ export function openSqlite(file: string, migrationsFolder: string): SqliteHandle
 	sqlite.pragma('busy_timeout = 5000');
 	const db = drizzle(sqlite, { schema });
 	migrate(db, { migrationsFolder });
-	return { db: db as unknown as AppDatabase, sqlite, close: () => sqlite.close() };
+	// better-sqlite3 transactions must be synchronous; its query builders run synchronously.
+	const runAll = sqlite.transaction((queries: BatchItem<'sqlite'>[]) => {
+		for (const q of queries) (q as unknown as { run(): unknown }).run();
+	});
+	return {
+		db: db as unknown as AppDatabase,
+		sqlite,
+		batch: async (queries) => {
+			if (queries.length) runAll(queries);
+		},
+		close: () => sqlite.close()
+	};
 }

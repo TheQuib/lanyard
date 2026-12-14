@@ -6,7 +6,7 @@ The working name is Lanyard. Keep the name in one config constant so it's easy t
 
 ## Decisions already made
 
-- **Hosting:** one Docker container on a district server, behind Traefik, internal network only.
+- **Hosting:** one Docker container on a district server, behind the district's reverse proxy (proxy-agnostic), internal network only.
 - **Database:** SQLite file on a Docker volume.
 - **Photos:** stored on the same volume.
 - **Sign-in:** Microsoft Entra ID (OIDC). No local passwords.
@@ -93,7 +93,7 @@ src/lib/badge/            # Template types, SVG renderer, barcode helpers
 src/routes/               # Pages
 docs/ADMIN.md             # Setup, env vars, backup and restore
 Dockerfile
-docker-compose.yml        # Example with Traefik labels and /data volume
+docker-compose.yml        # Example with /data volume, no proxy-specific config
 ```
 
 ## Environment variables

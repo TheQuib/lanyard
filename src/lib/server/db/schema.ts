@@ -129,3 +129,17 @@ export const auditLog = sqliteTable(
 export type Person = typeof people.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
+
+export const importMappings = sqliteTable(
+	'import_mappings',
+	{
+		id: id(),
+		name: text('name').notNull(),
+		mapping: text('mapping', { mode: 'json' })
+			.$type<import('#lib/roster/mapping.ts').ImportMapping>()
+			.notNull(),
+		updatedBy: text('updated_by').references(() => users.id),
+		updatedAt: now('updated_at')
+	},
+	(t) => [uniqueIndex('import_mappings_name').on(t.name)]
+);

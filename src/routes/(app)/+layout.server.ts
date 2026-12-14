@@ -1,5 +1,4 @@
-import { asc, isNotNull, sql } from 'drizzle-orm';
-import { people } from '#lib/server/db/schema.ts';
+import { knownBuildings } from '#lib/server/roster/buildings.ts';
 import { getPlatform } from '#lib/server/platform.ts';
 import { requireRole } from '#lib/server/guard.ts';
 import { BUILDING_COOKIE, ALL_BUILDINGS } from '#lib/buildings.ts';
@@ -12,12 +11,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 	if (user.role === 'operator') {
 		buildings = [...user.buildings].sort();
 	} else {
-		const rows = await getPlatform()
-			.db.selectDistinct({ building: people.building })
-			.from(people)
-			.where(isNotNull(people.building))
-			.orderBy(asc(sql`lower(${people.building})`));
-		buildings = rows.map((r) => r.building!);
+		buildings = await knownBuildings(getPlatform().db);
 	}
 
 	const options = user.role === 'operator' ? buildings : [...buildings, ALL_BUILDINGS];

@@ -1,3 +1,4 @@
+import type { BatchItem } from 'drizzle-orm/batch';
 import type { AppDatabase } from './db/index.ts';
 import type { PhotoStorage } from './storage/index.ts';
 
@@ -5,6 +6,8 @@ import type { PhotoStorage } from './storage/index.ts';
 export interface Platform {
 	db: AppDatabase;
 	photos: PhotoStorage;
+	/** Runs write queries all-or-nothing. Build them with `db` but don't await them. */
+	batch(queries: BatchItem<'sqlite'>[]): Promise<void>;
 }
 
 let current: Platform | undefined;

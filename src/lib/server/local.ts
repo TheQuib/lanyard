@@ -7,6 +7,6 @@ import type { Platform } from './platform.ts';
 export function createLocalPlatform(dataDir: string): Platform {
 	const root = path.resolve(dataDir);
 	const migrations = path.resolve(process.env.MIGRATIONS_DIR ?? 'drizzle');
-	const { db } = openSqlite(path.join(root, 'lanyard.db'), migrations);
-	return { db, photos: createFilesystemStorage(path.join(root, 'photos')) };
+	const { db, batch } = openSqlite(path.join(root, 'lanyard.db'), migrations);
+	return { db, batch, photos: createFilesystemStorage(path.join(root, 'photos')) };
 }

@@ -5,7 +5,8 @@ Setup and operations for the people who run the server. Nothing here appears in 
 ## What runs where
 
 - One Docker container (Node 24) serving the app on port 3000.
-- Traefik in front of it handles HTTPS. Internal network only.
+- A reverse proxy of your choice (nginx, Caddy, IIS, Traefik, …) in front of it handles HTTPS.
+  Keep it on the internal network.
 - Everything Lanyard stores lives in `/data` inside the container (mount a volume there):
   - `/data/lanyard.db` – SQLite database (plus `-wal` and `-shm` files while running)
   - `/data/photos/` – photo files
@@ -43,8 +44,8 @@ A person in several groups gets the highest role. A person in none can't sign in
 Roles are re-read at every sign-in, so removing someone from a group takes effect at their next
 sign-in (sessions last at most 12 hours).
 
-Operators start with no buildings. An admin assigns buildings in the app (Admin page; coming in a
-later build step).
+Operators start with no buildings and see no one until an admin assigns theirs on the **Admin**
+page (click the Buildings cell). Building names come from the roster, so import people first.
 
 ## 3. Configure and start
 
@@ -63,12 +64,28 @@ Copy `.env.example` to `.env` next to `docker-compose.yml` and fill it in:
 
 The container refuses to start if a required value is missing, and logs which one.
 
-Edit the Traefik labels in `docker-compose.yml` (host name, entrypoint, allowed IP ranges), then:
+Point your reverse proxy at port 3000 (change the published port in `docker-compose.yml` if needed),
+then:
 
 ```sh
 docker compose up -d --build
 docker compose logs -f lanyard
 ```
+
+## Importing people
+
+**People → Import CSV** (admins only). Export from your student information system or HR system
+with one header row. Lanyard guesses which column is which; check the choices, then save them
+under a name to reuse next time.
+
+- People are matched by ID (case doesn't matter). Matching people are updated, new IDs are added.
+- **This file lists everyone** marks people inactive when they're missing from the file. It only
+  looks at people with the same type (student/staff) and building as the rows in the file, so a
+  one-building export never affects other buildings. Nobody is ever deleted.
+- Rows with no ID, no name, an unknown student/staff value or a repeated ID are skipped and listed
+  by line number in the preview.
+- The whole import saves at once; if anything fails, nothing changes.
+- UTF-8 and older Excel (Windows-1252) files both work. Comma, semicolon and tab separators work.
 
 ## Updating
 

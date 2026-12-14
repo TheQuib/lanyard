@@ -1,23 +1,11 @@
-import { knownBuildings } from '#lib/server/roster/buildings.ts';
 import { getPlatform } from '#lib/server/platform.ts';
 import { requireRole } from '#lib/server/guard.ts';
-import { BUILDING_COOKIE, ALL_BUILDINGS } from '#lib/buildings.ts';
+import { buildingChoice } from '#lib/server/scope.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 	const user = requireRole(locals, 'viewer');
-
-	let buildings: string[];
-	if (user.role === 'operator') {
-		buildings = [...user.buildings].sort();
-	} else {
-		buildings = await knownBuildings(getPlatform().db);
-	}
-
-	const options = user.role === 'operator' ? buildings : [...buildings, ALL_BUILDINGS];
-	const saved = cookies.get(BUILDING_COOKIE);
-	const building = saved && options.includes(saved) ? saved : (options[0] ?? null);
-
+	const { options, building } = await buildingChoice(getPlatform().db, user, cookies);
 	return {
 		user: { name: user.name, role: user.role },
 		buildings: options,

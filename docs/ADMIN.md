@@ -87,6 +87,20 @@ under a name to reuse next time.
 - The whole import saves at once; if anything fails, nothing changes.
 - UTF-8 and older Excel (Windows-1252) files both work. Comma, semicolon and tab separators work.
 
+## Photos
+
+- **The camera only works over HTTPS** (browsers block it on plain `http://` except on
+  `localhost`). Serve Lanyard through the HTTPS proxy, with a certificate the iPads trust.
+- The first time, each iPad or PC asks to allow the camera. If someone taps Don't Allow, reset it in
+  Safari: **aA → Website Settings → Camera → Allow** (iPad), or the camera icon in the address bar
+  (Edge/Chrome). Upload photo still works without a camera.
+- Photos are cropped to badge shape (4:5) and resized to 960 × 1200 JPEG in the browser before
+  upload, with a 192 × 240 thumbnail. Each is about 100–250 KB.
+- Picture-day zips: photos named by student or staff ID (`240318.jpg`). Folders inside the zip are
+  fine. Photos are center-cropped; retake any that look off from the person's page.
+- Earlier photos are kept. Pick a different one from the person's **Edit** page.
+- Files live in `/data/photos/people/<person>/`. Back them up with the database.
+
 ## Updating
 
 ```sh

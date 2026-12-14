@@ -88,7 +88,7 @@ export async function searchPeople(db: AppDatabase, scope: BuildingScope, f: Peo
 				building: people.building,
 				grade: people.grade,
 				title: people.title,
-				hasPhoto: sql<number>`${people.photoId} is not null`,
+				photoId: people.photoId,
 				lastPrintedAt,
 				lastReason
 			})
@@ -102,7 +102,7 @@ export async function searchPeople(db: AppDatabase, scope: BuildingScope, f: Peo
 
 	return {
 		total,
-		rows: rows.map((r) => ({ ...r, hasPhoto: !!r.hasPhoto, lastReason: r.lastReason as 'new' | 'replacement' | 'reprint' | null }))
+		rows: rows.map((r) => ({ ...r, hasPhoto: r.photoId !== null, lastReason: r.lastReason as 'new' | 'replacement' | 'reprint' | null }))
 	};
 }
 

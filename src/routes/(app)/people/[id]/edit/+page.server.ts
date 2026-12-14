@@ -6,6 +6,7 @@ import { canEditBuilding, requireRole } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
 import { knownBuildings } from '#lib/server/roster/buildings.ts';
 import { changedFields, getPerson, readPersonForm, toFormValues } from '#lib/server/roster/person.ts';
+import { listPhotos, PhotoError, setCurrentPhoto } from '#lib/server/photos/service.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 async function loadEditable(locals: App.Locals, id: string) {
@@ -19,6 +20,9 @@ async function loadEditable(locals: App.Locals, id: string) {
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const { user, person } = await loadEditable(locals, params.id);
 	return {
+		id: person.id,
+		photoId: person.photoId,
+		photos: (await listPhotos(getPlatform(), person.id)).map((p) => ({ id: p.id, createdAt: p.createdAt.getTime() })),
 		name: `${person.firstName} ${person.lastName}`,
 		values: toFormValues(person),
 		buildings: user.role === 'operator' ? user.buildings : await knownBuildings(getPlatform().db),
@@ -27,7 +31,18 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, locals, params }) => {
+	usePhoto: async ({ request, locals, params }) => {
+		const { user, person } = await loadEditable(locals, params.id);
+		const photoId = String((await request.formData()).get('photoId') ?? '');
+		try {
+			await setCurrentPhoto(getPlatform(), user, person, photoId);
+		} catch (err) {
+			if (err instanceof PhotoError) return fail(err.status, { photoError: err.message });
+			throw err;
+		}
+		return { photoSaved: true };
+	},
+	save: async ({ request, locals, params }) => {
 		const { user, person } = await loadEditable(locals, params.id);
 		const { db } = getPlatform();
 		const { values, errors, input } = await readPersonForm(db, await request.formData(), user, person.id);

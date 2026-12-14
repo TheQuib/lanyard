@@ -105,7 +105,7 @@
 						>
 							<span class="name">
 								{#if p.hasPhoto}
-									<span class="avatar"><svg width="30" height="30" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="76" r="44" fill="#bdb7ab" /><path d="M14 210c0-56 38-90 86-90s86 34 86 90z" fill="#bdb7ab" /></svg></span>
+									<img class="avatar" src="/photos/file/{p.photoId}?size=thumb" alt="" loading="lazy" />
 								{:else}
 									<span class="avatar missing" aria-hidden="true">{initials(p)}</span>
 								{/if}
@@ -152,15 +152,18 @@
 					<h2>{fullName(s.person)}</h2>
 					<p class="muted">{s.person.externalId} · {typeLabel(s.person.type)}{#if !s.person.active} · Inactive{/if}</p>
 				</div>
-				<div class="photo" class:missing={!s.person.hasPhoto}>
-					{#if s.person.hasPhoto}
-						<svg viewBox="0 0 200 250" aria-label="Photo on file"><rect width="200" height="250" fill="#e9e5dd" /><circle cx="100" cy="95" r="46" fill="#bdb7ab" /><path d="M10 260c0-60 40-100 90-100s90 40 90 100z" fill="#bdb7ab" /></svg>
+				<div class="photo" class:missing={!s.person.photoId}>
+					{#if s.person.photoId}
+						<img src="/photos/file/{s.person.photoId}" alt="Photo of {fullName(s.person)}" />
 					{:else}
 						<span>Photo needed</span>
 					{/if}
 				</div>
 				{#if s.canEdit}
-					<a class="btn" href="/people/{s.person.id}/edit">Edit</a>
+					<div class="panel-actions">
+						<a class="btn" href="/photos/capture?id={s.person.id}">{s.person.photoId ? 'Retake photo' : 'Take photo'}</a>
+						<a class="btn" href="/people/{s.person.id}/edit">Edit</a>
+					</div>
 				{/if}
 				<dl>
 					<dt>Building</dt><dd>{s.person.building ?? '—'}</dd>
@@ -290,6 +293,9 @@
 		justify-content: center;
 		flex-shrink: 0;
 	}
+	img.avatar {
+		object-fit: cover;
+	}
 	.avatar.missing {
 		box-sizing: border-box;
 		background: none;
@@ -394,10 +400,17 @@
 		border-radius: 8px;
 		overflow: hidden;
 	}
-	.photo svg {
+	.photo img {
 		width: 100%;
 		height: 100%;
+		object-fit: cover;
 		display: block;
+		background: #e9e5dd;
+	}
+	.panel-actions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
 	}
 	.photo.missing {
 		box-sizing: border-box;

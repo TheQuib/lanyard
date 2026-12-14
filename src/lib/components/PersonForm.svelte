@@ -30,6 +30,7 @@
 
 <form
 	method="POST"
+	action={isNew ? undefined : '?/save'}
 	class="card"
 	novalidate
 	use:enhance={() => {

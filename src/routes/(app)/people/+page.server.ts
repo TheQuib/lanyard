@@ -35,7 +35,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 				grade: selected.person.grade,
 				title: selected.person.title,
 				customFields: selected.person.customFields,
-				hasPhoto: selected.person.photoId !== null,
+				photoId: selected.person.photoId,
 				active: selected.person.active
 			},
 			lastPrint: selected.lastPrint && {

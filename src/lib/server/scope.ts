@@ -1,6 +1,18 @@
-import { ALL_BUILDINGS } from '#lib/buildings.ts';
+import type { Cookies } from '@sveltejs/kit';
+import { ALL_BUILDINGS, BUILDING_COOKIE } from '#lib/buildings.ts';
+import type { AppDatabase } from './db/index.ts';
 import type { User } from './db/schema.ts';
+import { knownBuildings } from './roster/buildings.ts';
 import type { BuildingScope } from './roster/search.ts';
+
+/** Buildings offered in the sidebar picker and the one currently picked. */
+export async function buildingChoice(db: AppDatabase, user: User, cookies: Cookies) {
+	const options =
+		user.role === 'operator' ? [...user.buildings].sort() : [...(await knownBuildings(db)), ALL_BUILDINGS];
+	const saved = cookies.get(BUILDING_COOKIE);
+	const building = saved && options.includes(saved) ? saved : (options[0] ?? null);
+	return { options, building };
+}
 
 /**
  * Which buildings a page should show, from the sidebar choice.

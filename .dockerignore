@@ -1,0 +1,11 @@
+node_modules
+build
+.svelte-kit
+data
+mockup
+tests
+test-results
+playwright-report
+.env
+.git
+.DS_Store

@@ -1,0 +1,97 @@
+:root {
+	--accent: #d38229;
+	--accent-ink: #8f4d0e;
+	--accent-soft: #fbeedf;
+	--accent-edge: #e0b98c;
+	--ink: #1b1b1d;
+	--ink-2: #3d3e40;
+	--muted: #5d5e60;
+	--ground: #f5f4f1;
+	--sidebar: #fbfaf8;
+	--border: #e3e1dc;
+	--input-border: #d6d3cc;
+	--gray: #a4a5a5;
+	--radius: 8px;
+	--radius-card: 12px;
+	color-scheme: light;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--ground);
+	color: var(--ink);
+	font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+a {
+	color: var(--accent-ink);
+}
+a:hover {
+	color: #6e3a08;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+h1 {
+	margin: 0;
+	font-size: 28px;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 16px;
+	border-radius: var(--radius);
+	border: 1px solid var(--input-border);
+	background: #fff;
+	font-weight: 600;
+	text-decoration: none;
+	color: var(--ink);
+	cursor: pointer;
+}
+.btn:hover {
+	color: var(--ink);
+	background: #faf9f7;
+}
+.btn.primary {
+	border: 0;
+	background: var(--accent);
+	font-weight: 700;
+	padding: 11px 17px;
+}
+.btn.primary:hover {
+	background: #c47622;
+}
+.btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}

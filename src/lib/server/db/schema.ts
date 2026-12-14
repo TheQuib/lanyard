@@ -1,0 +1,131 @@
+import { sql } from 'drizzle-orm';
+import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+
+const id = () =>
+	text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID());
+
+const now = (name: string) =>
+	integer(name, { mode: 'timestamp_ms' })
+		.notNull()
+		.default(sql`(unixepoch('subsec') * 1000)`);
+
+export const people = sqliteTable(
+	'people',
+	{
+		id: id(),
+		externalId: text('external_id').notNull(),
+		type: text('type', { enum: ['student', 'staff'] }).notNull(),
+		firstName: text('first_name').notNull(),
+		lastName: text('last_name').notNull(),
+		building: text('building'),
+		grade: text('grade'),
+		title: text('title'),
+		customFields: text('custom_fields', { mode: 'json' })
+			.$type<Record<string, string>>()
+			.notNull()
+			.default({}),
+		photoId: text('photo_id'),
+		active: integer('active', { mode: 'boolean' }).notNull().default(true),
+		updatedAt: now('updated_at')
+	},
+	(t) => [
+		uniqueIndex('people_external_id').on(t.externalId),
+		index('people_building').on(t.building),
+		index('people_last_name').on(t.lastName)
+	]
+);
+
+export const photos = sqliteTable(
+	'photos',
+	{
+		id: id(),
+		personId: text('person_id')
+			.notNull()
+			.references(() => people.id),
+		/** Storage key, relative to the photo store. */
+		filePath: text('file_path').notNull(),
+		width: integer('width').notNull(),
+		height: integer('height').notNull(),
+		createdBy: text('created_by').references(() => users.id),
+		createdAt: now('created_at')
+	},
+	(t) => [index('photos_person').on(t.personId)]
+);
+
+export type BadgeSide = { elements: unknown[] };
+
+export const templates = sqliteTable('templates', {
+	id: id(),
+	name: text('name').notNull(),
+	personType: text('person_type', { enum: ['student', 'staff'] }).notNull(),
+	front: text('front', { mode: 'json' }).$type<BadgeSide>().notNull(),
+	back: text('back', { mode: 'json' }).$type<BadgeSide>(),
+	updatedBy: text('updated_by').references(() => users.id),
+	updatedAt: now('updated_at')
+});
+
+export const printJobs = sqliteTable(
+	'print_jobs',
+	{
+		id: id(),
+		personId: text('person_id')
+			.notNull()
+			.references(() => people.id),
+		templateId: text('template_id')
+			.notNull()
+			.references(() => templates.id),
+		printedBy: text('printed_by')
+			.notNull()
+			.references(() => users.id),
+		printedAt: now('printed_at'),
+		reason: text('reason', { enum: ['new', 'replacement', 'reprint'] }).notNull()
+	},
+	(t) => [index('print_jobs_person').on(t.personId, t.printedAt)]
+);
+
+export const users = sqliteTable(
+	'users',
+	{
+		id: id(),
+		entraOid: text('entra_oid').notNull(),
+		name: text('name').notNull(),
+		email: text('email'),
+		role: text('role', { enum: ['admin', 'operator', 'viewer'] }).notNull(),
+		buildings: text('buildings', { mode: 'json' }).$type<string[]>().notNull().default([]),
+		lastLogin: integer('last_login', { mode: 'timestamp_ms' })
+	},
+	(t) => [uniqueIndex('users_entra_oid').on(t.entraOid)]
+);
+
+export const sessions = sqliteTable(
+	'sessions',
+	{
+		/** HMAC of the cookie token. The token itself is never stored. */
+		id: text('id').primaryKey(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+		createdAt: now('created_at')
+	},
+	(t) => [index('sessions_user').on(t.userId)]
+);
+
+export const auditLog = sqliteTable(
+	'audit_log',
+	{
+		id: id(),
+		userId: text('user_id').references(() => users.id),
+		action: text('action').notNull(),
+		target: text('target'),
+		details: text('details', { mode: 'json' }).$type<Record<string, unknown>>(),
+		createdAt: now('created_at')
+	},
+	(t) => [index('audit_log_created').on(t.createdAt)]
+);
+
+export type Person = typeof people.$inferSelect;
+export type User = typeof users.$inferSelect;
+export type Session = typeof sessions.$inferSelect;

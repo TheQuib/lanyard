@@ -1,0 +1,10 @@
+{
+	"extends": "$app/tsconfig",
+	"include": ["src", "tests", "*.ts"],
+	"exclude": ["src/service-worker", "build", "data"],
+	"compilerOptions": {
+		"strict": true,
+		"skipLibCheck": true,
+		"sourceMap": true
+	}
+}

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Badge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 204px; height: 324px; box-sizing: border-box; background: #ffffff; border-radius: 10px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1b1b1d; box-shadow: 0 0 0 1px #e3e1dc; position: relative">
+<sc-if value="{{isFront}}" hint-placeholder-val="{{true}}">
+<div style="height: 44px; background: #d38229; display: flex; align-items: center; gap: 8px; padding: 0 12px">
+<div style="width: 24px; height: 24px; border-radius: 5px; background: #1b1b1d; color: #ffffff; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center">JS</div>
+<div style="display: flex; flex-direction: column; flex-grow: 1">
+<span style="font-size: 9px; font-weight: 800; letter-spacing: 0.08em">JERSEY SHORE</span>
+<span style="font-size: 8px; font-weight: 500">Area School District</span>
+</div>
+<span style="font-size: 8px; font-weight: 700">2026–27</span>
+</div>
+<div style="display: flex; justify-content: center; margin-top: 14px">
+<sc-if value="{{hasPhoto}}" hint-placeholder-val="{{true}}">
+<div style="width: 104px; height: 130px; border-radius: 6px; background: #e9e5dd; overflow: hidden; display: flex; align-items: flex-end; justify-content: center">
+<svg width="104" height="118" viewBox="0 0 200 228" aria-hidden="true"><circle cx="100" cy="84" r="46" fill="#bdb7ab"></circle><path d="M14 228c0-56 38-90 86-90s86 34 86 90z" fill="#bdb7ab"></path></svg>
+</div>
+</sc-if>
+<sc-if value="{{noPhoto}}" hint-placeholder-val="{{false}}">
+<div style="width: 104px; height: 130px; box-sizing: border-box; border-radius: 6px; border: 1.5px dashed #a4a5a5; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #5d5e60">Photo needed</div>
+</sc-if>
+</div>
+<div style="text-align: center; margin-top: 10px; padding: 0 12px">
+<div style="font-size: 12px; font-weight: 600; line-height: 16px">{{firstName}}</div>
+<div style="font-size: 17px; font-weight: 800; line-height: 21px; letter-spacing: -0.01em">{{lastName}}</div>
+<div style="font-size: 9.5px; color: #5d5e60; line-height: 13px; margin-top: 2px">{{role}}</div>
+</div>
+<div style="position: absolute; left: 22px; right: 22px; bottom: 9px; display: flex; flex-direction: column; align-items: center; gap: 3px">
+<div style="position: relative; width: 160px; height: 24px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="40"><div style="{{b.style}}"></div></sc-for>
+</div>
+<span style="font-size: 8px; letter-spacing: 0.2em; font-weight: 500">{{idNum}}</span>
+</div>
+</sc-if>
+<sc-if value="{{isBack}}" hint-placeholder-val="{{false}}">
+<div style="padding: 18px 16px 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px">
+<span style="font-size: 9px; color: #5d5e60">If found, return to</span>
+<span style="font-size: 11px; font-weight: 700; line-height: 14px">Jersey Shore Area<br>School District</span>
+<span style="font-size: 9px; color: #5d5e60">[DISTRICT ADDRESS]</span>
+<span style="font-size: 9px; color: #5d5e60">[MAIN PHONE]</span>
+<div style="position: relative; width: 84px; height: 84px; margin-top: 14px">
+<sc-for list="{{qr}}" as="c" hint-placeholder-count="120"><div style="{{c.style}}"></div></sc-for>
+</div>
+<span style="font-size: 9px; margin-top: 10px; font-weight: 600">{{building}}</span>
+<span style="font-size: 8px; color: #5d5e60">Valid for the 2026–27 school year</span>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: #d38229"></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"side":{"editor":"enum","options":["front","back"],"default":"front"},"hasPhoto":{"editor":"boolean","default":true},"firstName":{"editor":null},"lastName":{"editor":null},"role":{"editor":null},"idNum":{"editor":null},"building":{"editor":null},"$preview":{"width":204,"height":324}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const id = String(this.props.idNum ?? '240318');
+    let seed = 7;
+    for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
+    const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+    const bars = [];
+    let x = 0;
+    while (x < 156) {
+      const w = 1 + Math.floor(rnd() * 3);
+      bars.push({ style: 'position:absolute;top:0;bottom:0;left:' + x + 'px;width:' + w + 'px;background:#1b1b1d' });
+      x += w + 1 + Math.floor(rnd() * 3);
+    }
+    const qr = [];
+    const finder = (r, c, r0, c0) => {
+      const dr = r - r0, dc = c - c0;
+      if (dr < 0 || dr > 6 || dc < 0 || dc > 6) return null;
+      const ring = Math.max(Math.abs(dr - 3), Math.abs(dc - 3));
+      return ring !== 2;
+    };
+    for (let r = 0; r < 21; r++) {
+      for (let c = 0; c < 21; c++) {
+        let on = finder(r, c, 0, 0);
+        if (on === null) on = finder(r, c, 0, 14);
+        if (on === null) on = finder(r, c, 14, 0);
+        if (on === null) {
+          if ((r < 8 && (c < 8 || c > 12)) || (r > 12 && c < 8)) on = false;
+          else on = rnd() > 0.5;
+        }
+        if (on) qr.push({ style: 'position:absolute;width:4px;height:4px;background:#1b1b1d;left:' + (c * 4) + 'px;top:' + (r * 4) + 'px' });
+      }
+    }
+    const side = this.props.side ?? 'front';
+    const hasPhoto = this.props.hasPhoto ?? true;
+    return {
+      isFront: side !== 'back',
+      isBack: side === 'back',
+      hasPhoto: !!hasPhoto,
+      noPhoto: !hasPhoto,
+      firstName: this.props.firstName ?? 'Avery',
+      lastName: this.props.lastName ?? 'Kowalski',
+      role: this.props.role ?? 'Student · Grade 10',
+      idNum: id,
+      building: this.props.building ?? 'High School',
+      bars,
+      qr
+    };
+  }
+}
+</script>
+</body>
+</html>

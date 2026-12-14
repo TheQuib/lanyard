@@ -2,7 +2,8 @@ import { error } from '@sveltejs/kit';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { defaultTemplates } from '#lib/badge/defaults.ts';
 import type { BadgeTemplate } from '#lib/badge/types.ts';
-import { parseTemplate } from '#lib/badge/validate.ts';
+import { parseTemplate, TemplateError } from '#lib/badge/validate.ts';
+import { parsePreviewPerson } from '#lib/badge/data.ts';
 import type { AppDatabase } from './db/index.ts';
 import { printJobs, templates, type User } from './db/schema.ts';
 import { audit } from './audit.ts';
@@ -52,25 +53,47 @@ export async function defaultTemplatesByType(db: AppDatabase): Promise<Record<Pe
 	return out;
 }
 
-export async function saveTemplate(p: Platform, user: User, id: string, input: { name: unknown; template: unknown }) {
+export async function saveTemplate(
+	p: Platform,
+	user: User,
+	id: string,
+	input: { name: unknown; template: unknown; personType?: unknown; sample?: unknown }
+) {
 	const row = await getTemplate(p.db, id);
 	const t = parseTemplate(input.template);
 	const name = typeof input.name === 'string' && input.name.trim() ? input.name.trim().slice(0, 80) : row.name;
+	const personType: PersonType = input.personType === 'staff' || input.personType === 'student' ? input.personType : row.personType;
+	if (personType !== row.personType && row.isDefault) {
+		throw new TemplateError(`This is the default for ${row.personType === 'student' ? 'students' : 'staff'}. Make another template their default before switching it.`);
+	}
+	const sample = input.sample === undefined ? row.sample : parsePreviewPerson(input.sample);
 	await p.db
 		.update(templates)
-		.set({ name, orientation: t.orientation, front: t.front, back: t.back, updatedBy: user.id, updatedAt: new Date() })
+		.set({ name, personType, sample, orientation: t.orientation, front: t.front, back: t.back, updatedBy: user.id, updatedAt: new Date() })
 		.where(eq(templates.id, id));
-	await audit(p.db, { userId: user.id, action: 'template_save', target: id, details: { name } });
-	return { name, template: t };
+	await audit(p.db, { userId: user.id, action: 'template_save', target: id, details: { name, ...(personType !== row.personType ? { personType } : {}) } });
+	return { name, personType, template: t };
+}
+
+/** Copies a template (design, type and preview data), never as the default. */
+export async function duplicateTemplate(p: Platform, user: User, id: string): Promise<string> {
+	const src = await getTemplate(p.db, id);
+	const [row] = await p.db
+		.insert(templates)
+		.values({ name: `Copy of ${src.name}`.slice(0, 80), personType: src.personType, orientation: src.orientation, front: src.front, back: src.back, sample: src.sample, updatedBy: user.id })
+		.returning({ id: templates.id });
+	await audit(p.db, { userId: user.id, action: 'template_create', target: row.id, details: { name: `Copy of ${src.name}`, copyFrom: id } });
+	return row.id;
 }
 
 /** Starts a template. `copyFrom` is a template id, or 'blank' (the default) for an empty badge. */
-export async function createTemplate(p: Platform, user: User, input: { name: string; personType: PersonType; copyFrom?: string | null }) {
+export async function createTemplate(p: Platform, user: User, input: { name?: string; personType?: PersonType; copyFrom?: string | null } = {}) {
+	input = { name: 'Untitled template', personType: 'student', ...input };
 	const blank: Pick<TemplateRow, 'orientation' | 'front' | 'back'> = { orientation: 'portrait', front: { background: '#ffffff', elements: [] }, back: null };
 	const source = !input.copyFrom || input.copyFrom === 'blank' ? blank : await getTemplate(p.db, input.copyFrom);
 	const [row] = await p.db
 		.insert(templates)
-		.values({ name: input.name.trim().slice(0, 80) || 'New template', personType: input.personType, orientation: source.orientation, front: source.front, back: source.back, updatedBy: user.id })
+		.values({ name: input.name!.trim().slice(0, 80) || 'Untitled template', personType: input.personType!, orientation: source.orientation, front: source.front, back: source.back, updatedBy: user.id })
 		.returning({ id: templates.id });
 	await audit(p.db, { userId: user.id, action: 'template_create', target: row.id, details: { name: input.name, copyFrom: input.copyFrom ?? null } });
 	return row.id;

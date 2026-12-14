@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { beforeNavigate } from '$app/navigation';
-	import { deserialize } from '$app/forms';
+	import { beforeNavigate, invalidateAll } from '$app/navigation';
+	import { deserialize, enhance } from '$app/forms';
+	import { toBadgeData, type PreviewPerson } from '#lib/badge/data.ts';
 	import { bwipCodes } from '#lib/badge/codes.ts';
 	import { fonts } from '#lib/badge/fonts.svelte.ts';
 	import { canvasMeasure } from '#lib/badge/measure.ts';
@@ -15,11 +16,14 @@
 	// The template being edited. History holds JSON snapshots for undo.
 	let name = $state(untrack(() => data.name));
 	let tpl = $state<BadgeTemplate>(untrack(() => structuredClone(data.template)));
-	let savedJson = $state(untrack(() => JSON.stringify({ name: data.name, template: data.template })));
+	let personType = $state<'student' | 'staff'>(untrack(() => data.personType));
+	let preview = $state<PreviewPerson | null>(untrack(() => data.sample));
+	let savedJson = $state(untrack(() => JSON.stringify({ name: data.name, template: data.template, personType: data.personType, sample: data.sample })));
 	let side = $state<'front' | 'back'>('front');
 	/** Selected element ids on the current side. One id → the properties panel; several → group tools. */
 	let picked = $state<string[]>([]);
-	let sampleKey = $state(untrack(() => data.samples[0]?.key));
+	// Preview with: the template's own preview data first when it has some.
+	let sampleKey = $state(untrack(() => (data.sample ? 'custom' : data.samples[data.personType][0]?.key)));
 	let snapOn = $state(true);
 	let showGrid = $state(false);
 	let saving = $state(false);
@@ -31,7 +35,7 @@
 	let history: string[] = [];
 	let cursor = -1;
 
-	const json = $derived(JSON.stringify({ name, template: tpl }));
+	const json = $derived(JSON.stringify({ name, template: tpl, personType, sample: preview }));
 	const dirty = $derived(json !== savedJson);
 	const sideData = $derived(side === 'back' ? tpl.back : tpl.front);
 	const elements = $derived(sideData?.elements ?? []);
@@ -39,7 +43,26 @@
 	const selected = $derived(elements.find((e) => e.id === selectedId) ?? null);
 	const group = $derived(picked.length > 1 ? elements.filter((e) => picked.includes(e.id)) : []);
 	const card = $derived(cardSize(tpl.orientation));
-	const sample = $derived(data.samples.find((s) => s.key === sampleKey)?.data ?? data.samples[0].data);
+	const samples = $derived(data.samples[personType]);
+	const blankPreview = (): PreviewPerson => ({ externalId: '', firstName: '', lastName: '', building: null, grade: null, title: null, customFields: {} });
+	const sample = $derived(
+		sampleKey === 'custom' && preview
+			? toBadgeData({ ...preview, type: personType, photoId: null })
+			: (samples.find((s) => s.key === sampleKey)?.data ?? samples[0].data)
+	);
+	/** Editing preview data switches the preview to it. */
+	function setPreview(patch: Partial<PreviewPerson>) {
+		preview = { ...(preview ?? blankPreview()), ...patch };
+		sampleKey = 'custom';
+	}
+	function clearPreview() {
+		preview = null;
+		sampleKey = samples[0]?.key;
+	}
+	function setPersonType(t: 'student' | 'staff') {
+		personType = t;
+		if (sampleKey !== 'custom') sampleKey = data.samples[t][0]?.key;
+	}
 	/** Screen pixels per inch: fit the card in the stage, at most 3× print size. */
 	const scale = $derived(Math.max(60, Math.min((stageW - 80) / card.width, (stageH - 140) / card.height, 288)));
 	const svg = $derived(sideData ? renderSide(sideData, tpl.orientation, sample, { measure: fonts.ready ? canvasMeasure : undefined, codes: bwipCodes, placeholders: true, idPrefix: 'd' }) : '');
@@ -322,6 +345,7 @@
 			if (result.type === 'success') {
 				savedJson = sent;
 				flash('Saved');
+				await invalidateAll();
 			} else if (result.type === 'failure') {
 				flash(String((result.data as { error?: string })?.error ?? "Couldn't save."), true);
 			} else {
@@ -374,7 +398,7 @@
 		</a>
 		<div class="title">
 			<input class="name" bind:value={name} aria-label="Template name" maxlength="80" />
-			<span class="muted">{tpl.orientation === 'portrait' ? 'Portrait' : 'Landscape'} · CR80 · {data.personType === 'student' ? 'Students' : 'Staff'}{data.isDefault ? ' · Default' : ''}</span>
+			<span class="muted">{tpl.orientation === 'portrait' ? 'Portrait' : 'Landscape'} · CR80 · {personType === 'student' ? 'Students' : 'Staff'}{data.isDefault ? ' · Default' : ''}</span>
 		</div>
 		<div class="seg" role="group" aria-label="Side">
 			<button class:on={side === 'front'} aria-pressed={side === 'front'} onclick={() => ((side = 'front'), (picked = []))}>Front</button>
@@ -382,11 +406,13 @@
 		</div>
 		<div class="spacer"></div>
 		<label class="inline">Preview with
-			<select bind:value={sampleKey}>
-				{#each data.samples as s (s.key)}<option value={s.key}>{s.label}</option>{/each}
+			<select bind:value={sampleKey} onchange={() => sampleKey === 'custom' && !preview && setPreview({})}>
+				{#if preview || sampleKey === 'custom'}<option value="custom">Preview data{preview?.firstName ? ` (${preview.firstName} ${preview.lastName})` : ''}</option>{/if}
+				{#each samples as s (s.key)}<option value={s.key}>{s.label}</option>{/each}
+				{#if !preview}<option value="custom">Make up preview data…</option>{/if}
 			</select>
 		</label>
-		<a class="btn" class:disabled={dirty} href={dirty ? undefined : `/print/badges?template=${data.id}${sampleKey !== 'sample' ? `&ids=${sampleKey}` : ''}`} target="_blank" rel="noopener" title={dirty ? 'Save first' : 'Print this template for the preview person'}>Print test</a>
+		<a class="btn" class:disabled={dirty} href={dirty ? undefined : `/print/badges?template=${data.id}${sampleKey !== 'sample' && sampleKey !== 'custom' ? `&ids=${sampleKey}` : ''}`} target="_blank" rel="noopener" title={dirty ? 'Save first' : 'Print this template for the preview person'}>Print test</a>
 		<button class="btn primary" onclick={save} disabled={saving || !dirty}>{saving ? 'Saving…' : dirty ? 'Save' : 'Saved'}</button>
 	</header>
 
@@ -518,6 +544,20 @@
 					<h2 class="ptitle">Badge settings</h2>
 				</div>
 				<fieldset>
+					<legend>For</legend>
+					<div class="seg wide">
+						<button class:on={personType === 'student'} aria-pressed={personType === 'student'} disabled={data.isDefault && data.personType !== 'student'} onclick={() => setPersonType('student')}>Students</button>
+						<button class:on={personType === 'staff'} aria-pressed={personType === 'staff'} disabled={data.isDefault && data.personType !== 'staff'} onclick={() => setPersonType('staff')}>Staff</button>
+					</div>
+					{#if data.isDefault}
+						<p class="muted small">Default for {data.personType === 'student' ? 'students' : 'staff'}: every {data.personType === 'student' ? 'student' : 'staff'} badge prints with it. To switch who it's for, make another template their default first.</p>
+					{:else}
+						<form method="POST" action="?/makeDefault" use:enhance={() => async ({ result }) => { if (result.type === 'success') { flash(`Now the default for ${personType === 'student' ? 'students' : 'staff'}`); await invalidateAll(); } }}>
+							<button class="btn small" disabled={dirty} title={dirty ? 'Save first' : undefined}>Make default for {personType === 'student' ? 'students' : 'staff'}</button>
+						</form>
+					{/if}
+				</fieldset>
+				<fieldset>
 					<legend>Orientation</legend>
 					<div class="seg wide">
 						<button class:on={tpl.orientation === 'portrait'} onclick={() => setOrientation('portrait')}>Portrait</button>
@@ -530,6 +570,33 @@
 						<span class="color"><input type="color" bind:value={sideData.background} /><code>{sideData.background}</code></span>
 					</label>
 				{/if}
+				<fieldset class="preview-data">
+					<legend>Preview data</legend>
+					<p class="muted small">A made-up person to design with, saved with this template. It's never printed except by Print test.</p>
+					<div class="pgrid">
+						<label>First name<input value={preview?.firstName ?? ''} oninput={(e) => setPreview({ firstName: e.currentTarget.value })} /></label>
+						<label>Last name<input value={preview?.lastName ?? ''} oninput={(e) => setPreview({ lastName: e.currentTarget.value })} /></label>
+						<label>ID<input value={preview?.externalId ?? ''} oninput={(e) => setPreview({ externalId: e.currentTarget.value })} /></label>
+						{#if personType === 'student'}
+							<label>Grade<input value={preview?.grade ?? ''} oninput={(e) => setPreview({ grade: e.currentTarget.value || null })} /></label>
+						{:else}
+							<label>Title / dept.<input value={preview?.title ?? ''} oninput={(e) => setPreview({ title: e.currentTarget.value || null })} /></label>
+						{/if}
+						<label class="span">Building<input value={preview?.building ?? ''} oninput={(e) => setPreview({ building: e.currentTarget.value || null })} /></label>
+						{#each data.customFields as f (f)}
+							<label>{f}<input value={preview?.customFields[f] ?? ''} oninput={(e) => setPreview({ customFields: { ...(preview?.customFields ?? {}), [f]: e.currentTarget.value } })} /></label>
+						{/each}
+					</div>
+					{#if preview}<button class="btn small" onclick={clearPreview}>Clear preview data</button>{/if}
+				</fieldset>
+				<div class="tplactions">
+					<form method="POST" action="?/duplicate"><button class="btn small" disabled={dirty} title={dirty ? 'Save first' : undefined}>Duplicate</button></form>
+					{#if !data.isDefault}
+						<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(`Delete ${name}?`)) return cancel(); return async ({ result, update }) => { if (result.type === 'failure') flash(String(result.data?.error ?? "Couldn't delete."), true); else { savedJson = json; await update(); } }; }}>
+							<button class="btn small danger">Delete template</button>
+						</form>
+					{/if}
+				</div>
 				<p class="muted small">Click an element on the badge to change it. Arrow keys nudge, Shift+arrow moves further. ⌘D duplicates, Delete removes, ⌘S saves.</p>
 			{/if}
 		</aside>
@@ -684,6 +751,43 @@
 	}
 	.tools button:hover {
 		border-color: var(--accent);
+	}
+	.pgrid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+		margin: 8px 0;
+	}
+	.pgrid label {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		font-size: 12px;
+		color: var(--muted);
+		min-width: 0;
+	}
+	.pgrid .span {
+		grid-column: span 2;
+	}
+	.pgrid input {
+		padding: 6px 8px;
+		border: 1px solid var(--input-border);
+		border-radius: 6px;
+		font-size: 13px;
+		color: var(--ink);
+		min-width: 0;
+	}
+	.btn.small {
+		padding: 5px 12px;
+		font-size: 12px;
+	}
+	.tplactions {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	.tplactions .danger {
+		color: #9b1c1c;
 	}
 	.layers ul {
 		list-style: none;

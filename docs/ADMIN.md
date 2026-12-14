@@ -90,8 +90,17 @@ Operators can only change people in their buildings. Every bulk change is in the
 
 - Admins edit badge designs under **Templates**. Each person type (students, staff) has one
   **default** template; every badge for that type prints with it.
-- To change the design for a new school year, use **New template** to copy the current one, edit
-  the copy, then **Make default** when it's ready. The old one stays for the print log.
+- **New template** opens a blank badge in the designer. **Duplicate** (on the Templates page or in
+  the designer) copies one, design and preview data included.
+- Everything else lives in the designer's **Badge settings** (click empty space on the canvas):
+  - **For:** Students or Staff. The current default can't switch until another template becomes
+    the default for its type.
+  - **Make default for students/staff.**
+  - **Preview data:** a made-up person to design with (long names, a grade, custom fields), saved
+    with the template. **Print test** uses it too. It never prints otherwise.
+  - Orientation, two-sided, background, **Duplicate** and **Delete template**.
+- To change the design for a new school year, duplicate the current one, edit the copy, then make it
+  the default when it's ready. The old one stays for the print log.
 - Templates that have printed badges can't be deleted.
 - Fonts are limited to Inter, Arial, Georgia and Courier New so badges look the same on every PC.
 - Logos are stored inside the template (PNG or JPEG, up to about 500 KB).

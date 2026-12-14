@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import type { BadgeSide } from '#lib/badge/types.ts';
+import type { PreviewPerson } from '#lib/badge/data.ts';
 
 const id = () =>
 	text('id')
@@ -65,6 +66,8 @@ export const templates = sqliteTable('templates', {
 	isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
 	front: text('front', { mode: 'json' }).$type<BadgeSide>().notNull(),
 	back: text('back', { mode: 'json' }).$type<BadgeSide>(),
+	/** Made-up person to preview this template with in the designer. */
+	sample: text('sample', { mode: 'json' }).$type<PreviewPerson>(),
 	updatedBy: text('updated_by').references(() => users.id),
 	updatedAt: now('updated_at')
 });

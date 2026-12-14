@@ -14,6 +14,35 @@ export interface BadgePerson {
 	photoId: string | null;
 }
 
+/** A made-up person saved with a template for previews. Type comes from the template; no photo. */
+export type PreviewPerson = Omit<BadgePerson, 'type' | 'photoId'>;
+
+const clip = (v: unknown, max = 80) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+
+/** Cleans preview data sent from the designer. Returns null when nothing is filled in. */
+export function parsePreviewPerson(v: unknown): PreviewPerson | null {
+	if (!v || typeof v !== 'object') return null;
+	const o = v as Record<string, unknown>;
+	const custom: Record<string, string> = {};
+	if (o.customFields && typeof o.customFields === 'object') {
+		for (const [k, val] of Object.entries(o.customFields as Record<string, unknown>).slice(0, 50)) {
+			const key = clip(k, 40), value = clip(val);
+			if (key && value) custom[key] = value;
+		}
+	}
+	const p: PreviewPerson = {
+		externalId: clip(o.externalId, 40),
+		firstName: clip(o.firstName),
+		lastName: clip(o.lastName),
+		building: clip(o.building) || null,
+		grade: clip(o.grade, 10) || null,
+		title: clip(o.title) || null,
+		customFields: custom
+	};
+	const empty = !p.externalId && !p.firstName && !p.lastName && !p.building && !p.grade && !p.title && !Object.keys(custom).length;
+	return empty ? null : p;
+}
+
 export function toBadgeData(p: BadgePerson, now = new Date()): BadgeData {
 	return {
 		externalId: p.externalId,

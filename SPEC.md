@@ -63,7 +63,9 @@ Map Entra group object IDs to roles with environment variables.
 - Drag, resize, align and snap-to-grid. Front and back sides.
 - Drag on empty canvas (or Shift-click) to select several elements; move, nudge, line up or delete them together.
 - Reorder layers by dragging them in the Layers list.
-- New templates start blank by default, or as a copy of an existing one.
+- New templates start blank in one click; any template can be duplicated.
+- Badge settings in the designer hold the template's settings: who it's for (students or staff, switchable unless it's the current default), make default, orientation, sides, background, duplicate and delete.
+- Live preview with real people or with made-up preview data saved on the template (also used by Print test).
 - Text: font, size, weight, color, alignment, auto-shrink to fit, and quarter-turn rotation (90° either way or 180°) for vertical text.
 - Live preview with sample or real person data.
 - Render every card as SVG. The same renderer is used for preview and print.

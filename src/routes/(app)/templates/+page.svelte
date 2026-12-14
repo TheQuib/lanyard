@@ -4,8 +4,6 @@
 	import Badge from '#lib/components/Badge.svelte';
 
 	let { data, form } = $props();
-	let creating = $state(false);
-	let newType = $state<'student' | 'staff'>('student');
 	const fmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 	const groups = $derived([
 		{ type: 'student' as const, label: 'Students', items: data.templates.filter((t) => t.personType === 'student') },
@@ -13,32 +11,16 @@
 	]);
 </script>
 
-<PageHeader title="Templates" subtitle="Badges print with the default template for each person type.">
+<PageHeader title="Templates" subtitle="Badges print with the default template for students and for staff. Open a template to change who it’s for.">
 	{#snippet actions()}
-		<button class="btn primary" onclick={() => (creating = !creating)}>New template</button>
+		<form method="POST" action="?/create"><button class="btn primary">New template</button></form>
 	{/snippet}
 </PageHeader>
 
 {#if form && 'error' in form}<p class="error" role="alert">{form.error}</p>{/if}
 {#if form && 'ok' in form}<p class="ok" role="status">{form.ok}</p>{/if}
 
-{#if creating}
-	<form method="POST" action="?/create" class="card create">
-		<label>Name <input name="name" required maxlength="80" placeholder="Student badge 2027–28" /></label>
-		<label>For
-			<select name="personType" bind:value={newType}><option value="student">Students</option><option value="staff">Staff</option></select>
-		</label>
-		<label>Start from
-			<select name="copyFrom">
-				<option value="blank" selected>Blank badge</option>
-				{#each data.templates.filter((t) => t.personType === newType) as t (t.id)}
-					<option value={t.id}>Copy of {t.name}</option>
-				{/each}
-			</select>
-		</label>
-		<div class="row"><button class="btn primary">Create</button><button type="button" class="btn" onclick={() => (creating = false)}>Cancel</button></div>
-	</form>
-{/if}
+
 
 {#each groups as g (g.type)}
 	<h2>{g.label}</h2>
@@ -53,6 +35,7 @@
 					<span class="muted">{t.template.orientation === 'portrait' ? 'Portrait' : 'Landscape'} · {t.template.back ? 'Two-sided' : 'Front only'} · {fmt.format(new Date(t.updatedAt))}</span>
 				</div>
 				<div class="row">
+					<form method="POST" action="?/duplicate"><input type="hidden" name="id" value={t.id} /><button class="btn small">Duplicate</button></form>
 					{#if t.isDefault}
 						<span class="tag">Default</span>
 					{:else}
@@ -128,27 +111,6 @@
 	}
 	.danger {
 		color: #9b1c1c;
-	}
-	.create {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px;
-		align-items: flex-end;
-		max-width: 760px;
-	}
-	.create label {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		font-weight: 600;
-		font-size: 13px;
-	}
-	.create input,
-	.create select {
-		padding: 7px 10px;
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		font-weight: 400;
 	}
 	.error {
 		color: #9b1c1c;

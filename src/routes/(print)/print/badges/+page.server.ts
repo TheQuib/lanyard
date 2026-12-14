@@ -29,7 +29,12 @@ export const load: PageServerLoad = async ({ locals, url, request }) => {
 	if (templateId) {
 		if (user.role !== 'admin') error(403, 'Only admins can print template tests.');
 		const row = await getTemplate(db, templateId);
-		const people = ids.length ? await loadPrintPeople(db, user, ids) : (await samplePeople(db))[row.personType].slice(0, 1).map((s) => ({ ...s.person, id: s.key }));
+		// No one picked: the template's own preview data if it has some, else a sample person.
+		const people = ids.length
+			? await loadPrintPeople(db, user, ids)
+			: row.sample
+				? [{ ...row.sample, type: row.personType, photoId: null, id: 'preview' }]
+				: (await samplePeople(db))[row.personType].slice(0, 1).map((s) => ({ ...s.person, id: s.key }));
 		return { test: true, people: people.map((p) => ({ ...p, template: toBadgeTemplate(row), templateId: row.id, printedBefore: false })) };
 	}
 	return prepare(user, ids);

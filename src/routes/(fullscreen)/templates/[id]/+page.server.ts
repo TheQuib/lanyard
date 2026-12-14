@@ -1,11 +1,11 @@
-import { fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { toBadgeData } from '#lib/badge/data.ts';
 import { TemplateError } from '#lib/badge/validate.ts';
 import { requireRole } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
 import { customFieldKeys } from '#lib/server/roster/search.ts';
 import { samplePeople } from '#lib/server/template-samples.ts';
-import { getTemplate, saveTemplate, toBadgeTemplate } from '#lib/server/templates.ts';
+import { deleteTemplate, duplicateTemplate, getTemplate, saveTemplate, setDefaultTemplate, toBadgeTemplate } from '#lib/server/templates.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -19,7 +19,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		personType: row.personType,
 		isDefault: row.isDefault,
 		template: toBadgeTemplate(row),
-		samples: samples[row.personType].map((s) => ({ key: s.key, label: s.label, data: toBadgeData(s.person) })),
+		sample: row.sample ?? null,
+		samples: {
+			student: samples.student.map((s) => ({ key: s.key, label: s.label, data: toBadgeData(s.person) })),
+			staff: samples.staff.map((s) => ({ key: s.key, label: s.label, data: toBadgeData(s.person) }))
+		},
 		customFields: await customFieldKeys(db)
 	};
 };
@@ -34,13 +38,31 @@ export const actions: Actions = {
 		} catch {
 			return fail(400, { error: "Couldn't read the template." });
 		}
-		const { name, template } = (body ?? {}) as { name?: unknown; template?: unknown };
+		const { name, template, personType, sample } = (body ?? {}) as { name?: unknown; template?: unknown; personType?: unknown; sample?: unknown };
 		try {
-			const saved = await saveTemplate(getPlatform(), user, params.id, { name, template });
+			const saved = await saveTemplate(getPlatform(), user, params.id, { name, template, personType, sample: sample ?? null });
 			return { saved: true, name: saved.name };
 		} catch (err) {
 			if (err instanceof TemplateError) return fail(400, { error: err.message });
 			throw err;
 		}
+	},
+
+	makeDefault: async ({ locals, params }) => {
+		const user = requireRole(locals, 'admin');
+		await setDefaultTemplate(getPlatform(), user, params.id);
+		return { madeDefault: true };
+	},
+
+	duplicate: async ({ locals, params }) => {
+		const user = requireRole(locals, 'admin');
+		redirect(303, `/templates/${await duplicateTemplate(getPlatform(), user, params.id)}`);
+	},
+
+	delete: async ({ locals, params }) => {
+		const user = requireRole(locals, 'admin');
+		const problem = await deleteTemplate(getPlatform(), user, params.id);
+		if (problem) return fail(400, { error: problem });
+		redirect(303, '/templates');
 	}
 };

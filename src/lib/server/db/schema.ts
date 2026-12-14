@@ -148,6 +148,25 @@ export const customFields = sqliteTable(
 	(t) => [uniqueIndex('custom_fields_name').on(sql`lower(${t.name})`)]
 );
 
+/**
+ * The district's buildings. People and operators refer to a building by its name
+ * (renaming updates them), so only names on this list can be used.
+ */
+export const buildings = sqliteTable(
+	'buildings',
+	{
+		id: id(),
+		name: text('name').notNull(),
+		/** For tight spots on a badge, e.g. "Jersey Shore HS". Blank means use the name. */
+		shortName: text('short_name'),
+		/** e.g. "JSHS". Blank means use the short name, then the name. */
+		abbreviation: text('abbreviation'),
+		createdAt: now('created_at')
+	},
+	(t) => [uniqueIndex('buildings_name').on(sql`lower(${t.name})`)]
+);
+
+export type Building = typeof buildings.$inferSelect;
 export type Person = typeof people.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;

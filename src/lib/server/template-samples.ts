@@ -2,6 +2,7 @@ import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { BadgePerson } from '#lib/badge/data.ts';
 import type { AppDatabase } from './db/index.ts';
 import { people } from './db/schema.ts';
+import { withBuildingNames } from './buildings.ts';
 
 export type Sample = { key: string; label: string; person: BadgePerson };
 
@@ -30,6 +31,8 @@ export async function samplePeople(db: AppDatabase): Promise<Record<'student' | 
 			out[type].push({ key: p.id, label: `${p.firstName} ${p.lastName}${why}`, person: pick(p) });
 		}
 		if (!out[type].length) out[type].push({ key: 'sample', label: `${STAND_IN[type].firstName} ${STAND_IN[type].lastName} (sample)`, person: STAND_IN[type] });
+		const named = await withBuildingNames(db, out[type].map((s) => s.person));
+		out[type].forEach((s, i) => (s.person = named[i]));
 	}
 	return out;
 }

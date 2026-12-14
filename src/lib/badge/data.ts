@@ -1,5 +1,6 @@
 import { schoolYear } from '#lib/config.ts';
 import type { BadgeData } from './types.ts';
+import { buildingVariants } from '#lib/buildings.ts';
 
 /** The person fields a badge needs. */
 export interface BadgePerson {
@@ -8,6 +9,9 @@ export interface BadgePerson {
 	firstName: string;
 	lastName: string;
 	building: string | null;
+	/** From the building list, when the loader looked it up (see withBuildingNames). */
+	buildingShort?: string | null;
+	buildingAbbr?: string | null;
 	grade: string | null;
 	title: string | null;
 	customFields: Record<string, string>;
@@ -15,7 +19,7 @@ export interface BadgePerson {
 }
 
 /** A made-up person saved with a template for previews. Type comes from the template; no photo. */
-export type PreviewPerson = Omit<BadgePerson, 'type' | 'photoId'>;
+export type PreviewPerson = Omit<BadgePerson, 'type' | 'photoId' | 'buildingShort' | 'buildingAbbr'>;
 
 const clip = (v: unknown, max = 80) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
@@ -44,7 +48,10 @@ export function parsePreviewPerson(v: unknown): PreviewPerson | null {
 }
 
 export function toBadgeData(p: BadgePerson, now = new Date()): BadgeData {
+	const names = buildingVariants(p.building ? { name: p.building, shortName: p.buildingShort ?? null, abbreviation: p.buildingAbbr ?? null } : null, null);
 	return {
+		buildingShort: names.short,
+		buildingAbbr: names.abbr,
 		externalId: p.externalId,
 		type: p.type,
 		firstName: p.firstName,

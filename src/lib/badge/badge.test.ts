@@ -108,3 +108,30 @@ describe('print placement', () => {
 		expect(renderSide(calibrationTemplate('portrait').front, 'portrait', student)).toContain('Lanyard alignment test · front');
 	});
 });
+
+import { fillTokens as fill, unknownTokens } from './fields.ts';
+import type { BadgeData as Data } from './types.ts';
+
+describe('placeholders (pro mode)', () => {
+	const base: Data = {
+		externalId: '240318', type: 'student', firstName: 'Avery', lastName: 'Kowalski', building: 'Jersey Shore Area High School',
+		buildingShort: 'Jersey Shore HS', buildingAbbr: 'JSHS', grade: '10', title: null, customFields: { Bus: '7' }, schoolYear: '2026–27', photoUrl: null
+	};
+	it('mixes text and fields', () => {
+		expect(fill('Grade {grade} · {buildingAbbr}', base)).toBe('Grade 10 · JSHS');
+		expect(fill('Bus {custom:Bus} — {buildingShort}', base)).toBe('Bus 7 — Jersey Shore HS');
+	});
+	it('drops optional parts whose fields are blank', () => {
+		expect(fill('{lastName}[, Grade {grade}]', base)).toBe('Kowalski, Grade 10');
+		expect(fill('{lastName}[, Grade {grade}]', { ...base, grade: null })).toBe('Kowalski');
+		expect(fill('[Bus {custom:Bus}] [Locker {custom:Locker}]', base)).toBe('Bus 7');
+	});
+	it('squeezes leftover spaces and keeps escaped brackets', () => {
+		expect(fill('{firstName}  {title}  {lastName}', base)).toBe('Avery Kowalski');
+		expect(fill('\\[{externalId}\\]', base)).toBe('[240318]');
+	});
+	it('leaves unknown placeholders visible and reports them', () => {
+		expect(fill('Hi {frstName}', base)).toBe('Hi {frstName}');
+		expect(unknownTokens('{frstName} {grade} {custom:Bus} {nope}')).toEqual(['frstName', 'nope']);
+	});
+});

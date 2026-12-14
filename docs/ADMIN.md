@@ -34,6 +34,10 @@ check the choices, then save them under a name to reuse next time.
   under **Admin → Fields** automatically.
 - If the photographer's file has a column with each photo's file name (`IMG_0412.JPG`), set it to
   **Photo file name**. Photos uploaded next are matched with it.
+- Buildings in the file are matched to **Admin → Buildings** by name, short name or abbreviation
+  (case doesn't matter), so `JSHS` and `Jersey Shore Area High School` land in the same place. A
+  building that isn't on the list stops the import: the preview lists it with a row count. Fix the
+  file, give the building that name or abbreviation, or tick **Add them as new buildings**.
 - Rows with no ID, no name, an unknown student/staff value or a repeated ID are skipped and listed
   by line number in the preview.
 - The whole import saves at once; if anything fails, nothing changes.
@@ -49,6 +53,21 @@ and what changed. **Full history** opens the audit log filtered to imports.
 **Year rollover:** import the new full export with **This file lists everyone**, then use bulk
 edit on **People** for anything the export doesn't carry (for example, tick grade 9 and set the
 building).
+
+## Buildings
+
+**Admin → Buildings** is the list of the district's buildings. People, bulk edits, imports and
+operator assignments can only use buildings on it, so a typo can't create a new building.
+
+- Each building has a **name**, an optional **short name** (`Jersey Shore HS`) and an optional
+  **abbreviation** (`JSHS`). All three must be unique across buildings, because imports match on any
+  of them.
+- Badges can show any of the three (**Building**, **Building short name**, **Building
+  abbreviation** in the designer). A blank abbreviation falls back to the short name, and a blank
+  short name to the name.
+- Renaming a building moves its people, operators and saved import choices to the new name.
+- A building can be deleted once nobody is in it.
+- The list started from every building already in use when this feature was added.
 
 ## Custom fields
 
@@ -107,6 +126,15 @@ Operators can only change people in their buildings. Every bulk change is in the
 - The district's return address and phone on the badge back are plain text in the template.
 - Text and data fields can be turned 90° either way or 180° (**Rotate** in the text properties),
   for example a vertical grade or year along the edge of the badge.
+- **Placeholders (pro mode):** text can mix fixed words with fields. Static text always supports
+  them; a data field does when you tick **Pro mode**, which swaps its field for a format.
+  - `{firstName}`, `{grade}`, `{buildingAbbr}`, `{custom:Bus}` and so on are replaced by the
+    person's value. **Insert a field** adds one where the cursor is.
+  - Square brackets mark an optional part that disappears when a field inside is blank:
+    `{typeLabel}[ · Grade {grade}] · {buildingAbbr}` prints `Student · Grade 10 · JSHS` for a
+    student and `Staff · JSHS` for staff. Type `\[` for a real bracket.
+  - The editor shows what the preview person's badge will say and flags placeholders that aren't
+    fields; those print as typed.
 
 ## Printing
 

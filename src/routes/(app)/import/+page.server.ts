@@ -54,7 +54,7 @@ export const actions: Actions = {
 		if ('error' in input) return fail(400, { error: input.error });
 		const platform = getPlatform();
 		try {
-			const result = await applyImport(platform, input.csv, input.mapping, input.full);
+			const result = await applyImport(platform, input.csv, input.mapping, input.full, { addBuildings: input.form.get('addBuildings') === 'on', user });
 			await audit(platform.db, {
 				userId: user.id,
 				action: 'roster_import',

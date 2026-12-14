@@ -1,7 +1,10 @@
 import { eq, inArray } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { ImportMapping } from '#lib/roster/mapping.ts';
-import { people } from '../db/schema.ts';
+import { people, type User } from '../db/schema.ts';
+import { ensureBuildings, listBuildings } from '../buildings.ts';
+import { matchBuilding } from '#lib/buildings.ts';
+import { ImportError } from './import.ts';
 import type { Platform } from '../platform.ts';
 import type { AppDatabase } from '../db/index.ts';
 import { planImport, readImport as readCsv, type ExistingPerson, type ImportPlan, type SkippedRow } from './import.ts';
@@ -14,7 +17,17 @@ async function readImport(db: AppDatabase, text: string, mapping: ImportMapping)
 	for (const r of result.records) {
 		r.custom = Object.fromEntries(Object.entries(r.custom).map(([k, v]) => [names.get(k.toLowerCase()) ?? k.replace(/\s+/g, ' ').trim(), v]));
 	}
-	return result;
+	// Buildings: match by name, short name or abbreviation; anything else is reported, never quietly added.
+	const list = await listBuildings(db);
+	const unknown = new Map<string, number>();
+	for (const r of result.records) {
+		if (!r.building) continue;
+		const hit = matchBuilding(list, r.building);
+		if (hit) r.building = hit.name;
+		else unknown.set(r.building, (unknown.get(r.building) ?? 0) + 1);
+	}
+	const unknownBuildings = [...unknown].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+	return { ...result, unknownBuildings };
 }
 
 /** Extra columns that will become new custom fields. */
@@ -36,6 +49,8 @@ export interface ImportPreview {
 	deactivateScope: ImportPlan['deactivateScope'];
 	/** Extra columns that will be added as custom fields. */
 	newFields: string[];
+	/** Buildings in the file that aren't on the list, with how many rows name each. */
+	unknownBuildings: { name: string; count: number }[];
 }
 
 async function loadExisting(db: AppDatabase): Promise<ExistingPerson[]> {
@@ -61,9 +76,10 @@ export async function previewImport(
 	mapping: ImportMapping,
 	full: boolean
 ): Promise<ImportPreview> {
-	const { records, skipped } = await readImport(db, text, mapping);
+	const { records, skipped, unknownBuildings } = await readImport(db, text, mapping);
 	const plan = planImport(records, await loadExisting(db), { full });
 	return {
+		unknownBuildings,
 		newFields: await newFieldNames(db, mapping),
 		rows: records.length + skipped.length,
 		add: {
@@ -91,10 +107,20 @@ export async function applyImport(
 	platform: Platform,
 	text: string,
 	mapping: ImportMapping,
-	full: boolean
-): Promise<{ added: number; updated: number; deactivated: number; skipped: number }> {
+	full: boolean,
+	options: { addBuildings?: boolean; user?: User } = {}
+): Promise<{ added: number; updated: number; deactivated: number; skipped: number; buildingsAdded?: string[] }> {
 	const { db } = platform;
-	const { records, skipped } = await readImport(db, text, mapping);
+	let { records, skipped, unknownBuildings } = await readImport(db, text, mapping);
+	let buildingsAdded: string[] | undefined;
+	if (unknownBuildings.length) {
+		const names = unknownBuildings.map((b) => `“${b.name}”`).join(', ');
+		if (!options.addBuildings || !options.user) {
+			throw new ImportError(`This file has buildings that aren't on the list: ${names}. Fix the file, add them under Admin → Buildings, or tick “Add them as new buildings”.`);
+		}
+		buildingsAdded = await ensureBuildings(db, options.user, unknownBuildings.map((b) => b.name));
+		({ records, skipped } = await readImport(db, text, mapping));
+	}
 	const plan = planImport(records, await loadExisting(db), { full });
 	const now = new Date();
 	const queries: BatchItem<'sqlite'>[] = [];
@@ -131,5 +157,5 @@ export async function applyImport(
 
 	await ensureFields(db, Object.entries(mapping.columns).filter(([, t]) => t === 'custom').map(([h]) => h));
 	await platform.batch(queries);
-	return { added: plan.add.length, updated: plan.update.length, deactivated: ids.length, skipped: skipped.length };
+	return { added: plan.add.length, updated: plan.update.length, deactivated: ids.length, skipped: skipped.length, ...(buildingsAdded?.length ? { buildingsAdded } : {}) };
 }

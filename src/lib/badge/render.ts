@@ -95,7 +95,7 @@ function element(el: BadgeElement, data: BadgeData, o: Required<RenderOptions>, 
 		case 'text':
 			return textEl(el, fillTokens(el.text, data), o.measure);
 		case 'field':
-			return textEl(el, fieldValue(data, el.field), o.measure);
+			return textEl(el, el.format ? fillTokens(el.format, data) : fieldValue(data, el.field), o.measure);
 		case 'rect': {
 			const sw = el.strokeWidth * PT;
 			return `<rect x="${n(x + sw / 2)}" y="${n(y + sw / 2)}" width="${n(Math.max(0, w - sw))}" height="${n(Math.max(0, h - sw))}" rx="${n(el.radius * DPI)}" fill="${color(el.fill)}" stroke="${color(el.stroke)}" stroke-width="${n(sw)}"/>`;

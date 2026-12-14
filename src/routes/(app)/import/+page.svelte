@@ -23,12 +23,13 @@
 	let file = $state<LoadedFile | null>(null);
 	let mapping = $state<ImportMapping | null>(null);
 	let full = $state(false);
+	let addBuildings = $state(false);
 	let savedId = $state('');
 	let saveName = $state('');
 	let fileError = $state<string | null>(null);
 	let busy = $state<'preview' | 'apply' | null>(null);
 	let preview = $state<{ key: string; result: ImportPreview } | null>(null);
-	let imported = $state<{ added: number; updated: number; deactivated: number; skipped: number } | null>(null);
+	let imported = $state<{ added: number; updated: number; deactivated: number; skipped: number; buildingsAdded?: string[] } | null>(null);
 
 	const mappingJson = $derived(mapping ? JSON.stringify(mapping) : '');
 	const inputKey = $derived(`${file?.name}|${file?.text.length}|${mappingJson}|${full}`);
@@ -150,7 +151,8 @@
 			`${plural(r.added, 'person', 'people')} added`,
 			`${n(r.updated)} updated`,
 			`${n(r.deactivated)} marked inactive`,
-			r.skipped ? `${plural(r.skipped, 'row')} skipped` : null
+			r.skipped ? `${plural(r.skipped, 'row')} skipped` : null,
+			r.buildingsAdded?.length ? `new buildings: ${r.buildingsAdded.join(', ')}` : null
 		]
 			.filter(Boolean)
 			.join(' · ');
@@ -243,8 +245,10 @@
 				{/if}
 				<label>
 					{hasBuildingColumn ? 'Building when blank' : 'Building for everyone'}
-					<input list="buildings" placeholder="Optional" bind:value={mapping.fixedBuilding} />
-					<datalist id="buildings">{#each data.buildings as b (b)}<option value={b}></option>{/each}</datalist>
+					<select bind:value={mapping.fixedBuilding}>
+						<option value={null}>{hasBuildingColumn ? 'Leave blank' : 'None'}</option>
+						{#each data.buildings as b (b)}<option value={b}>{b}</option>{/each}
+					</select>
 				</label>
 			</div>
 
@@ -288,6 +292,14 @@
 						<div class="stat"><span class="big">{n(p.unchanged)}</span>unchanged</div>
 					</div>
 
+					{#if p.unknownBuildings.length}
+						<div class="unknown" role="alert">
+							<strong>{p.unknownBuildings.length === 1 ? "1 building isn't" : `${p.unknownBuildings.length} buildings aren't`} on the list</strong>
+							<ul>{#each p.unknownBuildings as b (b.name)}<li><span class="mono">{b.name}</span> <span class="muted">{plural(b.count, 'row')}</span></li>{/each}</ul>
+							<p class="muted small">A typo? Fix the file and choose it again. Otherwise give the building's name, short name or abbreviation under <a href="/admin/buildings" target="_blank">Admin → Buildings</a> so it matches, then preview again.</p>
+							<label class="check"><input type="checkbox" name="addBuildings" bind:checked={addBuildings} /> <span>Add {p.unknownBuildings.length === 1 ? 'it' : 'them'} as new buildings</span></label>
+						</div>
+					{/if}
 					{#if p.newFields.length}
 						<p class="muted small">New custom fields: {p.newFields.join(', ')}</p>
 					{/if}
@@ -328,7 +340,7 @@
 					{/if}
 
 					<div class="row">
-						<button class="btn primary" formaction="?/apply" disabled={busy !== null || p.add.count + p.update.count + p.deactivate.count === 0}>
+						<button class="btn primary" formaction="?/apply" disabled={busy !== null || p.add.count + p.update.count + p.deactivate.count === 0 || (p.unknownBuildings.length > 0 && !addBuildings)}>
 							{busy === 'apply' ? 'Importing…' : 'Import'}
 						</button>
 						<span class="muted small">Changes save all at once. If anything fails, nothing changes.</span>
@@ -540,8 +552,7 @@
 		flex-wrap: wrap;
 		gap: 16px;
 	}
-	.fixed select,
-	.fixed input {
+	.fixed select {
 		font-size: 14px;
 		font-weight: 500;
 		color: var(--ink);
@@ -593,6 +604,23 @@
 		flex-direction: column;
 		color: var(--muted);
 		font-size: 13px;
+	}
+	.unknown {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 12px 14px;
+		border-radius: 10px;
+		background: #fdf2f2;
+		box-shadow: 0 0 0 1px #f3c7c7;
+		color: #7a1b1b;
+	}
+	.unknown ul {
+		margin: 0;
+		padding-left: 18px;
+	}
+	.unknown .check {
+		color: var(--ink);
 	}
 	.stat.warn {
 		background: var(--accent-soft);

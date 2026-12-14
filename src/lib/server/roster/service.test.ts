@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { asc } from 'drizzle-orm';
 import type { ImportMapping } from '#lib/roster/mapping.ts';
 import { openSqlite } from '../db/sqlite.ts';
-import { people } from '../db/schema.ts';
+import { buildings, people } from '../db/schema.ts';
 import { applyImport, previewImport } from './service.ts';
 
 const mapping: ImportMapping = {
@@ -15,6 +15,7 @@ describe('import service', () => {
 	it('previews then applies, and a second full import deactivates missing people', async () => {
 		const h = openSqlite(':memory:', 'drizzle');
 		const platform = { db: h.db, batch: h.batch, photos: null as never };
+		await h.db.insert(buildings).values({ name: 'High School', abbreviation: 'HS' });
 
 		const first = 'ID,First,Last,Grade\n1,Avery,Kowalski,10\n2,Marcus,Bell,9\n3,Priya,Natarajan,12';
 		const preview = await previewImport(h.db, first, mapping, true);

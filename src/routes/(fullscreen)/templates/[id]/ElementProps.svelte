@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { segmented } from '#lib/actions/segmented.ts';
 	import { ELEMENT_LABELS, round, type Align } from '#lib/badge/edit.ts';
-	import { FIELD_KEYS, FONTS, ROTATIONS, type BadgeElement, type Rotation, type TextStyle } from '#lib/badge/types.ts';
+	import { FIELD_KEYS, FONTS, ROTATIONS, type BadgeData, type BadgeElement, type Rotation, type TextStyle } from '#lib/badge/types.ts';
+	import TokenEditor from './TokenEditor.svelte';
 
 	let {
 		el,
 		customFields,
+		sample = null,
 		onchange,
 		onalign,
 		onlayer,
@@ -15,6 +17,8 @@
 	}: {
 		el: BadgeElement;
 		customFields: string[];
+		/** The preview person, to show what placeholders become. */
+		sample?: BadgeData | null;
 		onchange: (patch: Partial<BadgeElement>) => void;
 		onalign: (how: Align) => void;
 		onlayer: (dir: 1 | -1) => void;
@@ -45,14 +49,14 @@
 	const setNum = (key: 'x' | 'y' | 'w' | 'h', v: number) => {
 		if (Number.isFinite(v)) onchange({ [key]: round(Math.max(key === 'w' || key === 'h' ? 0 : -10, v)) });
 	};
-	const insertToken = (e: Event & { currentTarget: HTMLSelectElement }) => {
-		const token = e.currentTarget.value;
-		e.currentTarget.value = '';
-		if (!token) return;
-		if (el.type === 'text') onchange({ text: `${el.text}{${token}}` });
-		if (el.type === 'qr') onchange({ content: `${el.content}{${token}}` });
-	};
-	const heading = $derived(el.name ?? (el.type === 'field' ? (fieldOptions.find((f) => f.value === el.field)?.label ?? el.field) : ELEMENT_LABELS[el.type]));
+	/** Pro mode turns a data field into text with placeholders, starting from the field it showed. */
+	function setPro(on: boolean) {
+		if (el.type !== 'field') return;
+		onchange((on ? { format: el.format ?? `{${el.field}}` } : { format: undefined }) as Partial<BadgeElement>);
+	}
+	const heading = $derived(
+		el.name ?? (el.type === 'field' ? (el.format ? 'Pro format' : (fieldOptions.find((f) => f.value === el.field)?.label ?? el.field)) : ELEMENT_LABELS[el.type])
+	);
 </script>
 
 <div>
@@ -61,13 +65,19 @@
 </div>
 
 {#if el.type === 'text'}
-	<label class="f">Text
-		<textarea rows="2" value={el.text} oninput={(e) => onchange({ text: e.currentTarget.value })}></textarea>
-	</label>
-	<label class="f">Insert a field
-		<select onchange={insertToken}><option value="">Choose…</option>{#each fieldOptions as o (o.value)}<option value={o.value}>{o.label}</option>{/each}</select>
-	</label>
-{:else if el.type === 'field' || el.type === 'barcode'}
+	<TokenEditor label="Text" value={el.text} onchange={(v) => onchange({ text: v })} fields={fieldOptions} {sample} />
+{:else if el.type === 'field'}
+	{#if el.format !== undefined}
+		<TokenEditor label="Format" value={el.format} onchange={(v) => onchange({ format: v } as Partial<BadgeElement>)} fields={fieldOptions} {sample} />
+	{:else}
+		<label class="f">Field
+			<select value={el.field} onchange={(e) => onchange({ field: e.currentTarget.value } as Partial<BadgeElement>)}>
+				{#each fieldOptions as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+			</select>
+		</label>
+	{/if}
+	<label class="toggle" title="Mix your own text with fields, e.g. Grade {'{grade}'} · {'{buildingAbbr}'}">Pro mode <input type="checkbox" checked={el.format !== undefined} onchange={(e) => setPro(e.currentTarget.checked)} /></label>
+{:else if el.type === 'barcode'}
 	<label class="f">Field
 		<select value={el.field} onchange={(e) => onchange({ field: e.currentTarget.value } as Partial<BadgeElement>)}>
 			{#each fieldOptions as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
@@ -122,12 +132,7 @@
 {/if}
 
 {#if el.type === 'qr'}
-	<label class="f">Content
-		<input value={el.content} oninput={(e) => onchange({ content: e.currentTarget.value })} />
-	</label>
-	<label class="f">Insert a field
-		<select onchange={insertToken}><option value="">Choose…</option>{#each fieldOptions as o (o.value)}<option value={o.value}>{o.label}</option>{/each}</select>
-	</label>
+	<TokenEditor label="Content" rows={1} value={el.content} onchange={(v) => onchange({ content: v })} fields={fieldOptions} {sample} />
 {/if}
 
 {#if el.type === 'barcode' || el.type === 'qr'}
@@ -232,8 +237,7 @@
 		color: var(--ink-2);
 	}
 	input:not([type='checkbox']):not([type='color']),
-	select,
-	textarea {
+	select {
 		font: inherit;
 		font-weight: 400;
 		font-size: 13px;
@@ -244,9 +248,6 @@
 		min-width: 0;
 		width: 100%;
 		box-sizing: border-box;
-	}
-	textarea {
-		resize: vertical;
 	}
 	.two {
 		display: grid;

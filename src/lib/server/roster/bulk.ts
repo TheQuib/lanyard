@@ -6,6 +6,7 @@ import type { Platform } from '../platform.ts';
 import { audit } from '../audit.ts';
 import { canEditBuilding } from '../guard.ts';
 import { normalizeGrade } from './import.ts';
+import { BuildingError, resolveBuilding } from '../buildings.ts';
 import { parseFilters, searchPeople, type BuildingScope } from './search.ts';
 
 export class BulkError extends Error {}
@@ -89,7 +90,13 @@ export async function bulkEdit(p: Platform, user: User, ids: string[], c: BulkCh
 	const fields = changedLabels(c);
 	if (!fields.length) throw new BulkError('Tick at least one field to change.');
 	const set: Record<string, unknown> = { updatedAt: new Date() };
-	if ('building' in c) set.building = c.building;
+	if ('building' in c) {
+		try {
+			set.building = c.building = await resolveBuilding(p.db, c.building);
+		} catch (err) {
+			throw err instanceof BuildingError ? new BulkError(err.message) : err;
+		}
+	}
 	if ('grade' in c) set.grade = c.grade;
 	if ('title' in c) set.title = c.title;
 	if ('type' in c) set.type = c.type;

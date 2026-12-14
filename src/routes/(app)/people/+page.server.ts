@@ -7,6 +7,7 @@ import { fail } from '@sveltejs/kit';
 import { listFields } from '#lib/server/fields.ts';
 import { BulkError, bulkEdit, bulkSetActive, bulkTargets, readBulkChanges } from '#lib/server/roster/bulk.ts';
 import { knownBuildings } from '#lib/server/roster/buildings.ts';
+import { withBuildingNames } from '#lib/server/buildings.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url, parent }) => {
@@ -46,7 +47,8 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 				title: selected.person.title,
 				customFields: selected.person.customFields,
 				photoId: selected.person.photoId,
-				active: selected.person.active
+				active: selected.person.active,
+				...(({ buildingShort, buildingAbbr }) => ({ buildingShort, buildingAbbr }))((await withBuildingNames(db, [selected.person]))[0])
 			},
 			lastPrint: selected.lastPrint && {
 				printedAt: selected.lastPrint.printedAt.getTime(),

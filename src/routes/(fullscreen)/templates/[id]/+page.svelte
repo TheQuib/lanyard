@@ -48,9 +48,13 @@
 	const blankPreview = (): PreviewPerson => ({ externalId: '', firstName: '', lastName: '', building: null, grade: null, title: null, customFields: {} });
 	const sample = $derived(
 		sampleKey === 'custom' && preview
-			? toBadgeData({ ...preview, type: personType, photoId: null })
+			? toBadgeData({ ...preview, ...previewBuilding(preview.building), type: personType, photoId: null })
 			: (samples.find((s) => s.key === sampleKey)?.data ?? samples[0].data)
 	);
+	function previewBuilding(name: string | null) {
+		const b = name ? data.buildings.find((x) => x.name === name) : undefined;
+		return { buildingShort: b?.shortName ?? null, buildingAbbr: b?.abbreviation ?? null };
+	}
 	/** Editing preview data switches the preview to it. */
 	function setPreview(patch: Partial<PreviewPerson>) {
 		preview = { ...(preview ?? blankPreview()), ...patch };
@@ -380,7 +384,7 @@
 		{ type: 'line', icon: 'M4 18L20 6' }
 	];
 	const layerName = (e: BadgeElement) =>
-		e.name ?? (e.type === 'text' ? e.text || 'Text' : e.type === 'field' ? `${ELEMENT_LABELS.field}: ${e.field.replace(/^custom:/, '')}` : ELEMENT_LABELS[e.type]);
+		e.name ?? (e.type === 'text' ? e.text || 'Text' : e.type === 'field' ? (e.format ? e.format : `${ELEMENT_LABELS.field}: ${e.field.replace(/^custom:/, '')}`) : ELEMENT_LABELS[e.type]);
 	const inches = (v: number) => v.toFixed(2);
 </script>
 
@@ -528,6 +532,7 @@
 				<ElementProps
 					el={selected}
 					customFields={data.customFields}
+					sample={sample}
 					onchange={(patch) => update(selected.id, patch)}
 					onalign={align}
 					onlayer={(dir) => layer(selected.id, dir)}
@@ -579,7 +584,12 @@
 						{:else}
 							<label>Title / dept.<input value={preview?.title ?? ''} oninput={(e) => setPreview({ title: e.currentTarget.value || null })} /></label>
 						{/if}
-						<label class="span">Building<input value={preview?.building ?? ''} oninput={(e) => setPreview({ building: e.currentTarget.value || null })} /></label>
+						<label class="span">Building
+							<select value={preview?.building ?? ''} onchange={(e) => setPreview({ building: e.currentTarget.value || null })}>
+								<option value="">None</option>
+								{#each data.buildings as b (b.name)}<option value={b.name}>{b.name}</option>{/each}
+							</select>
+						</label>
 						{#each data.customFields as f (f)}
 							<label>{f}<input value={preview?.customFields[f] ?? ''} oninput={(e) => setPreview({ customFields: { ...(preview?.customFields ?? {}), [f]: e.currentTarget.value } })} /></label>
 						{/each}
@@ -769,7 +779,8 @@
 	.pgrid .span {
 		grid-column: span 2;
 	}
-	.pgrid input {
+	.pgrid input,
+	.pgrid select {
 		padding: 6px 8px;
 		border: 1px solid var(--input-border);
 		border-radius: 6px;

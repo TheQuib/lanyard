@@ -1,4 +1,5 @@
 import { requireRole } from '#lib/server/guard.ts';
+import { withBuildingNames } from '#lib/server/buildings.ts';
 import { getPlatform } from '#lib/server/platform.ts';
 import { recentBatches, MAX_BATCH } from '#lib/server/print.ts';
 import { parseFilters, scopeCounts, searchPeople } from '#lib/server/roster/search.ts';
@@ -21,7 +22,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 	]);
 	return {
 		filters,
-		results,
+		results: { ...results, rows: await withBuildingNames(db, results.rows) },
 		counts,
 		batches,
 		maxBatch: MAX_BATCH,

@@ -1,3 +1,4 @@
+import { withBuildingNames } from './buildings.ts';
 import { error } from '@sveltejs/kit';
 import { desc, eq, inArray, sql } from 'drizzle-orm';
 import type { AppDatabase } from './db/index.ts';
@@ -16,7 +17,7 @@ export async function loadPrintPeople(db: AppDatabase, user: User, ids: string[]
 	if (unique.length > MAX_BATCH) error(400, `Print at most ${MAX_BATCH} badges at a time.`);
 	const rows = await db.select().from(people).where(inArray(people.id, unique));
 	const byId = new Map(rows.map((r) => [r.id, r]));
-	return unique.map((id) => {
+	return withBuildingNames(db, unique.map((id) => {
 		const p = byId.get(id);
 		if (!p) error(404, 'Someone on this list no longer exists.');
 		if (!canEditBuilding(user, p.building)) error(403, `You can't print badges for ${p.firstName} ${p.lastName}.`);
@@ -32,7 +33,7 @@ export async function loadPrintPeople(db: AppDatabase, user: User, ids: string[]
 			customFields: p.customFields ?? {},
 			photoId: p.photoId
 		};
-	});
+	}));
 }
 
 export type PrintReason = 'new' | 'replacement' | 'reprint';

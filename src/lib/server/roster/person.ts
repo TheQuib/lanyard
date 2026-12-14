@@ -2,6 +2,7 @@ import { and, eq, ne, sql } from 'drizzle-orm';
 import type { AppDatabase } from '../db/index.ts';
 import { people, type Person, type User } from '../db/schema.ts';
 import { normalizeGrade } from './import.ts';
+import { BuildingError, resolveBuilding } from '../buildings.ts';
 
 export interface PersonInput {
 	externalId: string;
@@ -43,11 +44,17 @@ export async function readPersonForm(
 	};
 
 	const errors: Record<string, string> = {};
+	try {
+		values.building = await resolveBuilding(db, values.building);
+	} catch (err) {
+		if (!(err instanceof BuildingError)) throw err;
+		errors.building = err.message;
+	}
 	if (!values.externalId) errors.externalId = 'Enter an ID.';
 	if (!values.firstName) errors.firstName = 'Enter a first name.';
 	if (!values.lastName) errors.lastName = 'Enter a last name.';
 	if (type !== 'student' && type !== 'staff') errors.type = 'Pick student or staff.';
-	if (user.role === 'operator' && (!values.building || !user.buildings.includes(values.building))) {
+	if (!errors.building && user.role === 'operator' && (!values.building || !user.buildings.includes(values.building))) {
 		errors.building = 'Pick one of your buildings.';
 	}
 	const seen = new Set<string>();

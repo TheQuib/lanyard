@@ -29,6 +29,7 @@ The working name is Lanyard. Keep the name in one config constant so it's easy t
 - **templates:** id, name, person_type, front (JSON), back (JSON, nullable), updated_by, updated_at
 - **print_jobs:** id, person_id, template_id, printed_by, printed_at, reason (new | replacement | reprint)
 - **users:** id, entra_oid, name, email, role, buildings (JSON), last_login
+- **buildings:** id, name (unique), short_name, abbreviation. people.building and users.buildings hold the name; only listed buildings are accepted, and a rename updates them.
 - **audit_log:** id, user_id, action, target, details (JSON), created_at
 
 ## Roles
@@ -67,6 +68,8 @@ Map Entra group object IDs to roles with environment variables.
 - Badge settings in the designer hold the template's settings: who it's for (students or staff, switchable unless it's the current default), make default, orientation, sides, background, duplicate and delete.
 - Live preview with real people or with made-up preview data saved on the template (also used by Print test).
 - Text: font, size, weight, color, alignment, auto-shrink to fit, and quarter-turn rotation (90° either way or 180°) for vertical text.
+- Placeholders: text, QR content and data fields in pro mode take `{fieldKey}` placeholders mixed with fixed text; `[…]` is an optional part dropped when a field inside is blank.
+- Building fields: name, short name and abbreviation, from the building list with fallbacks.
 - Live preview with sample or real person data.
 - Render every card as SVG. The same renderer is used for preview and print.
 

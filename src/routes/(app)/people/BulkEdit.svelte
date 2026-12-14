@@ -53,8 +53,10 @@
 			{/snippet}
 
 			{@render row('building', 'Building')}
-			<input name="building" list="bulk-buildings" disabled={!on.building} aria-label="New building" />
-			<datalist id="bulk-buildings">{#each buildings as b (b)}<option value={b}></option>{/each}</datalist>
+			<select name="building" disabled={!on.building} aria-label="New building">
+				<option value="">No building</option>
+				{#each buildings as b (b)}<option value={b}>{b}</option>{/each}
+			</select>
 
 			{@render row('grade', 'Grade')}
 			<input name="grade" disabled={!on.grade} aria-label="New grade" placeholder="e.g. 10, K" />

@@ -63,7 +63,13 @@ function element(v: unknown, i: number, w: number, h: number): BadgeElement | nu
 		case 'text':
 			return { ...base, type: 'text', text: str(v.text, 300), style: style(v.style) };
 		case 'field':
-			return { ...base, type: 'field', field: field(v.field) as never, style: style(v.style) };
+			return {
+				...base,
+				type: 'field',
+				field: field(v.field) as never,
+				...(typeof v.format === 'string' && v.format.trim() ? { format: str(v.format, 300) } : {}),
+				style: style(v.style)
+			};
 		case 'photo':
 			return { ...base, type: 'photo', radius: num(v.radius, 0, 1, 0) };
 		case 'image':

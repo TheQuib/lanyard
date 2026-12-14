@@ -14,7 +14,7 @@
 		values: PersonFormValues;
 		errors?: Record<string, string>;
 		buildings: string[];
-		/** Operators pick from their buildings; admins can type a new one. */
+		/** Operators must pick one of their buildings; admins can also leave it blank. */
 		buildingLocked: boolean;
 		isNew: boolean;
 		cancelHref: string;
@@ -66,15 +66,11 @@
 		</label>
 		<label class:invalid={errors.building}>
 			Building
-			{#if buildingLocked}
-				<select name="building" value={values.building ?? ''} aria-invalid={!!errors.building}>
-					<option value="">Choose…</option>
-					{#each buildings as b (b)}<option value={b}>{b}</option>{/each}
-				</select>
-			{:else}
-				<input name="building" list="person-buildings" value={values.building ?? ''} autocomplete="off" />
-				<datalist id="person-buildings">{#each buildings as b (b)}<option value={b}></option>{/each}</datalist>
-			{/if}
+			<select name="building" value={values.building ?? ''} aria-invalid={!!errors.building}>
+				<option value="">{buildingLocked ? 'Choose…' : 'No building'}</option>
+				{#each buildings as b (b)}<option value={b}>{b}</option>{/each}
+				{#if values.building && !buildings.includes(values.building)}<option value={values.building}>{values.building}</option>{/if}
+			</select>
 			{#if errors.building}<span class="err">{errors.building}</span>{/if}
 		</label>
 		{#if type === 'student'}

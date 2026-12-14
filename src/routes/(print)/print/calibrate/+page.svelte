@@ -8,7 +8,7 @@
 		{
 			key: 'test',
 			template: calibrationTemplate(data.orientation),
-			data: { externalId: '', type: 'student' as const, firstName: '', lastName: '', building: null, grade: null, title: null, customFields: {}, schoolYear: schoolYear(), photoUrl: null }
+			data: { externalId: '', type: 'student' as const, firstName: '', lastName: '', building: null, buildingShort: '', buildingAbbr: '', grade: null, title: null, customFields: {}, schoolYear: schoolYear(), photoUrl: null }
 		}
 	]);
 </script>

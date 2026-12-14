@@ -23,6 +23,8 @@ export const FIELD_KEYS = {
 	title: 'Title / department',
 	roleLine: 'Role line (Student · Grade 10)',
 	building: 'Building',
+	buildingShort: 'Building short name',
+	buildingAbbr: 'Building abbreviation',
 	schoolYear: 'School year'
 } as const;
 export type FieldKey = keyof typeof FIELD_KEYS | `custom:${string}`;
@@ -72,6 +74,11 @@ export interface TextElement extends Box {
 export interface FieldElement extends Box {
 	type: 'field';
 	field: FieldKey;
+	/**
+	 * Pro mode: text with placeholders, e.g. "Grade {grade} · {buildingAbbr}", shown instead of
+	 * the single field. See fillTokens for the rules.
+	 */
+	format?: string;
 	style: TextStyle;
 }
 
@@ -147,6 +154,10 @@ export interface BadgeData {
 	firstName: string;
 	lastName: string;
 	building: string | null;
+	/** The building's short name; falls back to the name. */
+	buildingShort: string;
+	/** The building's abbreviation; falls back to the short name, then the name. */
+	buildingAbbr: string;
 	grade: string | null;
 	title: string | null;
 	customFields: Record<string, string>;

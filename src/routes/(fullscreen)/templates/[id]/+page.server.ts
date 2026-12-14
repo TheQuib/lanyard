@@ -1,3 +1,4 @@
+import { listBuildings } from '#lib/server/buildings.ts';
 import { fail, redirect } from '@sveltejs/kit';
 import { toBadgeData } from '#lib/badge/data.ts';
 import { TemplateError } from '#lib/badge/validate.ts';
@@ -24,7 +25,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			student: samples.student.map((s) => ({ key: s.key, label: s.label, data: toBadgeData(s.person) })),
 			staff: samples.staff.map((s) => ({ key: s.key, label: s.label, data: toBadgeData(s.person) }))
 		},
-		customFields: await customFieldKeys(db)
+		customFields: await customFieldKeys(db),
+		buildings: (await listBuildings(db)).map((b) => ({ name: b.name, shortName: b.shortName, abbreviation: b.abbreviation }))
 	};
 };
 

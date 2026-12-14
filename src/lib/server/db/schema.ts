@@ -82,9 +82,11 @@ export const printJobs = sqliteTable(
 			.notNull()
 			.references(() => users.id),
 		printedAt: now('printed_at'),
+		/** Badges printed together share a batch id. */
+		batchId: text('batch_id'),
 		reason: text('reason', { enum: ['new', 'replacement', 'reprint'] }).notNull()
 	},
-	(t) => [index('print_jobs_person').on(t.personId, t.printedAt)]
+	(t) => [index('print_jobs_person').on(t.personId, t.printedAt), index('print_jobs_batch').on(t.batchId), index('print_jobs_printed_at').on(t.printedAt)]
 );
 
 export const users = sqliteTable(

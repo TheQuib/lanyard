@@ -56,7 +56,8 @@ export function compareGrades(a: string, b: string): number {
 	return rank(a) - rank(b) || a.localeCompare(b);
 }
 
-export async function searchPeople(db: AppDatabase, scope: BuildingScope, f: PeopleFilters) {
+export async function searchPeople(db: AppDatabase, scope: BuildingScope, f: PeopleFilters, opts: { limit?: number } = {}) {
+	const limit = opts.limit ?? PAGE_SIZE;
 	const conditions: (SQL | undefined)[] = [scopeCondition(scope), eq(people.active, !f.inactive)];
 	for (const word of f.q.split(/\s+/).filter(Boolean)) {
 		const like = `%${escapeLike(word)}%`;
@@ -95,8 +96,8 @@ export async function searchPeople(db: AppDatabase, scope: BuildingScope, f: Peo
 			.from(people)
 			.where(where)
 			.orderBy(asc(sql`lower(${people.lastName})`), asc(sql`lower(${people.firstName})`), asc(people.externalId))
-			.limit(PAGE_SIZE)
-			.offset((f.page - 1) * PAGE_SIZE),
+			.limit(limit)
+			.offset((f.page - 1) * limit),
 		db.select({ total: count() }).from(people).where(where)
 	]);
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { bwipCodes } from '#lib/badge/codes.ts';
 	import { fonts } from '#lib/badge/fonts.svelte.ts';
 	import { canvasMeasure } from '#lib/badge/measure.ts';
@@ -8,7 +8,28 @@
 	import type { BadgeData, BadgeTemplate } from '#lib/badge/types.ts';
 
 	type Job = { key: string; template: BadgeTemplate; data: BadgeData };
-	let { jobs, title, autoPrint = true }: { jobs: Job[]; title: string; autoPrint?: boolean } = $props();
+	let {
+		jobs,
+		title,
+		autoPrint = true,
+		blocked = null,
+		onafterprint,
+		panel
+	}: {
+		jobs: Job[];
+		title: string;
+		autoPrint?: boolean;
+		/** Why printing can't start yet, e.g. a reprint reason is needed. */
+		blocked?: string | null;
+		onafterprint?: () => void;
+		/** Extra controls shown under the toolbar (never printed). */
+		panel?: Snippet;
+	} = $props();
+
+	function print() {
+		if (blocked || !ready) return;
+		window.print();
+	}
 
 	let settings = $state<PrintSettings | null>(null);
 	let ready = $state(false);
@@ -42,9 +63,11 @@
 		const urls = [...new Set(jobs.map((j) => j.data.photoUrl).filter((u): u is string => !!u))];
 		await Promise.all(urls.map((u) => { const img = new Image(); img.src = u; return img.decode().catch(() => {}); }));
 		ready = true;
-		if (autoPrint) setTimeout(() => window.print(), 150);
+		if (autoPrint && !blocked) setTimeout(print, 150);
 	});
 </script>
+
+<svelte:window onafterprint={() => onafterprint?.()} />
 
 <svelte:head>
 	<title>{title}</title>
@@ -60,9 +83,10 @@
 	<div class="actions">
 		<a class="btn" href="/print">Print settings</a>
 		<button class="btn" onclick={() => window.close()}>Close</button>
-		<button class="btn primary" onclick={() => window.print()} disabled={!ready}>{ready ? 'Print' : 'Getting ready…'}</button>
+		<button class="btn primary" onclick={print} disabled={!ready || !!blocked} title={blocked ?? undefined}>{ready ? 'Print' : 'Getting ready…'}</button>
 	</div>
 </div>
+{#if panel}<div class="panel">{@render panel()}</div>{/if}
 
 <main>
 	{#each pages as p (p.key)}
@@ -109,6 +133,11 @@
 		display: flex;
 		gap: 8px;
 	}
+	.panel {
+		background: #fff;
+		padding: 14px 20px;
+		box-shadow: 0 1px 0 var(--border);
+	}
 	main {
 		display: flex;
 		flex-wrap: wrap;
@@ -139,7 +168,8 @@
 			margin: 0;
 			padding: 0;
 		}
-		.toolbar {
+		.toolbar,
+		.panel {
 			display: none;
 		}
 		main {

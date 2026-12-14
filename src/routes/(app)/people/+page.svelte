@@ -52,6 +52,10 @@
 <PageHeader title="People" {subtitle}>
 	{#snippet actions()}
 		{#if data.canImport}<a class="btn" href="/people/import">Import CSV</a>{/if}
+		{#if data.canAdd && data.results.total > 0}
+			{@const qs = new URLSearchParams([...page.url.searchParams].filter(([k]) => !['id', 'page'].includes(k)))}
+			<a class="btn" href="/print?{qs.size ? qs : 'all=1'}">Print {data.results.total === 1 ? '1 badge' : `${n(data.results.total)} badges`}</a>
+		{/if}
 		{#if data.canAdd}<a class="btn primary" href="/people/new">Add person</a>{/if}
 	{/snippet}
 </PageHeader>

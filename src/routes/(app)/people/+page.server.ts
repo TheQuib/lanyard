@@ -2,6 +2,7 @@ import { requireRole, canEditBuilding } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
 import { getPersonInScope, PAGE_SIZE, parseFilters, scopeCounts, searchPeople } from '#lib/server/roster/search.ts';
 import { buildingScope } from '#lib/server/scope.ts';
+import { defaultTemplatesByType, toBadgeTemplate } from '#lib/server/templates.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url, parent }) => {
@@ -15,6 +16,8 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 
 	const selectedId = url.searchParams.get('id') ?? results.rows[0]?.id ?? null;
 	const selected = selectedId ? await getPersonInScope(db, scope, selectedId) : null;
+
+	const templates = selected ? await defaultTemplatesByType(db) : null;
 
 	return {
 		filters,
@@ -42,7 +45,8 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 				printedAt: selected.lastPrint.printedAt.getTime(),
 				reason: selected.lastPrint.reason
 			},
-			canEdit: canEditBuilding(user, selected.person.building)
+			canEdit: canEditBuilding(user, selected.person.building),
+			template: toBadgeTemplate(templates![selected.person.type])
 		}
 	};
 };

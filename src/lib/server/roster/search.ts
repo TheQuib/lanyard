@@ -139,3 +139,9 @@ export async function getPersonInScope(db: AppDatabase, scope: BuildingScope, id
 		.limit(1);
 	return { person, lastPrint: prints[0] ?? null };
 }
+
+/** Names of the extra columns people have, for template fields. */
+export async function customFieldKeys(db: AppDatabase): Promise<string[]> {
+	const rows = await db.all<{ key: string }>(sql`select distinct j.key as key from people, json_each(people.custom_fields) j order by 1 limit 100`);
+	return rows.map((r) => r.key);
+}

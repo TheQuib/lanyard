@@ -1,6 +1,0 @@
-<script lang="ts">
-	// Full-screen tools (photo capture) live outside the sidebar layout.
-	let { children } = $props();
-</script>
-
-{@render children()}

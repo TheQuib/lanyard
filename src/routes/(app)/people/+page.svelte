@@ -5,7 +5,6 @@
 	import Empty from '#lib/components/Empty.svelte';
 	import Badge from '#lib/components/Badge.svelte';
 	import { toBadgeData } from '#lib/badge/data.ts';
-	import { defaultTemplateFor } from '#lib/badge/defaults.ts';
 	import { fullName, gradeOrDept, initials, lastPrintedLabel, typeLabel } from '#lib/people.ts';
 
 	let { data } = $props();
@@ -157,7 +156,7 @@
 					<p class="muted">{s.person.externalId} · {typeLabel(s.person.type)}{#if !s.person.active} · Inactive{/if}</p>
 				</div>
 				<div class="badge-preview">
-					<Badge template={defaultTemplateFor(s.person.type)} data={toBadgeData(s.person)} {side} />
+					<Badge template={s.template} data={toBadgeData(s.person)} {side} />
 				</div>
 				<div class="sides" role="group" aria-label="Badge side">
 					<button class:on={side === 'front'} aria-pressed={side === 'front'} onclick={() => (side = 'front')}>Front</button>

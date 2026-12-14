@@ -4,12 +4,14 @@ import { building } from '$app/env';
 import { createLocalPlatform } from '#lib/server/local.ts';
 import { getPlatform, setPlatform } from '#lib/server/platform.ts';
 import { checkSettings, dataDir, sessionSecret } from '#lib/server/settings.ts';
+import { seedTemplates } from '#lib/server/templates.ts';
 import { SESSION_COOKIE, validateSession } from '#lib/server/auth/session.ts';
 
-export const init: ServerInit = () => {
+export const init: ServerInit = async () => {
 	if (building) return;
 	checkSettings();
 	setPlatform(createLocalPlatform(dataDir()));
+	await seedTemplates(getPlatform().db);
 };
 
 /** Paths reachable without signing in. */

@@ -18,7 +18,7 @@ beforeEach(async () => {
 		{ id: 'e', externalId: '101', type: 'student', firstName: 'Old', lastName: 'Student', building: 'HS', grade: '12', active: false }
 	]);
 	const [u] = await db.insert(users).values({ entraOid: 'o', name: 'Op', role: 'operator', buildings: ['HS'] }).returning();
-	const [t] = await db.insert(templates).values({ name: 'T', personType: 'student', front: { elements: [] } }).returning();
+	const [t] = await db.insert(templates).values({ name: 'T', personType: 'student', front: { background: '#ffffff', elements: [] } }).returning();
 	await db.insert(printJobs).values([
 		{ personId: 'a', templateId: t.id, printedBy: u.id, reason: 'new', printedAt: new Date('2026-08-26') },
 		{ personId: 'a', templateId: t.id, printedBy: u.id, reason: 'replacement', printedAt: new Date('2026-12-10') }

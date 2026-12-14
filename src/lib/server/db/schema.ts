@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import type { BadgeSide } from '#lib/badge/types.ts';
 
 const id = () =>
 	text('id')
@@ -54,12 +55,13 @@ export const photos = sqliteTable(
 	(t) => [index('photos_person').on(t.personId)]
 );
 
-export type BadgeSide = { elements: unknown[] };
-
 export const templates = sqliteTable('templates', {
 	id: id(),
 	name: text('name').notNull(),
 	personType: text('person_type', { enum: ['student', 'staff'] }).notNull(),
+	orientation: text('orientation', { enum: ['portrait', 'landscape'] }).notNull().default('portrait'),
+	/** The template used for this person type. Exactly one per type once seeded. */
+	isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
 	front: text('front', { mode: 'json' }).$type<BadgeSide>().notNull(),
 	back: text('back', { mode: 'json' }).$type<BadgeSide>(),
 	updatedBy: text('updated_by').references(() => users.id),

@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import BulkEdit from './BulkEdit.svelte';
 	import { page } from '$app/state';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import Empty from '#lib/components/Empty.svelte';
@@ -7,7 +9,53 @@
 	import { toBadgeData } from '#lib/badge/data.ts';
 	import { fullName, gradeOrDept, initials, lastPrintedLabel, typeLabel } from '#lib/people.ts';
 
-	let { data } = $props();
+	let { data, form } = $props();
+
+	// Selection: ids picked on this page, or everyone matching the filters.
+	let picked = $state<Set<string>>(new Set());
+	let allMatching = $state(false);
+	let editing = $state(false);
+	let message = $state<string | null>(null);
+	$effect.pre(() => {
+		void data.filters;
+		picked = new Set();
+		allMatching = false;
+	});
+	const listCols = $derived(data.fields.filter((fl) => fl.showInList));
+	/** Checkbox, name, ID, grade, any custom columns, photo. */
+	const columns = $derived(['var(--pick)', 'minmax(0, 2.2fr)', 'minmax(0, 1fr)', 'minmax(0, 1fr)', ...listCols.map(() => 'minmax(0, 1fr)'), 'minmax(0, 1fr)'].join(' '));
+	const pageIds = $derived(data.results.rows.map((r) => r.id));
+	const allOnPage = $derived(pageIds.length > 0 && pageIds.every((id) => picked.has(id)));
+	const pickedCount = $derived(allMatching ? data.results.total : picked.size);
+	const filterQs = $derived(new URLSearchParams([...page.url.searchParams].filter(([k]) => !['id', 'page'].includes(k))).toString());
+	function toggle(id: string) {
+		const next = new Set(picked);
+		if (next.has(id)) next.delete(id);
+		else next.add(id);
+		picked = next;
+		allMatching = false;
+	}
+	function togglePage() {
+		picked = allOnPage ? new Set() : new Set(pageIds);
+		allMatching = false;
+	}
+	function clearPick() {
+		picked = new Set();
+		allMatching = false;
+	}
+	const afterBulk: SubmitFunction = () => async ({ result, update }) => {
+		if (result.type === 'success') {
+			message = String(result.data?.bulkDone ?? 'Done.');
+			editing = false;
+			clearPick();
+			await invalidateAll();
+		} else await update({ reset: false });
+	};
+	$effect(() => {
+		if (!message) return;
+		const t = setTimeout(() => (message = null), 5000);
+		return () => clearTimeout(t);
+	});
 
 	const f = $derived(data.filters);
 	const n = (v: number) => v.toLocaleString();
@@ -45,13 +93,13 @@
 	);
 	const first = $derived((f.page - 1) * data.pageSize + 1);
 	const last = $derived(Math.min(f.page * data.pageSize, data.results.total));
-	const anyFilter = $derived(!!(f.q || f.type || f.grade || f.needsPhoto || f.notPrinted || f.inactive));
+	const anyFilter = $derived(!!(f.q || f.type || f.grade || f.needsPhoto || f.inactive));
 	const selectedId = $derived(data.selected?.person.id);
 </script>
 
 <PageHeader title="People" {subtitle}>
 	{#snippet actions()}
-		{#if data.canImport}<a class="btn" href="/people/import">Import CSV</a>{/if}
+		{#if data.canImport}<a class="btn" href="/import">Import</a>{/if}
 		{#if data.canAdd && data.results.total > 0}
 			{@const qs = new URLSearchParams([...page.url.searchParams].filter(([k]) => !['id', 'page'].includes(k)))}
 			<a class="btn" href="/print?{qs.size ? qs : 'all=1'}">Print {data.results.total === 1 ? '1 badge' : `${n(data.results.total)} badges`}</a>
@@ -65,16 +113,16 @@
 {:else if data.counts.total === 0 && !f.inactive}
 	<Empty>
 		No people yet.
-		{#if data.canImport}<a href="/people/import">Import a CSV</a> to get started.{/if}
+		{#if data.canImport}<a href="/import">Import people and photos</a> to get started.{/if}
 	</Empty>
 {:else}
-	<div class="layout">
+	<div class="layout" style:--pick={data.canBulk ? '22px' : '0px'}>
 		<section class="list" data-sveltekit-reset="false" data-sveltekit-replacestate>
 			<form class="filters" method="GET" onsubmit={(e) => { e.preventDefault(); nav(href({ q: query.trim() })); }}>
 				<label class="search">
 					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5d5e60" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
 					<span class="sr-only">Search</span>
-					<input type="search" name="q" placeholder="Search name or ID" autocomplete="off" bind:value={query} oninput={onSearch} />
+					<input type="search" name="q" placeholder="Search name, ID or any field" autocomplete="off" bind:value={query} oninput={onSearch} />
 				</label>
 				<select aria-label="Type" value={f.type ?? ''} onchange={(e) => nav(href({ type: e.currentTarget.value }))}>
 					<option value="">All types</option>
@@ -90,45 +138,74 @@
 				<a class="chip" class:on={f.needsPhoto} href={href({ photo: f.needsPhoto ? null : 'missing' })}>
 					Needs photo · {n(data.counts.needsPhoto)}
 				</a>
-				<a class="chip" class:on={f.notPrinted} href={href({ printed: f.notPrinted ? null : 'no' })}>
-					Not printed · {n(data.counts.notPrinted)}
-				</a>
 				<a class="chip" class:on={f.inactive} href={href({ status: f.inactive ? null : 'inactive' })}>
 					Inactive
 				</a>
 			</form>
 
+			{#if message}<p class="flash" role="status">{message}</p>{/if}
+			{#if form?.bulkError}<p class="flash error" role="alert">{form.bulkError}</p>{/if}
+
+			{#if data.canBulk && pickedCount > 0}
+				<div class="bulkbar" role="region" aria-label="Selected people">
+					<strong>{n(pickedCount)} selected</strong>
+					{#if allOnPage && !allMatching && data.results.total > pageIds.length}
+						<button class="link" onclick={() => (allMatching = true)}>Select all {n(data.results.total)} matching</button>
+					{/if}
+					<span class="spacer"></span>
+					<button class="btn small" onclick={() => (editing = true)}>Edit fields</button>
+					{#if allMatching}
+						<a class="btn small" href="/print?{filterQs || 'all=1'}">Print badges</a>
+					{:else}
+						<form method="POST" action="/print/badges?/batch" target="_blank">
+							{#each [...picked] as id (id)}<input type="hidden" name="id" value={id} />{/each}
+							<button class="btn small">Print badges</button>
+						</form>
+					{/if}
+					<form method="POST" action="?/bulkActive" use:enhance={afterBulk}>
+						{#if allMatching}<input type="hidden" name="all" value="1" /><input type="hidden" name="filters" value={filterQs} />{:else}{#each [...picked] as id (id)}<input type="hidden" name="id" value={id} />{/each}{/if}
+						<input type="hidden" name="active" value={f.inactive ? '1' : '0'} />
+						<button class="btn small">{f.inactive ? 'Mark active' : 'Mark inactive'}</button>
+					</form>
+					<button class="btn small ghost" onclick={clearPick}>Clear</button>
+				</div>
+			{/if}
+
 			<div class="table">
 				<div class="inner">
-					<div class="grid head">
-						<span>Name</span><span>ID</span><span>Grade / dept.</span><span>Photo</span><span>Last printed</span>
+					<div class="grid head" style:--cols={columns}>
+						<span class="pick">{#if data.canBulk}<input type="checkbox" aria-label="Select everyone on this page" checked={allOnPage} onchange={togglePage} />{/if}</span>
+						<span>Name</span><span class="col-id">ID</span><span class="col-grade">Grade / dept.</span>
+						{#each listCols as c (c.id)}<span class="col-extra">{c.name}</span>{/each}
+						<span class="col-photo">Photo</span>
 					</div>
 					{#each data.results.rows as p (p.id)}
-						<a
+						<div
 							class="grid row"
 							class:selected={p.id === selectedId}
-							href={href({ id: p.id }, true)}
-							aria-current={p.id === selectedId ? 'true' : undefined}
+							class:checked={allMatching || picked.has(p.id)}
+							style:--cols={columns}
 						>
-							<span class="name">
+							<span class="pick">{#if data.canBulk}<input type="checkbox" aria-label="Select {fullName(p)}" checked={allMatching || picked.has(p.id)} disabled={allMatching} onchange={() => toggle(p.id)} />{/if}</span>
+							<a class="name" href={href({ id: p.id }, true)} aria-current={p.id === selectedId ? 'true' : undefined}>
 								{#if p.hasPhoto}
 									<img class="avatar" src="/photos/file/{p.photoId}?size=thumb" alt="" loading="lazy" />
 								{:else}
 									<span class="avatar missing" aria-hidden="true">{initials(p)}</span>
 								{/if}
-								<span class="who"><strong>{fullName(p)}</strong><small>{typeLabel(p.type)}</small></span>
-							</span>
-							<span class="num">{p.externalId}</span>
-							<span>{gradeOrDept(p)}</span>
-							<span>
+								<span class="who"><strong>{fullName(p)}</strong><small class="wide">{typeLabel(p.type)}</small><small class="narrow">{[p.externalId, gradeOrDept(p)].filter((v) => v && v !== '—').join(' · ')}</small></span>
+							</a>
+							<span class="num col-id">{p.externalId}</span>
+							<span class="col-grade">{gradeOrDept(p)}</span>
+							{#each listCols as c (c.id)}<span class="col-extra">{p.customFields[c.name] ?? ''}</span>{/each}
+							<span class="col-photo">
 								{#if p.hasPhoto}
 									<span class="ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>On file</span>
 								{:else}
 									<span class="needed">Needed</span>
 								{/if}
 							</span>
-							<span>{lastPrintedLabel(p.lastPrintedAt, p.lastReason)}</span>
-						</a>
+						</div>
 					{:else}
 						<div class="none">
 							No one matches.
@@ -154,7 +231,10 @@
 
 		{#if data.selected}
 			{@const s = data.selected}
-			<aside class="panel" aria-label="Selected person">
+			<aside class="panel" class:picked={page.url.searchParams.has('id')} aria-label="Selected person">
+				<a class="close" href={href({ id: null }, true)} aria-label="Close">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+				</a>
 				<div>
 					<h2>{fullName(s.person)}</h2>
 					<p class="muted">{s.person.externalId} · {typeLabel(s.person.type)}{#if !s.person.active} · Inactive{/if}</p>
@@ -176,17 +256,99 @@
 				<dl>
 					<dt>Building</dt><dd>{s.person.building ?? '—'}</dd>
 					<dt>{s.person.type === 'student' ? 'Grade' : 'Title / dept.'}</dt><dd>{s.person.type === 'student' ? (s.person.grade ?? '—') : (s.person.title ?? '—')}</dd>
-					<dt>Last printed</dt><dd>{lastPrintedLabel(s.lastPrint?.printedAt ?? null, s.lastPrint?.reason ?? null)}</dd>
-					{#each Object.entries(s.person.customFields) as [k, v] (k)}
-						<dt>{k}</dt><dd>{v}</dd>
+					{#each data.fields as fl (fl.id)}
+						<dt>{fl.name}</dt><dd>{s.person.customFields[fl.name] || '—'}</dd>
 					{/each}
+					{#if s.lastPrint}<dt>Last printed</dt><dd>{lastPrintedLabel(s.lastPrint.printedAt, null)}</dd>{/if}
 				</dl>
 			</aside>
 		{/if}
 	</div>
 {/if}
 
+{#if editing}
+	<BulkEdit
+		count={pickedCount}
+		ids={allMatching ? null : [...picked]}
+		filters={filterQs}
+		fields={data.fields.map((fl) => fl.name)}
+		buildings={data.buildings}
+		error={form?.bulkError ?? null}
+		onclose={() => (editing = false)}
+		enhancer={afterBulk}
+	/>
+{/if}
+
 <style>
+	.bulkbar {
+		position: sticky;
+		top: 0;
+		z-index: 5;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 10px;
+		padding: 10px 14px;
+		border-radius: 12px;
+		background: var(--ink);
+		color: #fff;
+	}
+	.bulkbar .btn {
+		background: #fff;
+	}
+	.bulkbar .ghost {
+		background: transparent;
+		color: #fff;
+		border-color: rgb(255 255 255 / 0.4);
+	}
+	.bulkbar form {
+		display: contents;
+	}
+	.bulkbar .link {
+		background: none;
+		border: 0;
+		color: #fff;
+		text-decoration: underline;
+		cursor: pointer;
+		font: inherit;
+	}
+	.spacer {
+		flex: 1;
+	}
+	.flash {
+		margin: 0;
+		padding: 10px 14px;
+		border-radius: 10px;
+		background: var(--accent-soft);
+		color: var(--accent-ink);
+		font-weight: 600;
+	}
+	.flash.error {
+		background: #fdecec;
+		color: #9b1c1c;
+	}
+	.pick {
+		display: flex;
+		align-items: center;
+	}
+	.pick input {
+		width: 18px;
+		height: 18px;
+		accent-color: var(--accent);
+		margin: 0;
+	}
+	.row.checked {
+		background: #f6f3ee;
+	}
+	.name {
+		color: inherit;
+		text-decoration: none;
+	}
+	.col-extra {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.layout {
 		display: flex;
 		flex-wrap: wrap;
@@ -260,7 +422,7 @@
 	}
 	.grid {
 		display: grid;
-		grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-columns: var(--cols);
 		gap: 12px;
 		padding: 12px 16px;
 		min-width: 640px;
@@ -452,10 +614,65 @@
 		margin: 0;
 		overflow-wrap: anywhere;
 	}
-	@media (max-width: 900px) {
+	.close,
+	.narrow {
+		display: none;
+	}
+	/* List and panel no longer fit side by side: the panel opens as a sheet when someone is picked. */
+	@media (max-width: 1099px) {
 		.panel {
-			position: static;
+			display: none;
+		}
+		.panel.picked {
+			display: flex;
+			position: fixed;
+			z-index: 25;
+			inset: auto 0 0 0;
+			top: max(56px, 8vh);
 			max-width: none;
+			border-radius: 16px 16px 0 0;
+			overflow-y: auto;
+			padding-bottom: calc(24px + env(safe-area-inset-bottom));
+			box-shadow: 0 -10px 40px rgb(0 0 0 / 0.2);
+		}
+		@media (min-width: 700px) {
+			.panel.picked {
+				inset: 0 0 0 auto;
+				width: 380px;
+				border-radius: 0;
+			}
+		}
+		.close {
+			display: flex;
+			position: absolute;
+			right: 12px;
+			top: 12px;
+			width: 40px;
+			height: 40px;
+			border-radius: 20px;
+			align-items: center;
+			justify-content: center;
+			color: var(--ink);
+			background: var(--ground);
+		}
+		.panel h2 {
+			padding-right: 44px;
+		}
+	}
+	/* Phones: just name, details and photo status. */
+	@media (max-width: 699px) {
+		.grid {
+			grid-template-columns: var(--pick) minmax(0, 1fr) auto;
+			min-width: 0;
+		}
+		.col-id,
+		.col-grade,
+		.col-extra,
+		.wide {
+			display: none;
+		}
+		.narrow {
+			display: block;
 		}
 	}
 </style>

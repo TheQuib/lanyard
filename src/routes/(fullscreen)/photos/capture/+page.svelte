@@ -227,6 +227,13 @@
 			<span class="title">{data.title}</span>
 			<span class="cam">{cameraLabel}</span>
 		</header>
+		{#if current && !finished}
+			<div class="now-mobile">
+				<span class="who-now"><strong>{current.firstName} {current.lastName}</strong><small>{current.detail}{#if !data.single} · {done.size} of {total} done{/if}</small></span>
+				{#if !data.single}<button type="button" class="ghost small" onclick={skip} disabled={saving}>Skip</button>{/if}
+				<button type="button" class="ghost small" onclick={openFind}>Find</button>
+			</div>
+		{/if}
 
 		<div class="view">
 			{#if finished}
@@ -647,6 +654,9 @@
 		justify-content: center;
 		margin-top: 4px;
 	}
+	.now-mobile {
+		display: none;
+	}
 	@media (max-width: 820px) {
 		.screen {
 			flex-direction: column;
@@ -655,8 +665,51 @@
 			overflow: visible;
 		}
 		.stage {
-			height: 78vh;
-			padding: 12px 16px 16px;
+			height: 100dvh;
+			padding: calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+		}
+		.view {
+			padding: 10px 0;
+		}
+		.now-mobile {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin-top: 8px;
+			padding: 10px 12px;
+			background: rgb(255 255 255 / 0.08);
+			border-radius: 10px;
+		}
+		.who-now {
+			flex: 1;
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+		}
+		.who-now strong {
+			font-size: 17px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.who-now small {
+			color: #c8c8cb;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.find {
+			position: fixed;
+			inset: 0;
+			z-index: 50;
+			background: #fff;
+			padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+			overflow-y: auto;
+		}
+		.ghost.small {
+			padding: 8px 12px;
+			min-width: 0;
+			font-size: 13px;
 		}
 		.controls {
 			gap: 16px;

@@ -12,6 +12,7 @@
 	values={(form && 'values' in form ? form.values : null) ?? data.values}
 	errors={form && 'errors' in form ? form.errors : undefined}
 	buildings={data.buildings}
+	fields={data.fields}
 	buildingLocked={data.buildingLocked}
 	isNew={false}
 	cancelHref="/people?q={encodeURIComponent(data.values.externalId)}"

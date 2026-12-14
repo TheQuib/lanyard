@@ -1,13 +1,12 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { people } from '#lib/server/db/schema.ts';
 import { canEditBuilding, requireRole } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
-import { loadQueue, toQueuePerson } from '#lib/server/photos/queue.ts';
-import { buildingChoice, buildingScope } from '#lib/server/scope.ts';
+import { toQueuePerson } from '#lib/server/photos/queue.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, url, cookies }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	const user = requireRole(locals, 'operator');
 	const { db } = getPlatform();
 
@@ -25,19 +24,6 @@ export const load: PageServerLoad = async ({ locals, url, cookies }) => {
 		};
 	}
 
-	const { building } = await buildingChoice(db, user, cookies);
-	const scope = buildingScope(user, building);
-	const grade = url.searchParams.get('grade') || null;
-	const typeParam = url.searchParams.get('type');
-	const type = typeParam === 'student' || typeParam === 'staff' ? typeParam : null;
-	const includeWithPhotos = url.searchParams.get('all') === '1';
-	const queue = await loadQueue(db, scope, { grade, type, includeWithPhotos });
-
-	const who = grade ? `Grade ${grade}` : type === 'staff' ? 'Staff' : type === 'student' ? 'Students' : 'Everyone';
-	return {
-		title: [`${who} photo day`, building].filter(Boolean).join(' · '),
-		queue,
-		single: false,
-		back: '/photos'
-	};
+	// Photo day is the photographer's job now; this page is for one-off retakes from a person's page.
+	redirect(303, '/people');
 };

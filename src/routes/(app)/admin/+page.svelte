@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import PageHeader from '#lib/components/PageHeader.svelte';
+	import AdminTabs from '#lib/components/AdminTabs.svelte';
 	import { ROLE_LABELS } from '#lib/roles.ts';
 
 	let { data, form } = $props();
@@ -9,6 +10,7 @@
 </script>
 
 <PageHeader title="Admin" subtitle="Roles come from Microsoft groups and update at each sign-in." />
+<AdminTabs />
 
 <section class="card">
 	<h2>Users</h2>

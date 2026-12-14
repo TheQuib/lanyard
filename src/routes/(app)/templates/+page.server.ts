@@ -21,7 +21,7 @@ export const actions: Actions = {
 		const user = requireRole(locals, 'admin');
 		const form = await request.formData();
 		const personType = form.get('personType') === 'staff' ? 'staff' : 'student';
-		const copyFrom = String(form.get('copyFrom') ?? '') || null;
+		const copyFrom = String(form.get('copyFrom') ?? 'blank') || 'blank';
 		const name = String(form.get('name') ?? '').trim();
 		if (!name) return fail(400, { error: 'Give the template a name.' });
 		const id = await createTemplate(getPlatform(), user, { name, personType, copyFrom });

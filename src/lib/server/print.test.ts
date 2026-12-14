@@ -33,13 +33,11 @@ describe('print log', () => {
 		expect((await p.db.select().from(auditLog))[0]).toMatchObject({ action: 'print', target: batchId });
 	});
 
-	it('needs a reason for reprints and uses it only for them', async () => {
+	it('logs without asking why, marking repeat prints as reprints', async () => {
 		await logPrints(p, op, { items: items('a') });
-		await expect(logPrints(p, op, { items: items('a', 'b') })).rejects.toThrow('Pick why');
-		await expect(logPrints(p, op, { items: items('a'), reason: 'because' })).rejects.toBeInstanceOf(PrintError);
-		await logPrints(p, op, { items: items('a', 'b'), reason: 'replacement' });
+		await logPrints(p, op, { items: items('a', 'b') });
 		const rows = await p.db.select().from(printJobs);
-		expect(rows.slice(1).map((r) => [r.personId, r.reason])).toEqual([['a', 'replacement'], ['b', 'new']]);
+		expect(rows.slice(1).map((r) => [r.personId, r.reason])).toEqual([['a', 'reprint'], ['b', 'new']]);
 	});
 
 	it('refuses people outside the operator\'s buildings and unknown templates', async () => {

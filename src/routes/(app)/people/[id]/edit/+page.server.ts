@@ -5,6 +5,7 @@ import { people } from '#lib/server/db/schema.ts';
 import { canEditBuilding, requireRole } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
 import { knownBuildings } from '#lib/server/roster/buildings.ts';
+import { customFieldKeys } from '#lib/server/roster/search.ts';
 import { changedFields, getPerson, readPersonForm, toFormValues } from '#lib/server/roster/person.ts';
 import { listPhotos, PhotoError, setCurrentPhoto } from '#lib/server/photos/service.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -26,7 +27,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		name: `${person.firstName} ${person.lastName}`,
 		values: toFormValues(person),
 		buildings: user.role === 'operator' ? user.buildings : await knownBuildings(getPlatform().db),
-		buildingLocked: user.role === 'operator'
+		buildingLocked: user.role === 'operator',
+		fields: await customFieldKeys(getPlatform().db)
 	};
 };
 

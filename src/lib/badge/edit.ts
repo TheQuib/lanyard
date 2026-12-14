@@ -126,3 +126,34 @@ export async function imageToDataUrl(file: Blob, max = 600): Promise<string> {
 	const png = canvas.toDataURL('image/png');
 	return png.length < 400_000 ? png : canvas.toDataURL('image/jpeg', 0.88);
 }
+
+/** Moves one item to a new index (after removing it), for drag-to-reorder. */
+export function moveTo<T>(list: T[], from: number, to: number): T[] {
+	if (from < 0 || from >= list.length) return list;
+	const out = [...list];
+	const [item] = out.splice(from, 1);
+	out.splice(Math.max(0, Math.min(to, out.length)), 0, item);
+	return out;
+}
+
+
+/** True when two boxes overlap (touching edges count). */
+export const intersects = (a: Box, b: Box) => a.x <= b.x + b.w && b.x <= a.x + a.w && a.y <= b.y + b.h && b.y <= a.y + a.h;
+
+/** Lines up several boxes with each other (not the card): returns new {x} or {y} per box. */
+export function alignGroup(boxes: Box[], how: Align): { x?: number; y?: number }[] {
+	const left = Math.min(...boxes.map((b) => b.x));
+	const right = Math.max(...boxes.map((b) => b.x + b.w));
+	const top = Math.min(...boxes.map((b) => b.y));
+	const bottom = Math.max(...boxes.map((b) => b.y + b.h));
+	return boxes.map((b) => {
+		switch (how) {
+			case 'left': return { x: round(left) };
+			case 'hcenter': return { x: round((left + right) / 2 - b.w / 2) };
+			case 'right': return { x: round(right - b.w) };
+			case 'top': return { y: round(top) };
+			case 'vcenter': return { y: round((top + bottom) / 2 - b.h / 2) };
+			case 'bottom': return { y: round(bottom - b.h) };
+		}
+	});
+}

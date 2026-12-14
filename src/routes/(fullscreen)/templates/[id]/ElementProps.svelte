@@ -25,7 +25,7 @@
 	const WEIGHTS: [TextStyle['weight'], string][] = [[400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold']];
 	const fieldOptions = $derived([
 		...Object.entries(FIELD_KEYS).map(([value, label]) => ({ value, label })),
-		...customFields.map((k) => ({ value: `custom:${k}`, label: `${k} (extra column)` }))
+		...customFields.map((k) => ({ value: `custom:${k}`, label: k }))
 	]);
 
 	const setStyle = (patch: Partial<TextStyle>) => {

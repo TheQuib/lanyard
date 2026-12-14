@@ -1,9 +1,13 @@
 import { requireRole, canEditBuilding } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
 import { getPersonInScope, PAGE_SIZE, parseFilters, scopeCounts, searchPeople } from '#lib/server/roster/search.ts';
-import { buildingScope } from '#lib/server/scope.ts';
+import { buildingChoice, buildingScope } from '#lib/server/scope.ts';
 import { defaultTemplatesByType, toBadgeTemplate } from '#lib/server/templates.ts';
-import type { PageServerLoad } from './$types';
+import { fail } from '@sveltejs/kit';
+import { listFields } from '#lib/server/fields.ts';
+import { BulkError, bulkEdit, bulkSetActive, bulkTargets, readBulkChanges } from '#lib/server/roster/bulk.ts';
+import { knownBuildings } from '#lib/server/roster/buildings.ts';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url, parent }) => {
 	const user = requireRole(locals, 'viewer');
@@ -12,7 +16,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 	const scope = buildingScope(user, building);
 	const filters = parseFilters(url.searchParams);
 
-	const [results, counts] = await Promise.all([searchPeople(db, scope, filters), scopeCounts(db, scope)]);
+	const [results, counts, fields] = await Promise.all([searchPeople(db, scope, filters), scopeCounts(db, scope), listFields(db)]);
 
 	const selectedId = url.searchParams.get('id') ?? results.rows[0]?.id ?? null;
 	const selected = selectedId ? await getPersonInScope(db, scope, selectedId) : null;
@@ -21,6 +25,9 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 
 	return {
 		filters,
+		fields,
+		canBulk: user.role === 'admin' || (user.role === 'operator' && user.buildings.length > 0),
+		buildings: user.role === 'operator' ? user.buildings : await knownBuildings(db),
 		pageSize: PAGE_SIZE,
 		results,
 		counts,
@@ -49,4 +56,36 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 			template: toBadgeTemplate(templates![selected.person.type])
 		}
 	};
+};
+
+async function bulk(locals: App.Locals, request: Request, cookies: import('@sveltejs/kit').Cookies, run: (ids: string[], form: FormData, user: ReturnType<typeof requireRole>) => Promise<string>) {
+	const user = requireRole(locals, 'operator');
+	const form = await request.formData();
+	const platform = getPlatform();
+	try {
+		const scope = buildingScope(user, (await buildingChoice(platform.db, user, cookies)).building);
+		const ids = await bulkTargets(platform.db, user, scope, form);
+		return { bulkDone: await run(ids, form, user) };
+	} catch (err) {
+		if (err instanceof BulkError) return fail(400, { bulkError: err.message });
+		throw err;
+	}
+}
+
+const people = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'person' : 'people'}`;
+
+export const actions: Actions = {
+	bulkEdit: ({ locals, request, cookies }) =>
+		bulk(locals, request, cookies, async (ids, form, user) => {
+			const platform = getPlatform();
+			const names = (await listFields(platform.db)).map((f) => f.name);
+			const n = await bulkEdit(platform, user, ids, readBulkChanges(form, user, names));
+			return `Updated ${people(n)}.`;
+		}),
+	bulkActive: ({ locals, request, cookies }) =>
+		bulk(locals, request, cookies, async (ids, form, user) => {
+			const active = form.get('active') === '1';
+			const n = await bulkSetActive(getPlatform(), user, ids, active);
+			return `Marked ${people(n)} ${active ? 'active' : 'inactive'}.`;
+		})
 };

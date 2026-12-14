@@ -11,7 +11,8 @@ export const PERSON_FIELDS = {
 } as const;
 
 export type PersonField = keyof typeof PERSON_FIELDS;
-export type ColumnTarget = PersonField | 'custom' | 'ignore';
+/** 'photo' is the photo file name column in a photographer's data file. */
+export type ColumnTarget = PersonField | 'custom' | 'photo' | 'ignore';
 export type PersonType = 'student' | 'staff';
 
 export interface ImportMapping {
@@ -35,6 +36,8 @@ const ALIASES: Record<PersonField, string[]> = {
 	title: ['title', 'jobtitle', 'position', 'department', 'dept']
 };
 
+const PHOTO_ALIASES = ['photo', 'photofile', 'photofilename', 'image', 'imagefile', 'imagename', 'filename', 'file', 'picture', 'jpg', 'photoname'];
+
 const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** Guesses a mapping from header names. Unrecognised columns are ignored. */
@@ -46,7 +49,8 @@ export function suggestMapping(headers: string[]): ImportMapping {
 		const field = (Object.keys(ALIASES) as PersonField[]).find(
 			(f) => !used.has(f) && ALIASES[f].includes(key)
 		);
-		columns[header] = field ?? 'ignore';
+		const photo = !field && !Object.values(columns).includes('photo') && PHOTO_ALIASES.includes(key);
+		columns[header] = field ?? (photo ? 'photo' : 'ignore');
 		if (field) used.add(field);
 	}
 	return { columns, fixedType: null, fixedBuilding: null };
@@ -69,6 +73,7 @@ export function mappingProblems(mapping: ImportMapping): string[] {
 	if (!targets.includes('type') && !mapping.fixedType) {
 		problems.push('Pick a column for Student or staff, or choose one for everyone.');
 	}
+	if (targets.filter((t) => t === 'photo').length > 1) problems.push('Only one column can be the photo file name.');
 	for (const field of Object.keys(PERSON_FIELDS) as PersonField[]) {
 		if (targets.filter((t) => t === field).length > 1) {
 			problems.push(`Only one column can be ${PERSON_FIELDS[field]}.`);
@@ -77,7 +82,7 @@ export function mappingProblems(mapping: ImportMapping): string[] {
 	return problems;
 }
 
-const TARGETS = new Set<string>([...Object.keys(PERSON_FIELDS), 'custom', 'ignore']);
+const TARGETS = new Set<string>([...Object.keys(PERSON_FIELDS), 'custom', 'photo', 'ignore']);
 
 /** Validates a mapping sent from the browser. Returns null if it isn't one. */
 export function parseMapping(json: string): ImportMapping | null {

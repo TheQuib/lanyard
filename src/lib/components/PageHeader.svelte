@@ -29,6 +29,16 @@
 	}
 	.actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 10px;
+	}
+	@media (max-width: 600px) {
+		header :global(h1) {
+			font-size: 24px;
+		}
+		.actions :global(.btn) {
+			padding: 8px 12px;
+			font-size: 13px;
+		}
 	}
 </style>

@@ -8,7 +8,8 @@
 		buildings,
 		buildingLocked,
 		isNew,
-		cancelHref
+		cancelHref,
+		fields
 	}: {
 		values: PersonFormValues;
 		errors?: Record<string, string>;
@@ -17,14 +18,14 @@
 		buildingLocked: boolean;
 		isNew: boolean;
 		cancelHref: string;
+		/** Custom fields, in order (Admin → Fields). */
+		fields: string[];
 	} = $props();
 
 	let type = $state<'student' | 'staff'>('student');
-	let custom = $state<{ key: string; value: string }[]>([]);
 	let saving = $state(false);
 	$effect.pre(() => {
 		type = values.type;
-		custom = values.custom.map((c) => ({ ...c }));
 	});
 </script>
 
@@ -91,18 +92,18 @@
 		{/if}
 	</div>
 
-	<fieldset class="custom">
-		<legend>Other fields</legend>
-		{#each custom as c, i (i)}
-			<div class="pair">
-				<input name="customKey" placeholder="Name, e.g. Homeroom" aria-label="Field name" bind:value={c.key} />
-				<input name="customValue" placeholder="Value" aria-label="Field value" bind:value={c.value} />
-				<button type="button" class="btn icon" aria-label="Remove field" onclick={() => custom.splice(i, 1)}>×</button>
-			</div>
-		{/each}
-		<button type="button" class="btn small" onclick={() => custom.push({ key: '', value: '' })}>Add field</button>
-		{#if errors.custom}<span class="err">{errors.custom}</span>{/if}
-	</fieldset>
+	{#if fields.length}
+		<div class="grid">
+			{#each fields as f (f)}
+				<label>
+					{f}
+					<input type="hidden" name="customKey" value={f} />
+					<input name="customValue" value={values.custom.find((c) => c.key.toLowerCase() === f.toLowerCase())?.value ?? ''} autocomplete="off" />
+				</label>
+			{/each}
+		</div>
+	{/if}
+	{#if errors.custom}<span class="err">{errors.custom}</span>{/if}
 
 	{#if !isNew}
 		<label class="check">
@@ -187,27 +188,6 @@
 		color: #9b1c1c;
 		font-size: 12px;
 		font-weight: 500;
-	}
-	.custom {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-	.pair {
-		display: flex;
-		gap: 8px;
-		width: 100%;
-	}
-	.pair input {
-		flex: 1 1 0;
-	}
-	.btn.icon {
-		padding: 6px 12px;
-		font-size: 18px;
-		line-height: 1;
-	}
-	.btn.small {
-		padding: 6px 12px;
-		font-size: 13px;
 	}
 	.check {
 		display: flex;

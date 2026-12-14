@@ -45,19 +45,25 @@ Map Entra group object IDs to roles with environment variables.
 - CSV import with a column-mapping screen. Save mappings for reuse.
 - Upsert on external_id. People missing from a full import are marked inactive, never deleted.
 - Preview changes (added, updated, deactivated) before applying.
-- Search by name or ID. Filter by building, grade, type, "no photo" and "not printed".
+- Search by name, ID or any custom field value. Filter by building, grade, type and "no photo".
 - Add and edit people manually.
+- Bulk tools: tick people (or everyone matching the filters) to edit fields, print, or mark active/inactive at once.
+- Custom fields (Homeroom, Bus, …) are defined once by admins for everyone, students and staff alike. They show in the person editor, the person panel, optionally as People list columns, in bulk edit and imports, and as data fields in templates.
 
 ### 2. Photos
-- Capture from a webcam or iPad camera with `getUserMedia`.
-- Fixed-aspect crop before saving. Retake button.
-- Bulk upload: zip of images named by external_id (picture-day exports).
+- Most districts contract photo day out: photos arrive afterwards from the photographer, often with a data file. Bulk import is the main path.
+- Bulk upload: a zip or loose images, matched by a photo file name column in the data file, or by files named by external_id.
+- One-off retakes from a person's page with `getUserMedia` (webcam, iPad or phone camera). No photo-day queue.
+- Fixed-aspect crop before saving.
 - Resize and compress in the browser before upload (max about 1200 px tall, JPEG).
 
 ### 3. Template designer
 - Templates are JSON: a list of elements with position and size in inches on a 3.375 × 2.125 in card (portrait or landscape).
 - Element types: static text, data field, photo, image/logo, barcode, QR code, rectangle, line.
 - Drag, resize, align and snap-to-grid. Front and back sides.
+- Drag on empty canvas (or Shift-click) to select several elements; move, nudge, line up or delete them together.
+- Reorder layers by dragging them in the Layers list.
+- New templates start blank by default, or as a copy of an existing one.
 - Text: font, size, weight, color, alignment, auto-shrink to fit.
 - Live preview with sample or real person data.
 - Render every card as SVG. The same renderer is used for preview and print.
@@ -66,7 +72,7 @@ Map Entra group object IDs to roles with environment variables.
 - Print one person or a batch from filtered search results.
 - Generate a print page with `@page { size: 3.375in 2.125in; margin: 0 }`, one card per page. For two-sided templates, output front then back for duplex.
 - Calibration page: a border and crosshair test card to check alignment.
-- Log every print in print_jobs. Ask for the reason on reprints.
+- Log every print run in print_jobs quietly (no reason prompt, no "did it print?" step). Badges are often printed by the photographer, so Lanyard doesn't track whether everyone has one.
 
 ### 5. Admin
 - Users and roles view.
@@ -109,19 +115,19 @@ docker-compose.yml        # Example with /data volume, no proxy-specific config
 5. Template designer.
 6. Batch printing, print log, reprint reasons.
 7. Audit log, backup download, admin docs.
-8. Data import hub: one Import page for roster updates, new-student adds, year rollover and photo updates (see below).
+8. Data import hub: one Import page for the photographer's data file and photos, and any CSV export (see below).
 
 Stop after each step, summarize what changed and list anything that needs a decision.
 
 ## Data import hub (step 8)
 
-One **Import** page, admin only, with one card per job. Every job follows the same steps: choose a file, match columns, preview the changes, apply them, then see a summary. Nothing changes until you confirm the preview.
+One **Import** page in the sidebar (people data for admins, photos for operators too).
 
-- **Update roster:** the full student information system export. Adds new people, updates changed fields and marks missing people inactive (existing step 2 import).
-- **Add new students:** a partial file that only adds and updates and never marks anyone inactive. For mid-year enrollments.
-- **Year rollover:** a guided run of a full import at the start of the year. The preview groups changes by kind: grade moves, building moves (for example 8th grade to the High School), new people and graduates/leavers who become inactive. It flags anyone whose grade didn't change. Applying it tags the people whose grade or building changed as "needs new badge" so they show up in the print queue.
-- **Update photos:** a picture-day zip (existing step 3 bulk upload). Optionally only fill in missing photos. Earlier photos are kept.
-- **History:** a list of past imports (who ran it, when, and the counts), linked to the audit log.
+- **People data:** any CSV, usually the photographer's data file or a student information system export. Match columns (saved per source), preview adds/updates/inactive, apply all at once. Extra columns can become custom fields. A "photo file name" column links photos to people.
+- **Photos:** a zip or loose images. Matched by the data file's photo column, then by ID file names. Optionally only fill in missing photos. Earlier photos are kept.
+- Year rollover is a normal full import plus bulk edit on People (for example, select a grade and change building).
+
+Still open: a past-imports list (the audit log has them today).
 
 ## Out of scope for v1
 

@@ -30,8 +30,9 @@
 		</label>
 		<label>Start from
 			<select name="copyFrom">
+				<option value="blank" selected>Blank badge</option>
 				{#each data.templates.filter((t) => t.personType === newType) as t (t.id)}
-					<option value={t.id} selected={t.isDefault}>{t.name}</option>
+					<option value={t.id}>Copy of {t.name}</option>
 				{/each}
 			</select>
 		</label>

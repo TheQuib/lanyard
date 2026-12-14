@@ -64,8 +64,10 @@ export async function saveTemplate(p: Platform, user: User, id: string, input: {
 	return { name, template: t };
 }
 
+/** Starts a template. `copyFrom` is a template id, or 'blank' (the default) for an empty badge. */
 export async function createTemplate(p: Platform, user: User, input: { name: string; personType: PersonType; copyFrom?: string | null }) {
-	const source = input.copyFrom ? await getTemplate(p.db, input.copyFrom) : (await defaultTemplatesByType(p.db))[input.personType];
+	const blank: Pick<TemplateRow, 'orientation' | 'front' | 'back'> = { orientation: 'portrait', front: { background: '#ffffff', elements: [] }, back: null };
+	const source = !input.copyFrom || input.copyFrom === 'blank' ? blank : await getTemplate(p.db, input.copyFrom);
 	const [row] = await p.db
 		.insert(templates)
 		.values({ name: input.name.trim().slice(0, 80) || 'New template', personType: input.personType, orientation: source.orientation, front: source.front, back: source.back, updatedBy: user.id })

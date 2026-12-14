@@ -9,7 +9,6 @@ export interface PeopleFilters {
 	type: 'student' | 'staff' | null;
 	grade: string | null;
 	needsPhoto: boolean;
-	notPrinted: boolean;
 	inactive: boolean;
 	page: number;
 }
@@ -25,7 +24,6 @@ export function parseFilters(params: URLSearchParams): PeopleFilters {
 		type: type === 'student' || type === 'staff' ? type : null,
 		grade: params.get('grade') || null,
 		needsPhoto: params.get('photo') === 'missing',
-		notPrinted: params.get('printed') === 'no',
 		inactive: params.get('status') === 'inactive',
 		page: Number.isInteger(page) && page > 1 ? page : 1
 	};
@@ -33,10 +31,7 @@ export function parseFilters(params: URLSearchParams): PeopleFilters {
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => '\\' + c);
 
-/** Fully qualified, because Drizzle leaves column names bare inside select lists. */
-const personIdRef = sql.raw('"people"."id"');
 
-const notPrintedSql = sql`not exists (select 1 from ${printJobs} where ${printJobs.personId} = ${personIdRef})`;
 
 function scopeCondition(scope: BuildingScope): SQL | undefined {
 	if (scope === null) return undefined;
@@ -65,18 +60,15 @@ export async function searchPeople(db: AppDatabase, scope: BuildingScope, f: Peo
 			or(
 				sql`${people.firstName} like ${like} escape '\\'`,
 				sql`${people.lastName} like ${like} escape '\\'`,
-				sql`${people.externalId} like ${like} escape '\\'`
+				sql`${people.externalId} like ${like} escape '\\'`,
+				sql`exists (select 1 from json_each(${people.customFields}) j where j.value like ${like} escape '\\')`
 			)
 		);
 	}
 	if (f.type) conditions.push(eq(people.type, f.type));
 	if (f.grade) conditions.push(eq(people.grade, f.grade));
 	if (f.needsPhoto) conditions.push(isNull(people.photoId));
-	if (f.notPrinted) conditions.push(notPrintedSql);
 	const where = and(...conditions);
-
-	const lastPrintedAt = sql<number | null>`(select max(${printJobs.printedAt}) from ${printJobs} where ${printJobs.personId} = ${personIdRef})`;
-	const lastReason = sql<string | null>`(select ${printJobs.reason} from ${printJobs} where ${printJobs.personId} = ${personIdRef} order by ${printJobs.printedAt} desc limit 1)`;
 
 	const [rows, [{ total }]] = await Promise.all([
 		db
@@ -90,8 +82,7 @@ export async function searchPeople(db: AppDatabase, scope: BuildingScope, f: Peo
 				grade: people.grade,
 				title: people.title,
 				photoId: people.photoId,
-				lastPrintedAt,
-				lastReason
+				customFields: people.customFields
 			})
 			.from(people)
 			.where(where)
@@ -103,23 +94,21 @@ export async function searchPeople(db: AppDatabase, scope: BuildingScope, f: Peo
 
 	return {
 		total,
-		rows: rows.map((r) => ({ ...r, hasPhoto: r.photoId !== null, lastReason: r.lastReason as 'new' | 'replacement' | 'reprint' | null }))
+		rows: rows.map((r) => ({ ...r, customFields: r.customFields ?? {}, hasPhoto: r.photoId !== null }))
 	};
 }
 
 /** Counts for the header and filter chips: active people in scope, ignoring other filters. */
 export async function scopeCounts(db: AppDatabase, scope: BuildingScope) {
 	const base = and(scopeCondition(scope), eq(people.active, true));
-	const [[all], [noPhoto], [notPrinted], grades] = await Promise.all([
+	const [[all], [noPhoto], grades] = await Promise.all([
 		db.select({ n: count() }).from(people).where(base),
 		db.select({ n: count() }).from(people).where(and(base, isNull(people.photoId))),
-		db.select({ n: count() }).from(people).where(and(base, notPrintedSql)),
 		db.selectDistinct({ g: people.grade }).from(people).where(and(base, isNotNull(people.grade)))
 	]);
 	return {
 		total: all.n,
 		needsPhoto: noPhoto.n,
-		notPrinted: notPrinted.n,
 		grades: grades.map((g) => g.g!).sort(compareGrades)
 	};
 }
@@ -143,6 +132,6 @@ export async function getPersonInScope(db: AppDatabase, scope: BuildingScope, id
 
 /** Names of the extra columns people have, for template fields. */
 export async function customFieldKeys(db: AppDatabase): Promise<string[]> {
-	const rows = await db.all<{ key: string }>(sql`select distinct j.key as key from people, json_each(people.custom_fields) j order by 1 limit 100`);
-	return rows.map((r) => r.key);
+	const rows = await db.all<{ name: string }>(sql`select name from custom_fields order by position, created_at`);
+	return rows.map((r) => r.name);
 }

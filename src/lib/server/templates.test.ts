@@ -43,6 +43,8 @@ describe('templates', () => {
 		expect(await deleteTemplate(p, admin, student.id)).toMatch(/print log/);
 
 		const spare = await createTemplate(p, admin, { name: 'Spare', personType: 'student' });
+		const [blank] = await p.db.select().from(templates).where(eq(templates.id, spare));
+		expect(blank).toMatchObject({ orientation: 'portrait', front: { elements: [] }, back: null, isDefault: false });
 		expect(await deleteTemplate(p, admin, spare)).toBeNull();
 	});
 });

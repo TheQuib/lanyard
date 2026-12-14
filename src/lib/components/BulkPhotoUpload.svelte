@@ -4,7 +4,15 @@
 	import { decodeImage, makePhotoFiles, uploadPhoto } from '#lib/photos/image.ts';
 	import { idFromFileName, isImageName, listZip, ZipError } from '#lib/photos/zip.ts';
 
+	let {
+		nameMap = null
+	}: {
+		/** Photo file name (lowercase, no folders) → person ID, from a vendor's data file. Falls back to ID file names. */
+		nameMap?: Record<string, string> | null;
+	} = $props();
+
 	type Item = { id: string; name: string; read: () => Promise<Blob> };
+	const idFor = (name: string) => nameMap?.[name.split('/').pop()!.toLowerCase()] ?? idFromFileName(name);
 	type Match = { name: string; hasPhoto: boolean; allowed: boolean };
 
 	let items = $state<Item[]>([]);
@@ -38,11 +46,11 @@
 			for (const file of files) {
 				if (/\.zip$/i.test(file.name) || file.type === 'application/zip') {
 					for (const entry of await listZip(file)) {
-						if (isImageName(entry.name)) found.push({ id: idFromFileName(entry.name), name: entry.name, read: entry.read });
+						if (isImageName(entry.name)) found.push({ id: idFor(entry.name), name: entry.name, read: entry.read });
 						else skippedNames++;
 					}
 				} else if (isImageName(file.name)) {
-					found.push({ id: idFromFileName(file.name), name: file.name, read: async () => file });
+					found.push({ id: idFor(file.name), name: file.name, read: async () => file });
 				} else {
 					skippedNames++;
 				}

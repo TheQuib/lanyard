@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { APP_NAME } from '#lib/config.ts';
 	import { hasRole, ROLE_LABELS, type Role } from '#lib/roles.ts';
@@ -15,14 +16,14 @@
 			icon: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M16 4a4 4 0 010 8M22 21c0-3-2-6-5-7"/>'
 		},
 		{
-			href: '/photos',
-			label: 'Photos',
+			href: '/import',
+			label: 'Import',
 			role: 'operator',
-			icon: '<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/>'
+			icon: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>'
 		},
 		{
 			href: '/print',
-			label: 'Print queue',
+			label: 'Print',
 			role: 'operator',
 			icon: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>'
 		},
@@ -49,12 +50,27 @@
 			.map((w) => w[0]!.toUpperCase())
 			.join('')
 	);
+	let menuOpen = $state(false);
+	afterNavigate(() => (menuOpen = false));
+	const current = $derived(visible.find((i) => isActive(i.href))?.label ?? APP_NAME);
+
 	const isActive = (href: string) =>
 		page.url.pathname === href || page.url.pathname.startsWith(href + '/');
 </script>
 
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (menuOpen = false)} />
+
 <div class="shell">
-	<nav class="sidebar" aria-label="Main">
+	<header class="topbar">
+		<button class="menu" aria-label="Menu" aria-expanded={menuOpen} aria-controls="sidebar" onclick={() => (menuOpen = !menuOpen)}>
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+		</button>
+		<a class="brand small" href="/people"><Logo /><span>{current}</span></a>
+		{#if data.building}<span class="where">{data.building}</span>{/if}
+	</header>
+	{#if menuOpen}<button class="backdrop" aria-label="Close menu" onclick={() => (menuOpen = false)}></button>{/if}
+
+	<nav class="sidebar" class:open={menuOpen} id="sidebar" aria-label="Main">
 		<a class="brand" href="/people">
 			<Logo />
 			<span>{APP_NAME}</span>
@@ -105,20 +121,28 @@
 
 <style>
 	.shell {
-		min-height: 100vh;
+		min-height: 100dvh;
 		display: flex;
-		flex-wrap: wrap;
 	}
+	/* Desktop: the sidebar stays put while the page scrolls. */
 	.sidebar {
-		flex: 1 1 220px;
-		max-width: 240px;
+		width: 232px;
+		flex-shrink: 0;
 		box-sizing: border-box;
+		height: 100dvh;
+		position: sticky;
+		top: 0;
+		overflow-y: auto;
 		padding: 24px 16px;
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
 		border-right: 1px solid var(--border);
 		background: var(--sidebar);
+	}
+	.topbar,
+	.backdrop {
+		display: none;
 	}
 	.brand {
 		display: flex;
@@ -221,19 +245,102 @@
 		color: var(--ink);
 	}
 	.content {
-		flex: 999 1 560px;
+		flex: 1;
 		min-width: 0;
 		box-sizing: border-box;
 		padding: 28px 32px;
 	}
-	@media (max-width: 700px) {
-		.sidebar {
-			max-width: none;
-			border-right: 0;
+
+	/* Tablets and phones: a top bar with a slide-out menu. */
+	@media (max-width: 1023px) {
+		.shell {
+			flex-direction: column;
+		}
+		.topbar {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			position: sticky;
+			top: 0;
+			z-index: 20;
+			height: 56px;
+			padding: 0 12px;
+			padding-top: env(safe-area-inset-top);
+			background: var(--sidebar);
 			border-bottom: 1px solid var(--border);
 		}
+		.menu {
+			border: 0;
+			background: none;
+			width: 44px;
+			height: 44px;
+			border-radius: 8px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			color: var(--ink);
+		}
+		.menu:hover {
+			background: #f1efea;
+		}
+		.brand.small {
+			padding: 0;
+			font-size: 17px;
+			min-width: 0;
+		}
+		.brand.small span {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.where {
+			margin-left: auto;
+			font-size: 13px;
+			color: var(--muted);
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			max-width: 40%;
+		}
+		.sidebar {
+			position: fixed;
+			z-index: 40;
+			left: 0;
+			top: 0;
+			width: min(300px, 85vw);
+			transform: translateX(-100%);
+			transition: transform 0.2s ease;
+			box-shadow: none;
+			padding-bottom: calc(24px + env(safe-area-inset-bottom));
+		}
+		.sidebar.open {
+			transform: none;
+			box-shadow: 0 0 40px rgb(0 0 0 / 0.2);
+		}
+		.backdrop {
+			display: block;
+			position: fixed;
+			inset: 0;
+			z-index: 30;
+			border: 0;
+			background: rgb(0 0 0 / 0.3);
+		}
+		.nav {
+			padding: 12px;
+		}
 		.content {
-			padding: 20px 16px;
+			padding: 20px;
+		}
+	}
+	@media (max-width: 600px) {
+		.content {
+			padding: 16px 14px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sidebar {
+			transition: none;
 		}
 	}
 </style>

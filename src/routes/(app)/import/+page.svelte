@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import PageHeader from '#lib/components/PageHeader.svelte';
+	import BulkPhotoUpload from '#lib/components/BulkPhotoUpload.svelte';
 	import { decodeCsvBytes, parseCsv } from '#lib/roster/csv.ts';
 	import {
 		applySavedMapping,
@@ -41,7 +42,8 @@
 	const TARGET_OPTIONS: { value: ColumnTarget; label: string }[] = [
 		{ value: 'ignore', label: "Don't import" },
 		...Object.entries(PERSON_FIELDS).map(([value, label]) => ({ value: value as ColumnTarget, label })),
-		{ value: 'custom', label: 'Other field (keep as is)' }
+		{ value: 'photo', label: 'Photo file name' },
+		{ value: 'custom', label: 'Custom field' }
 	];
 
 	async function onFile(event: Event) {
@@ -100,6 +102,7 @@
 			} else if (result.type === 'success') {
 				if (result.data?.preview) preview = { key, result: result.data.preview as ImportPreview };
 				if (result.data?.imported) {
+					photoMap = buildPhotoMap();
 					imported = result.data.imported as typeof imported;
 					file = mapping = preview = null;
 					await invalidateAll();
@@ -132,6 +135,23 @@
 		return () => clearTimeout(t);
 	});
 
+	/** Photo file name → ID, from the data file's photo column, so photos named anything still match. */
+	let photoMap = $state<Record<string, string> | null>(null);
+	function buildPhotoMap(): Record<string, string> | null {
+		if (!file || !mapping) return null;
+		const photoCol = file.headers.findIndex((h) => mapping!.columns[h] === 'photo');
+		const idCol = file.headers.findIndex((h) => mapping!.columns[h] === 'externalId');
+		if (photoCol < 0 || idCol < 0) return null;
+		const map: Record<string, string> = {};
+		for (const row of parseCsv(file.text).slice(1)) {
+			const name = (row[photoCol] ?? '').trim().split(/[\\/]/).pop()!.toLowerCase();
+			const id = (row[idCol] ?? '').trim();
+			if (name && id) map[name] = id;
+		}
+		return Object.keys(map).length ? map : null;
+	}
+	const hasPhotoColumn = $derived(targets.includes('photo'));
+
 	const n = (v: number) => v.toLocaleString();
 	const doneSummary = (r: NonNullable<typeof imported>) =>
 		[
@@ -145,13 +165,11 @@
 	const plural = (v: number, one: string, many = one + 's') => `${n(v)} ${v === 1 ? one : many}`;
 </script>
 
-<PageHeader title="Import people" subtitle="Add and update people from a CSV export.">
-	{#snippet actions()}
-		<a class="btn" href="/people">Back to People</a>
-	{/snippet}
-</PageHeader>
+<PageHeader title="Import" subtitle="Bring in the photographer's data file and photos, or any CSV export, in bulk." />
 
-{#if imported}
+{#if !data.canImportPeople}
+	<!-- Operators: photos only. -->
+{:else if imported}
 	<section class="card done" role="status">
 		<h2>Import finished</h2>
 		<p>{doneSummary(imported)}</p>
@@ -159,10 +177,11 @@
 			<a class="btn primary" href="/people">Go to People</a>
 			<button class="btn" type="button" onclick={reset}>Import another file</button>
 		</div>
+		{#if photoMap}<p class="muted">Photos below will be matched using the file's photo column ({n(Object.keys(photoMap).length)} names).</p>{/if}
 	</section>
 {:else}
 	<section class="card">
-		<h2><span class="num">1</span> Choose a file</h2>
+		<h2><span class="num">1</span> People data <span class="muted light">CSV from the photographer, your student information system or HR</span></h2>
 		{#if file}
 			<div class="file">
 				<div>
@@ -178,7 +197,7 @@
 			<label class="drop">
 				<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg>
 				<span><strong>Choose a CSV file</strong></span>
-				<span class="muted">Export from your student information system or HR system. First row must be column headers.</span>
+				<span class="muted">First row must be column headers. New IDs are added, existing IDs are updated. Extra columns can become custom fields.</span>
 				<input class="sr-only" type="file" accept=".csv,text/csv" onchange={onFile} />
 			</label>
 		{/if}
@@ -277,6 +296,9 @@
 						<div class="stat"><span class="big">{n(p.unchanged)}</span>unchanged</div>
 					</div>
 
+					{#if p.newFields.length}
+						<p class="muted small">New custom fields: {p.newFields.join(', ')}</p>
+					{/if}
 					{#if p.deactivateScope}
 						<p class="muted small">
 							Checked for inactive: {p.deactivateScope.types.map((t) => (t === 'student' ? 'students' : 'staff')).join(' and ')}
@@ -332,7 +354,29 @@
 {#if error}<p class="toast error" role="alert">{error}</p>{/if}
 {#if notice}<p class="toast" role="status">{notice}</p>{/if}
 
+<section class="card">
+	<h2><span class="num">{data.canImportPeople ? 4 : 1}</span> Photos</h2>
+	<p class="muted">
+		A zip or a folder's worth of photos.
+		{#if photoMap || hasPhotoColumn}Matched by the data file's photo column, then by ID file name.{:else}Name them by ID, like <code>240318.jpg</code>, or import the photographer's data file first if it has a photo file name column.{/if}
+		Photos are cropped to badge shape and shrunk before upload. Earlier photos are kept.
+	</p>
+	{#key photoMap}
+		<BulkPhotoUpload nameMap={photoMap ?? (hasPhotoColumn ? buildPhotoMap() : null)} />
+	{/key}
+</section>
+
 <style>
+	.light {
+		font-weight: 400;
+		font-size: 13px;
+	}
+	code {
+		font-size: 12px;
+		background: var(--ground);
+		padding: 1px 5px;
+		border-radius: 4px;
+	}
 	.card {
 		background: #fff;
 		border-radius: 12px;

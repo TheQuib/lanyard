@@ -7,7 +7,7 @@
 	import { canvasMeasure } from '#lib/badge/measure.ts';
 	import { renderSide } from '#lib/badge/render.ts';
 	import { cardSize, type BadgeElement, type BadgeTemplate, type Orientation } from '#lib/badge/types.ts';
-	import { alignBox, ELEMENT_LABELS, GRID, imageToDataUrl, moveLayer, newElement, PHOTO_RATIO, resizeBox, rotateLayout, round, snap, type Align, type Handle } from '#lib/badge/edit.ts';
+	import { alignBox, alignGroup, ELEMENT_LABELS, GRID, imageToDataUrl, intersects, moveLayer, moveTo, newElement, PHOTO_RATIO, resizeBox, rotateLayout, round, snap, type Align, type Handle } from '#lib/badge/edit.ts';
 	import ElementProps from './ElementProps.svelte';
 
 	let { data } = $props();
@@ -17,7 +17,8 @@
 	let tpl = $state<BadgeTemplate>(untrack(() => structuredClone(data.template)));
 	let savedJson = $state(untrack(() => JSON.stringify({ name: data.name, template: data.template })));
 	let side = $state<'front' | 'back'>('front');
-	let selectedId = $state<string | null>(null);
+	/** Selected element ids on the current side. One id → the properties panel; several → group tools. */
+	let picked = $state<string[]>([]);
 	let sampleKey = $state(untrack(() => data.samples[0]?.key));
 	let snapOn = $state(true);
 	let showGrid = $state(false);
@@ -34,7 +35,9 @@
 	const dirty = $derived(json !== savedJson);
 	const sideData = $derived(side === 'back' ? tpl.back : tpl.front);
 	const elements = $derived(sideData?.elements ?? []);
+	const selectedId = $derived(picked.length === 1 ? picked[0] : null);
 	const selected = $derived(elements.find((e) => e.id === selectedId) ?? null);
+	const group = $derived(picked.length > 1 ? elements.filter((e) => picked.includes(e.id)) : []);
 	const card = $derived(cardSize(tpl.orientation));
 	const sample = $derived(data.samples.find((s) => s.key === sampleKey)?.data ?? data.samples[0].data);
 	/** Screen pixels per inch: fit the card in the stage, at most 3× print size. */
@@ -43,24 +46,30 @@
 
 	// Record history once edits settle; skipped while dragging so a drag is one undo step.
 	let timer: ReturnType<typeof setTimeout>;
+	let pending: string | null = null;
+	function record() {
+		clearTimeout(timer);
+		if (pending === null || history[cursor] === pending) return void (pending = null);
+		history = [...history.slice(0, cursor + 1), pending].slice(-100);
+		cursor = history.length - 1;
+		pending = null;
+	}
 	$effect(() => {
 		const snapshot = JSON.stringify(tpl);
 		if (dragging) return;
+		pending = snapshot;
 		clearTimeout(timer);
-		timer = setTimeout(() => {
-			if (history[cursor] === snapshot) return;
-			history = [...history.slice(0, cursor + 1), snapshot].slice(-100);
-			cursor = history.length - 1;
-		}, 250);
+		timer = setTimeout(record, 250);
 	});
 
 	function restore(i: number) {
 		cursor = i;
 		tpl = JSON.parse(history[i]);
-		if (selectedId && !elements.some((e) => e.id === selectedId)) selectedId = null;
+		picked = picked.filter((id) => elements.some((e) => e.id === id));
 	}
-	const undo = () => cursor > 0 && restore(cursor - 1);
-	const redo = () => cursor < history.length - 1 && restore(cursor + 1);
+	// An edit still settling is recorded first, so a quick ⌘Z undoes it.
+	const undo = () => (record(), cursor > 0 && restore(cursor - 1));
+	const redo = () => (record(), cursor < history.length - 1 && restore(cursor + 1));
 
 	function update(id: string, patch: Partial<BadgeElement>) {
 		const s = side === 'back' ? tpl.back : tpl.front;
@@ -85,7 +94,7 @@
 		}
 		const el = newElement(type, tpl.orientation, elements);
 		setElements([...elements, el]);
-		selectedId = el.id;
+		picked = [el.id];
 	}
 
 	async function onImage(e: Event) {
@@ -99,7 +108,7 @@
 			else {
 				const el = newElement('image', tpl.orientation, elements, src);
 				setElements([...elements, el]);
-				selectedId = el.id;
+				picked = [el.id];
 			}
 		} catch {
 			flash("Couldn't open that image. Use a PNG or JPEG.", true);
@@ -111,9 +120,9 @@
 		imageInput.click();
 	}
 
-	function remove(id: string) {
-		setElements(elements.filter((e) => e.id !== id));
-		if (selectedId === id) selectedId = null;
+	function remove(ids: string[]) {
+		setElements(elements.filter((e) => !ids.includes(e.id)));
+		picked = picked.filter((id) => !ids.includes(id));
 	}
 
 	function duplicate(id: string) {
@@ -123,12 +132,80 @@
 		delete copy.name;
 		const i = elements.indexOf(el);
 		setElements([...elements.slice(0, i + 1), copy, ...elements.slice(i + 1)]);
-		selectedId = copy.id;
+		picked = [copy.id];
 	}
 
 	function align(how: Align) {
 		if (selected) update(selected.id, alignBox(selected, how, tpl.orientation));
 	}
+	function alignPicked(how: Align) {
+		alignGroup(group, how).forEach((patch, i) => update(group[i].id, patch));
+	}
+
+	/** Click picks one; Shift, ⌘ or Ctrl adds or removes it from the selection. */
+	function pick(id: string, e?: MouseEvent | PointerEvent) {
+		if (e && (e.shiftKey || e.metaKey || e.ctrlKey)) picked = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id];
+		else if (!picked.includes(id) || !e) picked = [id];
+	}
+
+	// Layers: drag a row to reorder. Works with mouse and touch. The list shows the top layer first.
+	let layerDrag = $state<{ id: string; over: number | null; pointer: number } | null>(null);
+	let layerList = $state<HTMLUListElement>();
+	function startLayerDrag(e: PointerEvent, id: string) {
+		if (e.button !== 0) return;
+		e.preventDefault();
+		layerDrag = { id, over: null, pointer: e.pointerId };
+		(e.currentTarget as Element).setPointerCapture(e.pointerId);
+	}
+	function onLayerMove(e: PointerEvent) {
+		if (!layerDrag || !layerList) return;
+		const rows = [...layerList.querySelectorAll('li')];
+		// Gap index in the shown list (0 = above the first row).
+		let gap = rows.length;
+		for (const [i, row] of rows.entries()) {
+			const r = row.getBoundingClientRect();
+			if (e.clientY < r.top + r.height / 2) {
+				gap = i;
+				break;
+			}
+		}
+		layerDrag.over = gap;
+	}
+	function endLayerDrag() {
+		if (layerDrag && layerDrag.over !== null) {
+			const n = elements.length;
+			const from = elements.findIndex((x) => x.id === layerDrag!.id);
+			const shownFrom = n - 1 - from;
+			// Gap in the shown (reversed) list → index in the elements array after removing the dragged one.
+			let shownTo = layerDrag.over > shownFrom ? layerDrag.over - 1 : layerDrag.over;
+			const to = n - 1 - shownTo;
+			if (to !== from) setElements(moveTo(elements, from, to));
+		}
+		layerDrag = null;
+	}
+
+	// Drag on empty canvas to select everything the box touches.
+	let cardEl = $state<HTMLDivElement>();
+	let marquee = $state<{ x0: number; y0: number; x1: number; y1: number; add: string[] } | null>(null);
+	function startMarquee(e: PointerEvent) {
+		if (e.button !== 0 || !cardEl || (e.target as Element).closest('.toolbar, .message, .caption')) return;
+		const r = cardEl.getBoundingClientRect();
+		const x = (e.clientX - r.left) / scale;
+		const y = (e.clientY - r.top) / scale;
+		marquee = { x0: x, y0: y, x1: x, y1: y, add: e.shiftKey || e.metaKey || e.ctrlKey ? [...picked] : [] };
+		if (!marquee.add.length) picked = [];
+		(e.currentTarget as Element).setPointerCapture(e.pointerId);
+	}
+	const marqueeBox = $derived(marquee && { x: Math.min(marquee.x0, marquee.x1), y: Math.min(marquee.y0, marquee.y1), w: Math.abs(marquee.x1 - marquee.x0), h: Math.abs(marquee.y1 - marquee.y0) });
+	function onMarqueeMove(e: PointerEvent) {
+		if (!marquee || !cardEl) return;
+		const r = cardEl.getBoundingClientRect();
+		marquee.x1 = (e.clientX - r.left) / scale;
+		marquee.y1 = (e.clientY - r.top) / scale;
+		const hit = elements.filter((el) => intersects(marqueeBox!, el)).map((el) => el.id);
+		picked = [...new Set([...marquee.add, ...hit])];
+	}
+	const endMarquee = () => (marquee = null);
 
 	function layer(id: string, dir: 1 | -1) {
 		setElements(moveLayer(elements, elements.findIndex((e) => e.id === id), dir));
@@ -151,14 +228,17 @@
 	}
 
 	// Dragging and resizing. Positions are in inches; the pointer moves in screen pixels.
-	let drag: { id: string; handle: Handle | null; px: number; py: number; start: { x: number; y: number; w: number; h: number } } | null = null;
+	let drag: { id: string; handle: Handle | null; px: number; py: number; start: { x: number; y: number; w: number; h: number }; others: { id: string; x: number; y: number }[] } | null = null;
 
 	function startDrag(e: PointerEvent, el: BadgeElement, handle: Handle | null = null) {
 		if (e.button !== 0) return;
 		e.stopPropagation();
 		e.preventDefault();
-		selectedId = el.id;
-		drag = { id: el.id, handle, px: e.clientX, py: e.clientY, start: { x: el.x, y: el.y, w: el.w, h: el.h } };
+		if (handle) picked = [el.id];
+		else pick(el.id, e);
+		if (!picked.includes(el.id)) return;
+		const others = handle ? [] : elements.filter((x) => x.id !== el.id && picked.includes(x.id)).map((x) => ({ id: x.id, x: x.x, y: x.y }));
+		drag = { id: el.id, handle, px: e.clientX, py: e.clientY, start: { x: el.x, y: el.y, w: el.w, h: el.h }, others };
 		dragging = true;
 		(e.currentTarget as Element).setPointerCapture(e.pointerId);
 	}
@@ -173,7 +253,11 @@
 		if (drag.handle) {
 			update(el.id, resizeBox(drag.start, drag.handle, dx, dy, { snap: useSnap, keepRatio: el.type === 'photo' && !e.shiftKey ? PHOTO_RATIO : el.type === 'qr' ? 1 : undefined, allowZero: el.type === 'line' }));
 		} else {
-			update(el.id, { x: snap(drag.start.x + dx, useSnap), y: snap(drag.start.y + dy, useSnap) });
+			const x = snap(drag.start.x + dx, useSnap);
+			const y = snap(drag.start.y + dy, useSnap);
+			update(el.id, { x, y });
+			// Everything else selected moves by the same (snapped) amount.
+			for (const o of drag.others) update(o.id, { x: round(o.x + x - drag.start.x), y: round(o.y + y - drag.start.y) });
 		}
 	}
 
@@ -199,22 +283,25 @@
 		} else if (mod && e.key.toLowerCase() === 'y') {
 			e.preventDefault();
 			redo();
-		} else if (!selected) {
+		} else if (mod && e.key.toLowerCase() === 'a') {
+			e.preventDefault();
+			picked = elements.map((x) => x.id);
+		} else if (!picked.length) {
 			return;
-		} else if (mod && e.key.toLowerCase() === 'd') {
+		} else if (mod && e.key.toLowerCase() === 'd' && selected) {
 			e.preventDefault();
 			duplicate(selected.id);
 		} else if (e.key === 'Delete' || e.key === 'Backspace') {
 			e.preventDefault();
-			remove(selected.id);
+			remove(picked);
 		} else if (e.key === 'Escape') {
-			selectedId = null;
+			picked = [];
 		} else if (e.key.startsWith('Arrow')) {
 			e.preventDefault();
 			const step = e.shiftKey ? 0.125 : GRID;
 			const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
 			const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
-			update(selected.id, { x: round(selected.x + dx), y: round(selected.y + dy) });
+			for (const el of elements.filter((x) => picked.includes(x.id))) update(el.id, { x: round(el.x + dx), y: round(el.y + dy) });
 		}
 	}
 
@@ -290,8 +377,8 @@
 			<span class="muted">{tpl.orientation === 'portrait' ? 'Portrait' : 'Landscape'} · CR80 · {data.personType === 'student' ? 'Students' : 'Staff'}{data.isDefault ? ' · Default' : ''}</span>
 		</div>
 		<div class="seg" role="group" aria-label="Side">
-			<button class:on={side === 'front'} aria-pressed={side === 'front'} onclick={() => ((side = 'front'), (selectedId = null))}>Front</button>
-			<button class:on={side === 'back'} aria-pressed={side === 'back'} disabled={!tpl.back} onclick={() => ((side = 'back'), (selectedId = null))}>Back</button>
+			<button class:on={side === 'front'} aria-pressed={side === 'front'} onclick={() => ((side = 'front'), (picked = []))}>Front</button>
+			<button class:on={side === 'back'} aria-pressed={side === 'back'} disabled={!tpl.back} onclick={() => ((side = 'back'), (picked = []))}>Back</button>
 		</div>
 		<div class="spacer"></div>
 		<label class="inline">Preview with
@@ -304,6 +391,7 @@
 	</header>
 
 	<div class="body">
+		<p class="small-screen">Designing works best on a computer or tablet.</p>
 		<aside class="left">
 			<section>
 				<h2>Add</h2>
@@ -318,22 +406,32 @@
 			<section class="layers">
 				<h2>Layers</h2>
 				{#if elements.length === 0}<p class="muted small">Nothing on this side yet.</p>{/if}
-				<ul>
-					{#each [...elements].reverse() as el (el.id)}
-						<li>
-							<button class="layer" class:on={el.id === selectedId} onclick={() => (selectedId = el.id)}>
+				<ul bind:this={layerList} class:sorting={layerDrag}>
+					{#each [...elements].reverse() as el, i (el.id)}
+						<li class:gap-above={layerDrag?.over === i} class:gap-below={layerDrag?.over === elements.length && i === elements.length - 1} class:moving={layerDrag?.id === el.id}>
+							<span
+								class="grip"
+								role="button"
+								tabindex="-1"
+								aria-label="Drag to reorder {layerName(el)}"
+								onpointerdown={(e) => startLayerDrag(e, el.id)}
+								onpointermove={onLayerMove}
+								onpointerup={endLayerDrag}
+								onpointercancel={() => (layerDrag = null)}
+							>⋮⋮</span>
+							<button class="layer" class:on={picked.includes(el.id)} onclick={(e) => pick(el.id, e)}>
 								<span class="lname">{layerName(el)}</span><span class="kind">{ELEMENT_LABELS[el.type]}</span>
 							</button>
 						</li>
 					{/each}
 				</ul>
-				<p class="muted small">Top of the list is drawn on top.</p>
+				<p class="muted small">Top of the list is drawn on top. Drag ⋮⋮ to reorder. Shift-click to pick several.</p>
 			</section>
 		</aside>
 
 		<!-- Clicking empty canvas deselects; keyboard users press Escape instead. -->
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<section class="stage" bind:clientWidth={stageW} bind:clientHeight={stageH} onpointerdown={() => (selectedId = null)}>
+		<section class="stage" bind:clientWidth={stageW} bind:clientHeight={stageH} onpointerdown={startMarquee} onpointermove={onMarqueeMove} onpointerup={endMarquee} onpointercancel={endMarquee}>
 			<div class="toolbar" role="toolbar" aria-label="Canvas">
 				<label class="inline"><input type="checkbox" bind:checked={snapOn} /> Snap to grid</label>
 				<label class="inline"><input type="checkbox" bind:checked={showGrid} /> Show grid</label>
@@ -341,14 +439,16 @@
 				<button class="icon" onclick={redo} title="Redo (⇧⌘Z)" aria-label="Redo">↷</button>
 			</div>
 			{#if sideData}
-				<div class="card" style:width="{card.width * scale}px" style:height="{card.height * scale}px">
+				<div class="card" bind:this={cardEl} style:width="{card.width * scale}px" style:height="{card.height * scale}px">
 					<div class="render">{@html svg}</div>
 					{#if showGrid}<div class="grid" style:background-size="{scale / 8}px {scale / 8}px"></div>{/if}
 					{#each elements as el (el.id)}
 						{@const sel = el.id === selectedId}
+						{@const inGroup = picked.length > 1 && picked.includes(el.id)}
 						<div
 							class="box"
 							class:sel
+							class:ingroup={inGroup}
 							class:line={el.type === 'line'}
 							style:left="{el.x * scale}px"
 							style:top="{el.y * scale}px"
@@ -370,14 +470,38 @@
 							{/if}
 						</div>
 					{/each}
+					{#if marqueeBox && (marqueeBox.w > 0.02 || marqueeBox.h > 0.02)}
+						<div class="marquee" style:left="{marqueeBox.x * scale}px" style:top="{marqueeBox.y * scale}px" style:width="{marqueeBox.w * scale}px" style:height="{marqueeBox.h * scale}px"></div>
+					{/if}
 				</div>
-				<p class="caption muted">{card.width} × {card.height} in · Drag to move, Alt turns snapping off{#if selected?.type === 'photo'}, Shift frees the photo shape{/if}</p>
+				<p class="caption muted">{card.width} × {card.height} in · Drag to move, drag empty space to select several, Alt turns snapping off{#if selected?.type === 'photo'}, Shift frees the photo shape{/if}</p>
 			{/if}
 			{#if message}<p class="message" class:error={message.error} role={message.error ? 'alert' : 'status'}>{message.text}</p>{/if}
 		</section>
 
 		<aside class="right">
-			{#if selected}
+			{#if group.length}
+				<div>
+					<span class="eyebrow">Selection</span>
+					<h2 class="ptitle">{group.length} items</h2>
+				</div>
+				<div class="f">
+					Line up with each other
+					<div class="seg wide aligns">
+						<button onclick={() => alignPicked('left')} title="Left edges">⇤</button>
+						<button onclick={() => alignPicked('hcenter')} title="Centers across">↔</button>
+						<button onclick={() => alignPicked('right')} title="Right edges">⇥</button>
+						<button onclick={() => alignPicked('top')} title="Top edges">⤒</button>
+						<button onclick={() => alignPicked('vcenter')} title="Centers down">↕</button>
+						<button onclick={() => alignPicked('bottom')} title="Bottom edges">⤓</button>
+					</div>
+				</div>
+				<p class="muted small">Drag any of them to move them together. Arrow keys nudge. Shift-click adds or removes an item.</p>
+				<div class="grouprow">
+					<button class="btn" onclick={() => (picked = [])}>Deselect</button>
+					<button class="btn danger" onclick={() => remove(picked)}>Delete {group.length}</button>
+				</div>
+			{:else if selected}
 				<ElementProps
 					el={selected}
 					customFields={data.customFields}
@@ -385,7 +509,7 @@
 					onalign={align}
 					onlayer={(dir) => layer(selected.id, dir)}
 					onduplicate={() => duplicate(selected.id)}
-					ondelete={() => remove(selected.id)}
+					ondelete={() => remove([selected.id])}
 					onreplaceimage={() => replaceImage(selected.id)}
 				/>
 			{:else}
@@ -566,6 +690,47 @@
 		margin: 0 0 6px;
 		padding: 0;
 	}
+	.layers li {
+		display: flex;
+		align-items: center;
+		border-top: 2px solid transparent;
+		border-bottom: 2px solid transparent;
+	}
+	.layers li.gap-above {
+		border-top-color: var(--accent);
+	}
+	.layers li.gap-below {
+		border-bottom-color: var(--accent);
+	}
+	.layers li.moving {
+		opacity: 0.45;
+	}
+	.grip {
+		cursor: grab;
+		touch-action: none;
+		color: var(--gray);
+		letter-spacing: -2px;
+		padding: 6px 4px;
+		user-select: none;
+		font-size: 12px;
+	}
+	ul.sorting,
+	ul.sorting .grip {
+		cursor: grabbing;
+	}
+	.marquee {
+		position: absolute;
+		border: 1px dashed var(--accent);
+		background: rgb(232 141 20 / 0.08);
+		pointer-events: none;
+	}
+	.grouprow {
+		display: flex;
+		gap: 8px;
+	}
+	.danger {
+		color: #9b1c1c;
+	}
 	.layer {
 		width: 100%;
 		display: flex;
@@ -660,6 +825,13 @@
 	.box:hover {
 		outline: 1px dashed rgb(211 130 41 / 0.7);
 	}
+	.box.ingroup {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+	.card {
+		touch-action: none;
+	}
 	.box.sel {
 		outline: 1.5px solid var(--accent);
 		z-index: 2;
@@ -751,6 +923,65 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
+	}
+	.small-screen {
+		display: none;
+	}
+	/* Tablets and phones: badge on top, then properties, then Add and Layers. */
+	@media (max-width: 999px) {
+		.designer {
+			height: auto;
+			min-height: 100dvh;
+		}
+		.body {
+			flex-direction: column;
+		}
+		.stage {
+			order: 1;
+			flex: none;
+			height: 62vh;
+			min-height: 380px;
+		}
+		.right {
+			order: 2;
+		}
+		.left {
+			order: 3;
+		}
+		aside,
+		.right {
+			width: auto;
+			box-shadow: 0 -1px 0 var(--border);
+			overflow: visible;
+		}
+		.tools {
+			grid-template-columns: repeat(4, 1fr);
+		}
+		.name {
+			min-width: 0;
+			width: 100%;
+		}
+		.title {
+			flex: 1 1 180px;
+		}
+	}
+	@media (max-width: 599px) {
+		.small-screen {
+			display: block;
+			order: 0;
+			margin: 0;
+			padding: 8px 16px;
+			background: var(--accent-soft);
+			color: var(--accent-ink);
+			font-size: 13px;
+			font-weight: 600;
+		}
+		.tools {
+			grid-template-columns: 1fr 1fr;
+		}
+		.stage {
+			height: 56vh;
+		}
 	}
 	.color input {
 		width: 36px;

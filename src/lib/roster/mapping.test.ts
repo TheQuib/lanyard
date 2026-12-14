@@ -36,3 +36,11 @@ it('applySavedMapping ignores unknown headers', () => {
 	const saved = { columns: { ID: 'externalId' as const, Gone: 'grade' as const }, fixedType: 'student' as const, fixedBuilding: 'High School' };
 	expect(applySavedMapping(saved, ['ID', 'New'])).toEqual({ columns: { ID: 'externalId', New: 'ignore' }, fixedType: 'student', fixedBuilding: 'High School' });
 });
+
+describe('photo file name column', () => {
+	it('is recognised from vendor headers, once', () => {
+		const m = suggestMapping(['Student ID', 'First', 'Last', 'Image File', 'Photo']);
+		expect(m.columns['Image File']).toBe('photo');
+		expect(m.columns['Photo']).toBe('ignore');
+	});
+});

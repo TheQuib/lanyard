@@ -1,14 +1,5 @@
-import { requireRole } from '#lib/server/guard.ts';
-import { getPlatform } from '#lib/server/platform.ts';
-import { photoNeedsByGrade } from '#lib/server/photos/queue.ts';
-import { buildingScope } from '#lib/server/scope.ts';
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, parent }) => {
-	const user = requireRole(locals, 'operator');
-	const { building } = await parent();
-	return {
-		noBuildings: user.role === 'operator' && user.buildings.length === 0,
-		needs: await photoNeedsByGrade(getPlatform().db, buildingScope(user, building))
-	};
-};
+/** Photos are imported from the photographer's files now (see /import). */
+export const load: PageServerLoad = () => redirect(308, '/import');

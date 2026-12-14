@@ -4,6 +4,7 @@ import { people } from '#lib/server/db/schema.ts';
 import { requireRole } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
 import { knownBuildings } from '#lib/server/roster/buildings.ts';
+import { customFieldKeys } from '#lib/server/roster/search.ts';
 import { readPersonForm, type PersonFormValues } from '#lib/server/roster/person.ts';
 import { ALL_BUILDINGS } from '#lib/buildings.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -26,7 +27,8 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 	return {
 		values,
 		buildings: user.role === 'operator' ? user.buildings : await knownBuildings(getPlatform().db),
-		buildingLocked: user.role === 'operator'
+		buildingLocked: user.role === 'operator',
+		fields: await customFieldKeys(getPlatform().db)
 	};
 };
 

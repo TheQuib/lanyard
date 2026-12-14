@@ -10,6 +10,7 @@
 	values={form?.values ?? data.values}
 	errors={form?.errors}
 	buildings={data.buildings}
+	fields={data.fields}
 	buildingLocked={data.buildingLocked}
 	isNew
 	cancelHref="/people"

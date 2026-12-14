@@ -34,9 +34,9 @@ Visual reference for SPEC.md. Match the layout, colors, wording and behavior sho
 ## Behavior shown
 
 - People: clicking a row updates the preview panel. Front/back toggle flips the badge.
-- Photo capture: works through a queue for one building and grade. Shutter → crop → "Save and next".
+- Photo capture: one person at a time, for retakes from their page (photo day itself comes from the photographer via Import). Shutter → crop → Save.
 - Designer: element sizes and positions are in inches. "Preview with" switches the sample person.
-- Print queue: batches as chips, reason (New / Replacement / Reprint) required, every print logged.
+- Print: batches as chips; each run is logged quietly (the mockup's reason picker was dropped).
 
 ## Badge layout (portrait CR80, 2.125 × 3.375 in)
 

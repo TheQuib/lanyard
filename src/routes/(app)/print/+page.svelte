@@ -7,7 +7,7 @@
 	import Badge from '#lib/components/Badge.svelte';
 	import PrintSettingsCard from '#lib/components/PrintSettingsCard.svelte';
 	import { toBadgeData } from '#lib/badge/data.ts';
-	import { fullName, gradeOrDept, lastPrintedLabel } from '#lib/people.ts';
+	import { fullName, gradeOrDept } from '#lib/people.ts';
 
 	let { data } = $props();
 
@@ -21,11 +21,9 @@
 	const n = (v: number) => v.toLocaleString();
 	const plural = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 	const fmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-	const REASON: Record<string, string> = { new: 'New', replacement: 'Replacement', reprint: 'Reprint' };
 
 	function href(changes: Record<string, string | null>) {
 		const p = new URLSearchParams(page.url.search);
-		if (![...p.keys()].length) p.set('printed', 'no');
 		for (const [k, v] of Object.entries(changes)) v ? p.set(k, v) : p.delete(k);
 		const qs = p.toString();
 		return `/print${qs ? `?${qs}` : '?all=1'}`;
@@ -53,19 +51,18 @@
 	}
 
 	const batches = $derived<{ label: string; params: Record<string, string>; count: number | null }[]>([
-		{ label: 'Not printed', params: { printed: 'no' }, count: data.counts.notPrinted },
+		{ label: 'Everyone', params: {}, count: data.counts.total },
 		...data.counts.grades.map((g) => ({ label: `Grade ${g}`, params: { grade: g, type: 'student' }, count: null })),
 		{ label: 'Staff', params: { type: 'staff' }, count: null }
 	]);
 	const isBatch = (p: Record<string, string>) => {
 		const cur = new URLSearchParams(page.url.search);
-		if (![...cur.keys()].length) cur.set('printed', 'no');
 		const keys = [...cur.keys()].filter((k) => k !== 'q' && k !== 'all');
 		return keys.length === Object.keys(p).length && Object.entries(p).every(([k, v]) => cur.get(k) === v);
 	};
 </script>
 
-<PageHeader title="Print queue" subtitle={[page.data.building ? `Badges to print at ${page.data.building}` : 'Badges to print', `${plural(data.results.total, 'person', 'people')}`].join(' · ')} />
+<PageHeader title="Print" subtitle={[page.data.building ? `Badges to print at ${page.data.building}` : 'Badges to print', `${plural(data.results.total, 'person', 'people')}`].join(' · ')} />
 
 {#if data.noBuildings}
 	<Empty>You don't have any buildings yet. Ask a Lanyard admin to assign yours.</Empty>
@@ -79,12 +76,11 @@
 			</div>
 			<form class="filters" onsubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q'); goto(href({ q: String(q ?? '') || null }), { replace: true, reset: false }); }}>
 				<input name="q" type="search" placeholder="Narrow by name or ID" value={f.q} aria-label="Narrow by name or ID" />
-				<label class="check"><input type="checkbox" checked={f.notPrinted} onchange={(e) => goto(href({ printed: e.currentTarget.checked ? 'no' : null, all: '1' }), { replace: true })} /> Not printed yet</label>
 				<label class="check"><input type="checkbox" checked={f.needsPhoto} onchange={(e) => goto(href({ photo: e.currentTarget.checked ? 'missing' : null, all: '1' }), { replace: true })} /> Needs photo</label>
 			</form>
 
 			{#if rows.length === 0}
-				<Empty>No one matches. {#if f.notPrinted}Everyone here has a badge.{/if}</Empty>
+				<Empty>No one matches.</Empty>
 			{:else}
 				<div class="card list">
 					<div class="listhead">
@@ -95,10 +91,10 @@
 						{#each rows.slice(0, PREVIEWS) as r (r.id)}
 							<label class="tile" class:off={unselected[r.id]}>
 								<div class="preview">
-									<Badge template={data.templates[r.type]} data={toBadgeData({ ...r, customFields: {} })} idPrefix="q{r.id.slice(0, 6)}" />
+									<Badge template={data.templates[r.type]} data={toBadgeData(r)} idPrefix="q{r.id.slice(0, 6)}" />
 								</div>
 								<span class="tname"><input type="checkbox" checked={!unselected[r.id]} onchange={(e) => (unselected[r.id] = !e.currentTarget.checked)} /> {fullName(r)}</span>
-								{#if !r.photoId}<span class="warn">No photo</span>{:else if r.lastPrintedAt}<span class="muted small">Printed {lastPrintedLabel(r.lastPrintedAt, r.lastReason)}</span>{/if}
+								{#if !r.photoId}<span class="warn">No photo</span>{/if}
 							</label>
 						{/each}
 					</div>
@@ -110,7 +106,7 @@
 										<td><label class="check"><input type="checkbox" checked={!unselected[r.id]} onchange={(e) => (unselected[r.id] = !e.currentTarget.checked)} /> {fullName(r)}</label></td>
 										<td class="muted">{r.externalId}</td>
 										<td class="muted">{gradeOrDept(r)}</td>
-										<td>{#if !r.photoId}<span class="warn">No photo</span>{:else}<span class="muted">{lastPrintedLabel(r.lastPrintedAt, r.lastReason)}</span>{/if}</td>
+										<td>{#if !r.photoId}<span class="warn">No photo</span>{/if}</td>
 									</tr>
 								{/each}
 							</tbody>
@@ -125,14 +121,13 @@
 					<p class="muted">Nothing printed yet.</p>
 				{:else}
 					<table>
-						<thead><tr><th>When</th><th>By</th><th>Badges</th><th>Reason</th></tr></thead>
+						<thead><tr><th>When</th><th>By</th><th>Badges</th></tr></thead>
 						<tbody>
 							{#each data.batches as b (b.batchId)}
 								<tr>
 									<td>{fmt.format(new Date(b.printedAt))}</td>
 									<td>{b.printedBy}</td>
 									<td>{b.count === 1 ? b.names[0] : `${n(b.count)} badges`}{#if b.count > 1 && b.count <= 3}<span class="muted"> ({b.names.join(', ')})</span>{/if}</td>
-									<td>{b.reasons.map((r) => REASON[r]).join(', ')}</td>
 								</tr>
 							{/each}
 						</tbody>
@@ -146,7 +141,7 @@
 				{#each selected as r (r.id)}<input type="hidden" name="id" value={r.id} />{/each}
 				<div class="sum"><span>{plural(selected.length, 'badge', 'badges')}</span>{#if selected.some((r) => !r.photoId)}<span class="warn">{n(selected.filter((r) => !r.photoId).length)} without a photo</span>{/if}</div>
 				<button class="btn primary big" disabled={selected.length === 0}>Print {plural(selected.length, 'badge', 'badges')}</button>
-				<p class="muted small">Opens a print page. You'll pick a reason there for anyone printed before, then confirm what came out of the printer.</p>
+				<p class="muted small">Opens a print page with the print dialog.</p>
 				{#if status}<p class="ok" role="status">{status}</p>{/if}
 			</form>
 			<PrintSettingsCard />
@@ -316,5 +311,48 @@
 		color: var(--accent-ink);
 		font-weight: 700;
 		margin: 0;
+	}
+	/* Narrow screens: the print button stays pinned to the bottom. */
+	@media (max-width: 1023px) {
+		aside {
+			position: static;
+			max-width: none;
+			flex-basis: 100%;
+		}
+		.main {
+			padding-bottom: 80px;
+		}
+		.go {
+			position: fixed;
+			z-index: 15;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			flex-direction: row;
+			flex-wrap: wrap;
+			align-items: center;
+			border-radius: 0;
+			padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+			box-shadow: 0 -1px 0 var(--border), 0 -6px 20px rgb(0 0 0 / 0.08);
+		}
+		.go .sum {
+			flex: 1;
+			flex-direction: column;
+		}
+		.go .big {
+			padding: 11px 18px;
+		}
+		.go p.small {
+			display: none;
+		}
+	}
+	@media (max-width: 600px) {
+		.grid {
+			grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+		}
+		.filters input[type='search'] {
+			min-width: 0;
+			flex: 1 1 100%;
+		}
 	}
 </style>

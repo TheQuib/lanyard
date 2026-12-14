@@ -130,6 +130,20 @@ export const auditLog = sqliteTable(
 	(t) => [index('audit_log_created').on(t.createdAt)]
 );
 
+/** Extra fields every person can have (Homeroom, Locker, Bus…), managed by admins. */
+export const customFields = sqliteTable(
+	'custom_fields',
+	{
+		id: id(),
+		name: text('name').notNull(),
+		position: integer('position').notNull().default(0),
+		/** Show as a column in the People list. */
+		showInList: integer('show_in_list', { mode: 'boolean' }).notNull().default(false),
+		createdAt: now('created_at')
+	},
+	(t) => [uniqueIndex('custom_fields_name').on(sql`lower(${t.name})`)]
+);
+
 export type Person = typeof people.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;

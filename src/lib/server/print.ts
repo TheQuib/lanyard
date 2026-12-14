@@ -72,14 +72,13 @@ export async function logPrints(
 	if (found.length !== templateIds.length) throw new PrintError('A template on this print run no longer exists.');
 
 	const before = await printedBefore(p.db, items.map((i) => i.personId));
-	if (before.size && !reason) throw new PrintError('Pick why these badges are being reprinted.');
 
 	const batchId = crypto.randomUUID();
 	const printedAt = new Date();
 	const seen = new Set<string>();
 	const rows = items
 		.filter((i) => !seen.has(i.personId) && seen.add(i.personId))
-		.map((i) => ({ personId: i.personId, templateId: i.templateId, printedBy: user.id, printedAt, batchId, reason: (before.has(i.personId) ? reason! : 'new') as PrintReason }));
+		.map((i) => ({ personId: i.personId, templateId: i.templateId, printedBy: user.id, printedAt, batchId, reason: (before.has(i.personId) ? (reason ?? 'reprint') : 'new') as PrintReason }));
 	for (let i = 0; i < rows.length; i += 100) await p.db.insert(printJobs).values(rows.slice(i, i + 100));
 	await audit(p.db, { userId: user.id, action: 'print', target: batchId, details: { count: rows.length, reprints: before.size, reason } });
 	return { count: rows.length, batchId };
@@ -111,7 +110,7 @@ export async function recentBatches(db: AppDatabase, scope: string[] | null, lim
 		.innerJoin(users, eq(users.id, printJobs.printedBy))
 		.where(scopeSql)
 		.groupBy(sql`coalesce(${printJobs.batchId}, ${printJobs.id})`)
-		.orderBy(desc(sql`max(${printJobs.printedAt})`))
+		.orderBy(desc(sql`max(${printJobs.printedAt})`), desc(sql`max(${printJobs}.rowid)`))
 		.limit(limit);
 	return rows.map((r) => ({
 		batchId: r.batchId,

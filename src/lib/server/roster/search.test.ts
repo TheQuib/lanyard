@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openSqlite } from '../db/sqlite.ts';
 import type { AppDatabase } from '../db/index.ts';
@@ -40,19 +41,17 @@ describe('searchPeople', () => {
 		expect((await searchPeople(db, null, filters('type=staff'))).rows.map((r) => r.id)).toEqual(['c']);
 		expect((await searchPeople(db, null, filters('grade=9'))).rows.map((r) => r.id)).toEqual(['b']);
 		expect((await searchPeople(db, null, filters('photo=missing'))).rows.map((r) => r.id)).toEqual(['b', 'd']);
-		expect((await searchPeople(db, ['HS'], filters('printed=no'))).rows.map((r) => r.id)).toEqual(['b', 'c']);
 		expect((await searchPeople(db, null, filters('status=inactive'))).rows.map((r) => r.id)).toEqual(['e']);
 	});
-	it('reports the latest print and its reason', async () => {
-		const a = (await searchPeople(db, null, filters('q=avery'))).rows[0];
-		expect(a.lastPrintedAt).toBe(new Date('2026-12-10').getTime());
-		expect(a.lastReason).toBe('replacement');
+	it('finds people by any custom field value', async () => {
+		await db.update(people).set({ customFields: { Homeroom: 'Rm 214' } }).where(eq(people.id, 'b'));
+		expect((await searchPeople(db, null, filters('q=214'))).rows.map((r) => r.id)).toEqual(['b']);
 	});
 });
 
 describe('scopeCounts', () => {
 	it('counts active people in scope', async () => {
-		expect(await scopeCounts(db, ['HS'])).toEqual({ total: 3, needsPhoto: 1, notPrinted: 2, grades: ['9', '10'] });
+		expect(await scopeCounts(db, ['HS'])).toEqual({ total: 3, needsPhoto: 1, grades: ['9', '10'] });
 		expect((await scopeCounts(db, null)).grades).toEqual(['K', '9', '10']);
 		expect((await scopeCounts(db, [])).total).toBe(0);
 	});

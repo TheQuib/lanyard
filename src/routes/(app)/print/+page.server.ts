@@ -11,10 +11,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 	const { building } = await parent();
 	const { db } = getPlatform();
 	const scope = buildingScope(user, building);
-	// With no filters the queue is everyone who has never had a badge.
-	const params = new URLSearchParams(url.search);
-	if (![...params.keys()].length) params.set('printed', 'no');
-	const filters = { ...parseFilters(params), page: 1 };
+	const filters = { ...parseFilters(url.searchParams), page: 1 };
 
 	const [results, counts, batches, templates] = await Promise.all([
 		searchPeople(db, scope, filters, { limit: MAX_BATCH }),

@@ -9,7 +9,7 @@ import { auditLog, people, photos, type User } from '../db/schema.ts';
 import { createFilesystemStorage } from '../storage/filesystem.ts';
 import type { Platform } from '../platform.ts';
 import { findPersonForPhoto, listPhotos, PhotoError, photoKey, savePhoto, setCurrentPhoto } from './service.ts';
-import { loadQueue, photoNeedsByGrade, queueDetail } from './queue.ts';
+import { queueDetail } from './queue.ts';
 
 let dir: string;
 let platform: Platform;
@@ -67,16 +67,7 @@ describe('savePhoto', () => {
 	});
 });
 
-describe('queue', () => {
-	it('lists people needing photos by name, with a homeroom line', async () => {
-		const q = await loadQueue(platform.db, ['HS'], { grade: '9', type: 'student', includeWithPhotos: false });
-		expect(q.map((p) => p.lastName)).toEqual(['Bell', 'Kowalski']);
-		expect(q[1].detail).toBe('240318 · Grade 9 · Homeroom 112');
-		expect(await loadQueue(platform.db, [], { grade: null, type: null, includeWithPhotos: true })).toEqual([]);
-	});
-	it('counts needs by grade and staff', async () => {
-		expect(await photoNeedsByGrade(platform.db, null)).toEqual({ grades: [{ grade: '9', total: 2, needed: 2 }], staff: { total: 1, needed: 1 } });
-	});
+describe('capture detail line', () => {
 	it('describes staff by title', () => {
 		expect(queueDetail({ externalId: 'S-1', type: 'staff', grade: null, title: 'Science', customFields: {} })).toBe('S-1 · Science');
 	});

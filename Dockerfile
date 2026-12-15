@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 # Toolchain in case better-sqlite3 has no prebuilt binary for this platform.
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
@@ -12,7 +12,7 @@ ARG APP_VERSION=""
 ARG APP_COMMIT=""
 RUN APP_VERSION="$APP_VERSION" APP_COMMIT="$APP_COMMIT" npm run build && npm prune --omit=dev
 
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 ARG APP_VERSION=""
 ARG APP_COMMIT=""
 LABEL org.opencontainers.image.title="Lanyard" \

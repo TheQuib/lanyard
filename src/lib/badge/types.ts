@@ -82,10 +82,23 @@ export interface FieldElement extends Box {
 	style: TextStyle;
 }
 
+export const BORDER_STYLES = ['solid', 'dashed', 'dotted', 'double'] as const;
+
+/** A frame drawn just inside the photo's box. */
+export interface PhotoBorder {
+	style: (typeof BORDER_STYLES)[number];
+	color: string;
+	/** Points. */
+	width: number;
+	/** Space between the border and the photo, points. The photo shrinks to make room. */
+	gap: number;
+}
+
 export interface PhotoElement extends Box {
 	type: 'photo';
 	/** Corner radius, inches. */
 	radius: number;
+	border?: PhotoBorder;
 }
 
 export interface ImageElement extends Box {

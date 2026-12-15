@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { onDestroy, onMount, tick } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { takePendingPhoto } from '#lib/photos/pending.ts';
 	import { APP_NAME } from '#lib/config.ts';
 	import PhotoCropper from '#lib/components/PhotoCropper.svelte';
 	import { cropRect, initialCrop, type CropState } from '#lib/photos/crop.ts';
-	import { decodeImage, grabFrame, makePhotoFiles, sourceSize, uploadPhoto, type Source } from '#lib/photos/image.ts';
+	import { decodeImage, grabFrame, makePhotoFiles, PhotoReadError, sourceSize, uploadPhoto, type Source } from '#lib/photos/image.ts';
 	import type { QueuePerson } from '#lib/server/photos/queue.ts';
 
 	let { data } = $props();
@@ -35,6 +37,9 @@
 	let source = $state<Source | null>(null);
 	let crop = $state<CropState>({ zoom: 1, cx: 0, cy: 0 });
 	let saving = $state(false);
+	/** Came here with a file already picked (Upload photo on a person's page). */
+	let direct = $state(false);
+	let opening = $state(false);
 	let message = $state<{ text: string; error?: boolean } | null>(null);
 	let fileInput = $state<HTMLInputElement>();
 
@@ -106,11 +111,21 @@
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		input.value = '';
-		if (!file) return;
+		if (file) await openFile(file);
+	}
+
+	async function openFile(file: File) {
+		opening = true;
 		try {
 			useSource(await decodeImage(file));
-		} catch {
-			message = { text: "Couldn't open that photo. Try a JPEG or PNG.", error: true };
+		} catch (err) {
+			console.error('Could not open photo', { type: file.type, size: file.size }, err);
+			message = {
+				text: err instanceof PhotoReadError ? "Couldn't read that file. Copy it to this computer and try again." : "Couldn't open that photo. Try a JPEG or PNG.",
+				error: true
+			};
+		} finally {
+			opening = false;
 		}
 	}
 
@@ -118,6 +133,13 @@
 		mode = 'live';
 		source = null;
 		message = null;
+	}
+
+	/** Back to the live camera, starting it if an uploaded photo skipped it. */
+	function backToCamera() {
+		retake();
+		direct = false;
+		if (!stream) startCamera();
 	}
 
 	function advance() {
@@ -137,6 +159,10 @@
 			const result = await uploadPhoto(files, { personId: person.id }, data.single ? 'upload' : 'capture');
 			if (!result.ok) {
 				message = { text: result.error, error: true };
+				return;
+			}
+			if (direct) {
+				await goto(data.back);
 				return;
 			}
 			done = new Set(done).add(person.id);
@@ -203,14 +229,23 @@
 		} else if (e.key === 'Enter' && mode === 'crop') {
 			e.preventDefault();
 			save();
-		} else if (e.key === 'Escape' && mode === 'crop') {
-			retake();
+		} else if (e.key === 'Escape' && mode === 'crop' && !saving) {
+			backToCamera();
 		}
 	}
 
 	const initials = (p: QueuePerson) => `${p.firstName[0] ?? ''}${p.lastName[0] ?? ''}`.toUpperCase();
 
-	onMount(startCamera);
+	onMount(async () => {
+		const file = takePendingPhoto(current?.id);
+		if (file) {
+			direct = true;
+			await openFile(file);
+			if (mode === 'crop') return;
+			direct = false;
+		}
+		startCamera();
+	});
 	onDestroy(stopCamera);
 </script>
 
@@ -254,7 +289,9 @@
 				<div class="live">
 					<!-- svelte-ignore a11y_media_has_caption -->
 					<video bind:this={video} class:mirror={facing === 'user'} playsinline muted autoplay></video>
-					{#if cameraError}
+					{#if opening}
+						<p class="cam-error" role="status">Opening photo…</p>
+					{:else if cameraError}
 						<p class="cam-error" role="alert">{cameraError}</p>
 					{:else}
 						<svg class="oval" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="200" cy="205" rx="107" ry="135" fill="none" stroke="#d38229" stroke-width="3" stroke-dasharray="10 8" vector-effect="non-scaling-stroke" /></svg>
@@ -276,7 +313,7 @@
 					<button class="ghost" type="button" onclick={() => fileInput?.click()}>Upload photo</button>
 					<input bind:this={fileInput} class="sr-only" type="file" accept="image/*" onchange={onFile} tabindex="-1" />
 				{:else}
-					<button class="ghost" type="button" onclick={retake} disabled={saving}>Retake</button>
+					<button class="ghost" type="button" onclick={backToCamera} disabled={saving}>{direct ? 'Use camera' : 'Retake'}</button>
 					<button class="save" type="button" onclick={save} disabled={saving}>
 						{saving ? 'Saving…' : data.single ? 'Save' : 'Save and next'}
 					</button>
@@ -489,7 +526,7 @@
 		border-radius: 8px;
 		border: 0;
 		background: var(--accent);
-		color: var(--ink);
+		color: var(--on-accent);
 		font-weight: 700;
 		cursor: pointer;
 		min-width: 150px;
@@ -518,7 +555,7 @@
 		padding: 8px 14px;
 		border-radius: 8px;
 		background: #fff;
-		color: var(--ink);
+		color: #1b1b1d;
 		font-weight: 600;
 		white-space: nowrap;
 		max-width: calc(100% - 32px);
@@ -531,7 +568,8 @@
 	}
 	.queue {
 		flex: 0 0 300px;
-		background: #fff;
+		background: var(--surface);
+		color: var(--ink);
 		padding: 24px 20px;
 		display: flex;
 		flex-direction: column;
@@ -573,7 +611,7 @@
 	.bar {
 		height: 6px;
 		border-radius: 3px;
-		background: #ecebe7;
+		background: var(--ground-2);
 		overflow: hidden;
 	}
 	.bar div {
@@ -649,6 +687,7 @@
 		padding: 10px 12px;
 		border-radius: 8px;
 		border: 1px solid var(--input-border);
+		background: var(--surface);
 	}
 	.find .btn {
 		justify-content: center;
@@ -702,7 +741,7 @@
 			position: fixed;
 			inset: 0;
 			z-index: 50;
-			background: #fff;
+			background: var(--surface);
 			padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
 			overflow-y: auto;
 		}

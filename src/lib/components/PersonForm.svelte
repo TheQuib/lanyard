@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { enhance } from '$app/forms';
 	import type { PersonFormValues } from '#lib/server/roster/person.ts';
 
@@ -9,7 +10,8 @@
 		buildingLocked,
 		isNew,
 		cancelHref,
-		fields
+		fields,
+		children
 	}: {
 		values: PersonFormValues;
 		errors?: Record<string, string>;
@@ -20,7 +22,11 @@
 		cancelHref: string;
 		/** Custom fields, in order (Admin → Fields). */
 		fields: string[];
+		/** More about this person, shown between the details and the Save button. */
+		children?: Snippet;
 	} = $props();
+
+	const formId = $props.id();
 
 	let type = $state<'student' | 'staff'>('student');
 	let saving = $state(false);
@@ -30,6 +36,7 @@
 </script>
 
 <form
+	id={formId}
 	method="POST"
 	action={isNew ? undefined : '?/save'}
 	class="card"
@@ -107,12 +114,15 @@
 			Active <span class="muted">Inactive people are hidden from search and printing.</span>
 		</label>
 	{/if}
-
-	<div class="actions">
-		<button class="btn primary" disabled={saving}>{saving ? 'Saving…' : isNew ? 'Add person' : 'Save'}</button>
-		<a class="btn" href={cancelHref}>Cancel</a>
-	</div>
 </form>
+
+{@render children?.()}
+
+<!-- Outside the card, and below everything else on the page: it saves the person and goes back to People. -->
+<div class="actions">
+	<button class="btn primary" form={formId} disabled={saving}>{saving ? 'Saving…' : isNew ? 'Add person' : 'Save and close'}</button>
+	<a class="btn" href={cancelHref}>Cancel</a>
+</div>
 
 <style>
 	.card {
@@ -124,6 +134,7 @@
 		flex-direction: column;
 		gap: 20px;
 		max-width: 640px;
+		box-sizing: border-box;
 	}
 	fieldset {
 		border: 0;
@@ -196,6 +207,7 @@
 		font-weight: 400;
 	}
 	.actions {
+		margin-top: 20px;
 		display: flex;
 		gap: 10px;
 	}

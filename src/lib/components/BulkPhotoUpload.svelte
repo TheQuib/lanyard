@@ -82,7 +82,7 @@
 		try {
 			const bitmap = await decodeImage(await item.read());
 			const files = await makePhotoFiles(bitmap, cropRect(initialCrop(bitmap.width, bitmap.height), bitmap.width, bitmap.height));
-			bitmap.close();
+			if ('close' in bitmap) bitmap.close();
 			const result = await uploadPhoto(files, { externalId: item.id }, 'bulk', { skipExisting: !replace, signal });
 			if (!result.ok) results.failed.push({ id: item.id, reason: result.error });
 			else if (result.skipped) results.skipped++;

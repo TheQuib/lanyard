@@ -55,6 +55,7 @@ Map Entra group object IDs to roles with environment variables.
 - Most districts contract photo day out: photos arrive afterwards from the photographer, often with a data file. Bulk import is the main path.
 - Bulk upload: a zip or loose images, matched by a photo file name column in the data file, or by files named by external_id.
 - One-off retakes from a person's page with `getUserMedia` (webcam, iPad or phone camera). No photo-day queue.
+- Uploading a file from a person's page opens it in the same cropper.
 - Fixed-aspect crop before saving.
 - Resize and compress in the browser before upload (max about 1200 px tall, JPEG).
 
@@ -68,6 +69,7 @@ Map Entra group object IDs to roles with environment variables.
 - Badge settings in the designer hold the template's settings: who it's for (students or staff, switchable unless it's the current default), make default, orientation, sides, background, duplicate and delete.
 - Live preview with real people or with made-up preview data saved on the template (also used by Print test).
 - Text: font, size, weight, color, alignment, auto-shrink to fit, and quarter-turn rotation (90° either way or 180°) for vertical text.
+- Photo: corner radius and an optional border (solid, dashed, dotted or double) with its own color, width and gap from the photo.
 - Placeholders: text, QR content and data fields in pro mode take `{fieldKey}` placeholders mixed with fixed text; `[…]` is an optional part dropped when a field inside is blank.
 - Building fields: name, short name and abbreviation, from the building list with fallbacks.
 - Live preview with sample or real person data.

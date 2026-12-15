@@ -110,6 +110,9 @@ Operators can only change people in their buildings. Every bulk change is in the
 - **Retakes:** on a person's panel, **Take photo** or **Retake photo** uses the computer's,
   iPad's or phone's camera (over HTTPS). On a phone, **Upload photo** also offers the phone's own
   camera app.
+- **Upload photo** on a person's panel or **Edit** page picks a file and opens it ready to crop.
+  Files in OneDrive or another cloud folder must be downloaded to the computer first.
+- Click a photo on the **Edit** page to see it enlarged.
 
 ## Templates
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { segmented } from '#lib/actions/segmented.ts';
 	import { ELEMENT_LABELS, round, type Align } from '#lib/badge/edit.ts';
-	import { FIELD_KEYS, FONTS, ROTATIONS, type BadgeData, type BadgeElement, type Rotation, type TextStyle } from '#lib/badge/types.ts';
+	import { BORDER_STYLES, FIELD_KEYS, FONTS, ROTATIONS, type BadgeData, type BadgeElement, type PhotoBorder, type Rotation, type TextStyle } from '#lib/badge/types.ts';
 	import TokenEditor from './TokenEditor.svelte';
 
 	let {
@@ -48,6 +48,9 @@
 	};
 	const setNum = (key: 'x' | 'y' | 'w' | 'h', v: number) => {
 		if (Number.isFinite(v)) onchange({ [key]: round(Math.max(key === 'w' || key === 'h' ? 0 : -10, v)) });
+	};
+	const setBorder = (patch: Partial<PhotoBorder>) => {
+		if (el.type === 'photo' && el.border) onchange({ border: { ...el.border, ...patch } });
 	};
 	/** Pro mode turns a data field into text with placeholders, starting from the field it showed. */
 	function setPro(on: boolean) {
@@ -162,6 +165,29 @@
 		<div class="two">
 			<span class="color"><input type="color" value={el.stroke} oninput={(e) => onchange({ stroke: e.currentTarget.value })} aria-label="Border color" /><code>{el.stroke}</code></span>
 			<label class="f">Width (pt)<input type="number" min="0.25" max="20" step="0.25" value={el.strokeWidth} oninput={(e) => e.currentTarget.valueAsNumber >= 0 && onchange({ strokeWidth: e.currentTarget.valueAsNumber })} /></label>
+		</div>
+	{/if}
+{/if}
+
+{#if el.type === 'photo'}
+	<label class="toggle">Border <input type="checkbox" checked={!!el.border} onchange={(e) => onchange({ border: e.currentTarget.checked ? { style: 'solid', color: '#1b1b1d', width: 2, gap: 0 } : undefined })} /></label>
+	{#if el.border}
+		{@const b = el.border}
+		<div class="two">
+			<label class="f">Style
+				<select value={b.style} onchange={(e) => setBorder({ style: e.currentTarget.value as PhotoBorder['style'] })}>
+					{#each BORDER_STYLES as s (s)}<option value={s}>{s[0].toUpperCase() + s.slice(1)}</option>{/each}
+				</select>
+			</label>
+			<label class="f">Color
+				<span class="color"><input type="color" value={b.color} oninput={(e) => setBorder({ color: e.currentTarget.value })} /><code>{b.color}</code></span>
+			</label>
+			<label class="f">Width (pt)
+				<input type="number" min="0.25" max="20" step="0.25" value={b.width} oninput={(e) => e.currentTarget.valueAsNumber > 0 && setBorder({ width: e.currentTarget.valueAsNumber })} />
+			</label>
+			<label class="f">Gap (pt)
+				<input type="number" min="0" max="20" step="0.5" value={b.gap} oninput={(e) => e.currentTarget.valueAsNumber >= 0 && setBorder({ gap: e.currentTarget.valueAsNumber })} />
+			</label>
 		</div>
 	{/if}
 {/if}

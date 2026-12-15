@@ -90,7 +90,7 @@
 		border-radius: 14px;
 		padding: 0;
 		width: min(560px, calc(100vw - 24px));
-		max-height: calc(100dvh - 40px);
+		max-height: calc(100dvh / var(--content-zoom) - 40px);
 		box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
 	}
 	dialog::backdrop {

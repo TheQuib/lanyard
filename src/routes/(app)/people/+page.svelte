@@ -7,6 +7,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import Empty from '#lib/components/Empty.svelte';
 	import Badge from '#lib/components/Badge.svelte';
+	import UploadPhotoButton from '#lib/components/UploadPhotoButton.svelte';
 	import { toBadgeData } from '#lib/badge/data.ts';
 	import { fullName, gradeOrDept, initials, lastPrintedLabel, typeLabel } from '#lib/people.ts';
 
@@ -58,6 +59,8 @@
 	const f = $derived(data.filters);
 	const n = (v: number) => v.toLocaleString();
 	let side = $state<'front' | 'back'>('front');
+	const twoSided = $derived(!!data.selected?.template.back);
+	const shownSide = $derived(twoSided ? side : 'front');
 
 	/** Current URL with some params changed. `null` removes a param. Filters reset paging and selection. */
 	function href(changes: Record<string, string | null>, keepPage = false): string {
@@ -235,18 +238,21 @@
 					<h2>{fullName(s.person)}</h2>
 					<p class="muted">{s.person.externalId} · {typeLabel(s.person.type)}{#if !s.person.active} · Inactive{/if}</p>
 				</div>
-				<div class="badge-preview">
-					<Badge template={s.template} data={toBadgeData(s.person)} {side} />
+				<div class="badge-preview" class:landscape={s.template.orientation === 'landscape'}>
+					<Badge template={s.template} data={toBadgeData(s.person)} side={shownSide} />
 				</div>
-				<div class="sides" role="group" aria-label="Badge side">
-					<button class:on={side === 'front'} aria-pressed={side === 'front'} onclick={() => (side = 'front')}>Front</button>
-					<button class:on={side === 'back'} aria-pressed={side === 'back'} onclick={() => (side = 'back')}>Back</button>
-				</div>
+				{#if twoSided}
+					<div class="sides" role="group" aria-label="Badge side">
+						<button class:on={side === 'front'} aria-pressed={side === 'front'} onclick={() => (side = 'front')}>Front</button>
+						<button class:on={side === 'back'} aria-pressed={side === 'back'} onclick={() => (side = 'back')}>Back</button>
+					</div>
+				{/if}
 				{#if s.canEdit}
 					<a class="btn primary" href="/print/badges?ids={s.person.id}" target="_blank" rel="noopener">Print badge</a>
 					<div class="panel-actions">
 						<a class="btn" href="/photos/capture?id={s.person.id}">{s.person.photoId ? 'Retake photo' : 'Take photo'}</a>
-						<a class="btn" href="/people/{s.person.id}/edit">Edit</a>
+						<UploadPhotoButton personId={s.person.id} />
+						<a class="btn edit" href="/people/{s.person.id}/edit">Edit</a>
 					</div>
 				{/if}
 				<dl>
@@ -537,8 +543,8 @@
 		position: sticky;
 		top: 20px;
 		/* Taller than the window? Scroll inside the panel instead of waiting for the list to end. */
-		max-height: calc(100vh - 40px);
-		max-height: calc(100dvh - 40px);
+		max-height: calc(100vh / var(--content-zoom) - 40px);
+		max-height: calc(100dvh / var(--content-zoom) - 40px);
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
@@ -561,6 +567,10 @@
 		border-radius: 10px;
 		overflow: hidden;
 		box-shadow: 0 0 0 1px var(--border), 0 4px 14px rgb(0 0 0 / 0.08);
+	}
+	.badge-preview.landscape {
+		width: 100%;
+		max-width: 420px;
 	}
 	.sides {
 		align-self: center;
@@ -589,7 +599,11 @@
 		grid-template-columns: 1fr 1fr;
 		gap: 10px;
 	}
-	.panel .btn {
+	.panel-actions .edit {
+		grid-column: 1 / -1;
+	}
+	.panel :global(.btn) {
+		text-align: center;
 		justify-content: center;
 	}
 	dl {
@@ -609,6 +623,24 @@
 	.close,
 	.narrow {
 		display: none;
+	}
+	/* Roomy windows: a wider panel with a bigger badge. */
+	@media (min-width: 1600px) {
+		.panel {
+			flex-basis: 360px;
+		}
+		.badge-preview:not(.landscape) {
+			width: 240px;
+		}
+	}
+	@media (min-width: 2200px) {
+		.panel {
+			flex-basis: 440px;
+			max-width: 440px;
+		}
+		.badge-preview:not(.landscape) {
+			width: 280px;
+		}
 	}
 	/* List and panel no longer fit side by side: the panel opens as a sheet when someone is picked. */
 	@media (max-width: 1099px) {

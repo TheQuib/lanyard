@@ -274,6 +274,7 @@
 		min-width: 0;
 		box-sizing: border-box;
 		padding: 28px 32px;
+		zoom: var(--content-zoom);
 	}
 
 	/* Tablets and phones: a top bar with a slide-out menu. */

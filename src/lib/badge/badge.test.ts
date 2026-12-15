@@ -7,7 +7,7 @@ import { defaultTemplateFor, defaultTemplates } from './defaults.ts';
 import { fieldValue, fillTokens } from './fields.ts';
 import { DEFAULT_PRINT_SETTINGS, placement } from './print-settings.ts';
 import { approximateMeasure, layoutText, renderSide } from './render.ts';
-import type { TextStyle } from './types.ts';
+import type { PhotoBorder, TextStyle } from './types.ts';
 
 const student = toBadgeData({
 	externalId: '240318', type: 'student', firstName: 'Avery', lastName: 'Kowalski', building: 'High School',
@@ -57,6 +57,18 @@ describe('renderSide', () => {
 		const svg = renderSide(t.back!, t.orientation, student, { codes: bwipCodes });
 		expect(svg).toContain('>High School</text>');
 		expect(svg).toContain('preserveAspectRatio="xMidYMid meet"');
+	});
+	it('draws photo borders inside the photo box', () => {
+		const draw = (border: PhotoBorder, data = student) =>
+			renderSide({ background: '#ffffff', elements: [{ id: 'p', type: 'photo', x: 0, y: 0, w: 1, h: 1.25, radius: 0, border }] }, 'portrait', data);
+		const border: PhotoBorder = { style: 'solid', color: '#d38229', width: 3, gap: 0 }; // 3 pt = 4 px
+		const solid = draw(border);
+		expect(solid).toContain('<rect x="2" y="2" width="92" height="116" rx="0" ry="0" fill="none" stroke="#d38229" stroke-width="4"/>');
+		expect(solid).toMatch(/<image [^>]*width="96" height="120"/);
+		expect(draw({ ...border, gap: 3 })).toMatch(/<image [^>]*x="8" y="8" width="80" height="104"/);
+		expect(draw({ ...border, style: 'double' }).match(/stroke="#d38229"/g)).toHaveLength(2);
+		expect(draw({ ...border, style: 'dashed' })).toContain('pathLength="105" stroke-dasharray="3 2"');
+		expect(draw(border, { ...student, photoUrl: null })).not.toContain('#d38229');
 	});
 	it('escapes text', () => {
 		const svg = renderSide(t.front, t.orientation, { ...student, lastName: '<O\'Brien & "Co">' }, {});

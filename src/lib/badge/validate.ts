@@ -1,4 +1,4 @@
-import { cardSize, FIELD_KEYS, FONTS, ROTATIONS, type BadgeElement, type BadgeSide, type BadgeTemplate, type TextStyle } from './types.ts';
+import { BORDER_STYLES, cardSize, FIELD_KEYS, FONTS, ROTATIONS, type BadgeElement, type BadgeSide, type BadgeTemplate, type PhotoBorder, type TextStyle } from './types.ts';
 
 export class TemplateError extends Error {}
 
@@ -39,6 +39,10 @@ function style(v: unknown): TextStyle {
 	};
 }
 
+function photoBorder(v: Obj): PhotoBorder {
+	return { style: oneOf(v.style, BORDER_STYLES, 'solid'), color: color(v.color, '#1b1b1d'), width: num(v.width, 0.25, 20, 2), gap: num(v.gap, 0, 20, 0) };
+}
+
 function image(v: unknown): string {
 	if (typeof v !== 'string') return '';
 	if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) {
@@ -71,7 +75,7 @@ function element(v: unknown, i: number, w: number, h: number): BadgeElement | nu
 				style: style(v.style)
 			};
 		case 'photo':
-			return { ...base, type: 'photo', radius: num(v.radius, 0, 1, 0) };
+			return { ...base, type: 'photo', radius: num(v.radius, 0, 1, 0), ...(isObj(v.border) ? { border: photoBorder(v.border) } : {}) };
 		case 'image':
 			return { ...base, type: 'image', src: image(v.src), fit: oneOf(v.fit, ['contain', 'cover'] as const, 'contain'), radius: num(v.radius, 0, 1, 0) };
 		case 'barcode':

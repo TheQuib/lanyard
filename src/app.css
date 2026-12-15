@@ -26,6 +26,8 @@
 	--shadow: rgb(0 0 0 / 0.1);
 	--radius: 8px;
 	--radius-card: 12px;
+	/* Page content scale. Divide vh/dvh lengths by this inside .content, since zoom multiplies them too. */
+	--content-zoom: 1;
 	color-scheme: light;
 }
 
@@ -85,6 +87,12 @@
 	}
 }
 
+/* Very large windows (1440p and up, maximized). */
+@media (min-width: 2200px) {
+	:root {
+		--content-zoom: 1.2;
+	}
+}
 
 html {
 	-webkit-text-size-adjust: 100%;

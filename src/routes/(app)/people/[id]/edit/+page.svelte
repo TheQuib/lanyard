@@ -3,9 +3,12 @@
 	import { enhance } from '$app/forms';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import PersonForm from '#lib/components/PersonForm.svelte';
+	import PhotoViewer from '#lib/components/PhotoViewer.svelte';
+	import UploadPhotoButton from '#lib/components/UploadPhotoButton.svelte';
 
 	let { data, form } = $props();
 	const fmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+	let viewing = $state<{ id: string; createdAt: number } | null>(null);
 	$effect(() => {
 		if (form && 'photoError' in form) notifyError(String(form.photoError));
 	});
@@ -20,34 +23,43 @@
 	buildingLocked={data.buildingLocked}
 	isNew={false}
 	cancelHref="/people?q={encodeURIComponent(data.values.externalId)}"
-/>
+>
+	<section class="photos">
+		<div class="head">
+			<h2>Photos</h2>
+			<div class="head-actions">
+				<UploadPhotoButton personId={data.id} small />
+				<a class="btn small" href="/photos/capture?id={data.id}">{data.photoId ? 'Retake photo' : 'Take photo'}</a>
+			</div>
+		</div>
+		{#if data.photos.length === 0}
+			<p class="muted">No photos yet.</p>
+		{:else}
+			<ul>
+				{#each data.photos as p (p.id)}
+					<li class:current={p.id === data.photoId}>
+						<button type="button" class="view" aria-label="View photo from {fmt.format(new Date(p.createdAt))}" onclick={() => (viewing = p)}>
+							<img src="/photos/file/{p.id}?size=thumb" alt="" loading="lazy" />
+						</button>
+						<span class="muted small">{fmt.format(new Date(p.createdAt))}</span>
+						{#if p.id === data.photoId}
+							<span class="tag">Current</span>
+						{:else}
+							<form method="POST" action="?/usePhoto" use:enhance>
+								<input type="hidden" name="photoId" value={p.id} />
+								<button class="btn small">Use this</button>
+							</form>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+</PersonForm>
 
-<section class="photos">
-	<div class="head">
-		<h2>Photos</h2>
-		<a class="btn small" href="/photos/capture?id={data.id}">{data.photoId ? 'Retake photo' : 'Take photo'}</a>
-	</div>
-	{#if data.photos.length === 0}
-		<p class="muted">No photos yet.</p>
-	{:else}
-		<ul>
-			{#each data.photos as p (p.id)}
-				<li class:current={p.id === data.photoId}>
-					<img src="/photos/file/{p.id}?size=thumb" alt="" loading="lazy" />
-					<span class="muted small">{fmt.format(new Date(p.createdAt))}</span>
-					{#if p.id === data.photoId}
-						<span class="tag">Current</span>
-					{:else}
-						<form method="POST" action="?/usePhoto" use:enhance>
-							<input type="hidden" name="photoId" value={p.id} />
-							<button class="btn small">Use this</button>
-						</form>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-	{/if}
-</section>
+{#if viewing}
+	<PhotoViewer src="/photos/file/{viewing.id}" alt="Photo of {data.name}" caption={fmt.format(new Date(viewing.createdAt))} onclose={() => (viewing = null)} />
+{/if}
 
 <style>
 	.photos {
@@ -63,6 +75,10 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+	}
+	.head-actions {
+		display: flex;
+		gap: 8px;
 	}
 	h2 {
 		margin: 0;
@@ -82,6 +98,17 @@
 		align-items: center;
 		gap: 6px;
 		width: 104px;
+	}
+	.view {
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		line-height: 0;
+		cursor: zoom-in;
+	}
+	.view:focus-visible {
+		outline-offset: 5px;
 	}
 	img {
 		width: 96px;

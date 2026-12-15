@@ -31,7 +31,7 @@
 	<div class="grid">
 		{#each g.items as t (t.id)}
 			<article class="card tpl">
-				<a class="preview" href="/templates/{t.id}" aria-label="Edit {t.name}">
+				<a class="preview" class:landscape={t.template.orientation === 'landscape'} href="/templates/{t.id}" aria-label="Edit {t.name}">
 					<Badge template={t.template} data={data.sample[g.type]} idPrefix="t{t.id.slice(0, 6)}" label="Preview of {t.name}" />
 				</a>
 				<div class="meta">
@@ -75,11 +75,16 @@
 	}
 	.preview {
 		display: block;
+		/* Cards in a row share a height; auto margins keep the names and buttons lined up at the bottom. */
+		margin: auto 0;
 		align-self: center;
 		width: 150px;
 		border-radius: 8px;
 		overflow: hidden;
 		box-shadow: 0 0 0 1px var(--border);
+	}
+	.preview.landscape {
+		width: 100%;
 	}
 	.preview:hover {
 		box-shadow: 0 0 0 2px var(--accent);

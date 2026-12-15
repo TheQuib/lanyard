@@ -67,6 +67,13 @@ describe('parseTemplate', () => {
 		expect(field).toMatchObject({ id: 'b-2', field: 'externalId' });
 		expect(image.src).toBe('');
 	});
+	it('keeps photo borders and fixes bad values', () => {
+		const photo = (border: unknown) => (parseTemplate({ front: { elements: [{ type: 'photo', border }] } }).front.elements[0] as any).border;
+		const good = { style: 'dashed', color: '#d38229', width: 3, gap: 1.5 };
+		expect(photo(good)).toEqual(good);
+		expect(photo({ style: 'wavy', color: 'red"/>', width: 99, gap: -1 })).toEqual({ style: 'solid', color: '#1b1b1d', width: 20, gap: 0 });
+		expect(photo(null)).toBeUndefined();
+	});
 	it('accepts custom fields and image data URLs, rejects huge images', () => {
 		const t = parseTemplate({ front: { elements: [{ type: 'field', field: 'custom:Homeroom' }, { type: 'image', src: 'data:image/png;base64,AAAA' }] } });
 		expect((t.front.elements[0] as any).field).toBe('custom:Homeroom');

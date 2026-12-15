@@ -1,5 +1,5 @@
 import { fieldValue, fillTokens } from './fields.ts';
-import { cardSize, type BadgeData, type BadgeElement, type BadgeSide, type Orientation, type TextStyle } from './types.ts';
+import { cardSize, type BadgeData, type BadgeElement, type BadgeSide, type ImageElement, type Orientation, type PhotoBorder, type PhotoElement, type TextStyle } from './types.ts';
 
 /** Internal drawing unit: CSS pixels, 96 per inch. */
 export const DPI = 96;
@@ -89,6 +89,47 @@ function placeholderBox(el: BadgeElement, label: string, radius = 0): string {
 		(label ? `<text x="${n(x + w / 2)}" y="${n(y + h / 2 + 3.5)}" font-family="${esc(fontStack('Inter'))}" font-size="10" fill="#5d5e60" text-anchor="middle">${esc(label)}</text>` : '');
 }
 
+/** A photo or image clipped to its box, or a placeholder. */
+function picture(el: PhotoElement | ImageElement, data: BadgeData, o: Required<RenderOptions>, index: number, rx = el.radius * DPI, ry = rx): string {
+	const x = el.x * DPI, y = el.y * DPI, w = el.w * DPI, h = el.h * DPI;
+	const href = el.type === 'photo' ? data.photoUrl : el.src;
+	if (!href) return o.placeholders ? placeholderBox(el, el.type === 'photo' ? 'Photo needed' : 'Image', rx) : '';
+	const clip = `${o.idPrefix}c${index}`;
+	const fit = el.type === 'image' && el.fit === 'contain' ? 'xMidYMid meet' : 'xMidYMid slice';
+	const shape = `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(rx)}" ry="${n(ry)}"`;
+	const bg = el.type === 'photo' ? `${shape} fill="#e9e5dd"/>` : '';
+	return `<clipPath id="${clip}">${shape}/></clipPath>${bg}<image href="${esc(href)}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="${fit}" clip-path="url(#${clip})"/>`;
+}
+
+/** A photo's border, inside `el`'s box. Corners follow the photo's, including when a large radius makes it an oval. */
+function photoBorder(el: PhotoElement, b: PhotoBorder): string {
+	const x = el.x * DPI, y = el.y * DPI, w = el.w * DPI, h = el.h * DPI;
+	const rx = Math.min(el.radius * DPI, w / 2), ry = Math.min(el.radius * DPI, h / 2);
+	const sw = b.width * PT;
+	/** One line of thickness `t` whose outer edge is `inset` inside the box. */
+	const line = (inset: number, t: number, extra = '') => {
+		const d = inset + t / 2;
+		return `<rect x="${n(x + d)}" y="${n(y + d)}" width="${n(Math.max(0, w - d * 2))}" height="${n(Math.max(0, h - d * 2))}" rx="${n(Math.max(0, rx - d))}" ry="${n(Math.max(0, ry - d))}" fill="none" stroke="${color(b.color)}" stroke-width="${n(t)}"${extra}/>`;
+	};
+	/** A whole number of dashes around the photo, so the pattern meets itself evenly. `on` and `off` are in line widths. */
+	const dashes = (on: number, off: number) => {
+		const cx = Math.max(0, rx - sw / 2), cy = Math.max(0, ry - sw / 2);
+		const around = 2 * (w - sw + (h - sw)) + (Math.PI - 4) * (cx + cy);
+		const count = Math.max(1, Math.round(around / ((on + off) * sw)));
+		return ` pathLength="${count * (on + off)}" stroke-dasharray="${on} ${off}"`;
+	};
+	switch (b.style) {
+		case 'double':
+			return line(0, sw / 3) + line((sw * 2) / 3, sw / 3);
+		case 'dashed':
+			return line(0, sw, dashes(3, 2));
+		case 'dotted':
+			return line(0, sw, ` stroke-linecap="round"${dashes(0, 2)}`);
+		default:
+			return line(0, sw);
+	}
+}
+
 function element(el: BadgeElement, data: BadgeData, o: Required<RenderOptions>, index: number): string {
 	const x = el.x * DPI, y = el.y * DPI, w = el.w * DPI, h = el.h * DPI;
 	switch (el.type) {
@@ -102,16 +143,18 @@ function element(el: BadgeElement, data: BadgeData, o: Required<RenderOptions>, 
 		}
 		case 'line':
 			return `<line x1="${n(x)}" y1="${n(y)}" x2="${n(x + w)}" y2="${n(y + h)}" stroke="${color(el.stroke)}" stroke-width="${n(el.strokeWidth * PT)}"/>`;
-		case 'photo':
-		case 'image': {
-			const href = el.type === 'photo' ? data.photoUrl : el.src;
-			const r = el.radius * DPI;
-			if (!href) return o.placeholders ? placeholderBox(el, el.type === 'photo' ? 'Photo needed' : 'Image', r) : '';
-			const clip = `${o.idPrefix}c${index}`;
-			const fit = el.type === 'image' && el.fit === 'contain' ? 'xMidYMid meet' : 'xMidYMid slice';
-			const bg = el.type === 'photo' ? `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(r)}" fill="#e9e5dd"/>` : '';
-			return `<clipPath id="${clip}"><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(r)}"/></clipPath>${bg}<image href="${esc(href)}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="${fit}" clip-path="url(#${clip})"/>`;
+		case 'photo': {
+			const b = el.border;
+			// No photo and no placeholder: nothing prints, not even an empty frame.
+			if (!b || (!data.photoUrl && !o.placeholders)) return picture(el, data, o, index);
+			// Without a gap the photo stays full size under the border, so dashes have photo between them.
+			const inset = b.gap > 0 ? ((b.width + b.gap) * PT) / DPI : 0;
+			const inner = { ...el, x: el.x + inset, y: el.y + inset, w: Math.max(0, el.w - inset * 2), h: Math.max(0, el.h - inset * 2) };
+			const rx = Math.max(0, Math.min(el.radius, el.w / 2) - inset), ry = Math.max(0, Math.min(el.radius, el.h / 2) - inset);
+			return picture(inner, data, o, index, rx * DPI, ry * DPI) + photoBorder(el, b);
 		}
+		case 'image':
+			return picture(el, data, o, index);
 		case 'barcode':
 		case 'qr': {
 			const value = el.type === 'barcode' ? fieldValue(data, el.field) : fillTokens(el.content, data);

@@ -8,9 +8,43 @@ export function sourceSize(s: Source): { width: number; height: number } {
 	return { width: s.width, height: s.height };
 }
 
-/** Decodes an image file, applying its EXIF rotation. */
-export function decodeImage(blob: Blob): Promise<ImageBitmap> {
-	return createImageBitmap(blob, { imageOrientation: 'from-image' });
+/** The file itself couldn't be read (moved, not downloaded from a cloud drive, no permission). */
+export class PhotoReadError extends Error {}
+
+/**
+ * Decodes an image file, applying its EXIF rotation.
+ * Reads the whole file first, so a file that can't be read isn't mistaken for a bad image.
+ * Falls back to an <img>, which opens some photos (and works in some browsers) where createImageBitmap doesn't.
+ */
+export async function decodeImage(file: Blob): Promise<ImageBitmap | HTMLCanvasElement> {
+	let blob: Blob;
+	try {
+		blob = new Blob([await file.arrayBuffer()], { type: file.type });
+	} catch (err) {
+		throw new PhotoReadError("Couldn't read the file", { cause: err });
+	}
+	try {
+		return await createImageBitmap(blob, { imageOrientation: 'from-image' });
+	} catch (err) {
+		console.warn('createImageBitmap failed; trying <img>', err);
+		return decodeWithImg(blob);
+	}
+}
+
+async function decodeWithImg(blob: Blob): Promise<HTMLCanvasElement> {
+	const url = URL.createObjectURL(blob);
+	try {
+		const img = new Image();
+		img.src = url;
+		await img.decode();
+		const canvas = document.createElement('canvas');
+		canvas.width = img.naturalWidth;
+		canvas.height = img.naturalHeight;
+		canvas.getContext('2d')!.drawImage(img, 0, 0);
+		return canvas;
+	} finally {
+		URL.revokeObjectURL(url);
+	}
 }
 
 /** Copies the current video frame so it can be cropped after the camera moves on. */

@@ -1,0 +1,33 @@
+# Opens pull requests to keep dependencies current. Security fixes come as soon as an
+# advisory is published (when Dependabot security updates are on in the repo settings);
+# routine updates come weekly, grouped so they're one PR to review instead of twenty.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    labels: [dependencies]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']
+    labels: [dependencies]
+
+  # The Node base image: new patch versions carry OS security fixes.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels: [dependencies]

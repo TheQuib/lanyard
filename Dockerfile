@@ -20,6 +20,11 @@ LABEL org.opencontainers.image.title="Lanyard" \
       org.opencontainers.image.version="$APP_VERSION" \
       org.opencontainers.image.revision="$APP_COMMIT"
 WORKDIR /app
+# Security: take the base image's pending OS fixes, and drop npm, npx and corepack.
+# The app runs with plain `node`, and npm's bundled packages are a common source of advisories.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production \
     DATA_DIR=/data \
     PORT=3000 \

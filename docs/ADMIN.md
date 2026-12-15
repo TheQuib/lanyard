@@ -210,6 +210,10 @@ an older version can't read a database a newer one has migrated.
 checks, builds and pushes the image with its tags. It refuses a tag that doesn't match
 `package.json`.
 
+**Security updates:** the repository scans the published `latest` image every Monday. When that
+check fails, a fixed patch release (for example 0.1.1) follows; update your pinned tag to it.
+See `SECURITY.md` for what's checked and how to report a problem.
+
 ## Backup and restore
 
 **From the app:** **Admin → Backup → Download backup** gives a zip with:

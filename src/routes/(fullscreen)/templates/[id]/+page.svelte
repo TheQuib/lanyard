@@ -622,7 +622,7 @@
 		align-items: center;
 		gap: 16px;
 		padding: 10px 16px;
-		background: #fff;
+		background: var(--surface);
 		box-shadow: 0 1px 0 var(--border);
 		flex-wrap: wrap;
 	}
@@ -696,7 +696,7 @@
 		color: var(--ink);
 	}
 	.seg:not(.pill) button.on {
-		background: #fff;
+		background: var(--surface);
 		color: var(--ink);
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 	}
@@ -719,7 +719,7 @@
 	aside {
 		width: 248px;
 		flex-shrink: 0;
-		background: #fff;
+		background: var(--surface);
 		overflow-y: auto;
 		padding: 16px;
 		box-sizing: border-box;
@@ -752,7 +752,7 @@
 		gap: 6px;
 		padding: 8px;
 		border: 1px solid var(--border);
-		background: #fff;
+		background: var(--surface);
 		border-radius: 8px;
 		font-size: 12px;
 		font-weight: 600;
@@ -805,7 +805,7 @@
 		flex-wrap: wrap;
 	}
 	.tplactions .danger {
-		color: #9b1c1c;
+		color: var(--danger);
 	}
 	.layers ul {
 		list-style: none;
@@ -851,7 +851,7 @@
 		gap: 8px;
 	}
 	.danger {
-		color: #9b1c1c;
+		color: var(--danger);
 	}
 	.layer {
 		width: 100%;
@@ -870,7 +870,7 @@
 		background: var(--ground);
 	}
 	.layer.on {
-		background: #fbeedd;
+		background: var(--accent-wash);
 		font-weight: 600;
 	}
 	.lname {
@@ -903,7 +903,7 @@
 	}
 	.icon {
 		border: 1px solid var(--border);
-		background: #fff;
+		background: var(--surface);
 		border-radius: 6px;
 		width: 30px;
 		height: 28px;
@@ -962,7 +962,7 @@
 		position: absolute;
 		width: 9px;
 		height: 9px;
-		background: #fff;
+		background: var(--surface);
 		border: 1.5px solid var(--accent);
 		border-radius: 2px;
 		box-sizing: border-box;
@@ -981,7 +981,7 @@
 		left: 50%;
 		transform: translateX(-50%);
 		background: var(--ink);
-		color: #fff;
+		color: var(--surface);
 		font-size: 11px;
 		padding: 2px 6px;
 		border-radius: 4px;

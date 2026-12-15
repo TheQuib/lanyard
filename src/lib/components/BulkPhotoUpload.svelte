@@ -191,7 +191,7 @@
 	.drop:hover,
 	.drop:focus-within {
 		border-color: var(--accent);
-		background: #fffaf4;
+		background: var(--accent-wash);
 	}
 	.drop.busy {
 		cursor: progress;
@@ -233,7 +233,7 @@
 	.bar {
 		height: 8px;
 		border-radius: 4px;
-		background: #ecebe7;
+		background: var(--ground-2);
 		overflow: hidden;
 	}
 	.bar div {
@@ -250,7 +250,7 @@
 		overflow-y: auto;
 	}
 	.error {
-		color: #9b1c1c;
+		color: var(--danger);
 		margin: 0;
 	}
 </style>

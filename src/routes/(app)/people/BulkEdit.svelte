@@ -141,7 +141,7 @@
 		opacity: 0.6;
 	}
 	.err {
-		color: #9b1c1c;
+		color: var(--danger);
 		margin: 0;
 	}
 	.buttons {

@@ -118,7 +118,7 @@
 		<section class="list" data-sveltekit-reset="false" data-sveltekit-replacestate>
 			<form class="filters" method="GET" onsubmit={(e) => { e.preventDefault(); nav(href({ q: query.trim() })); }}>
 				<label class="search">
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5d5e60" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke: var(--muted)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
 					<span class="sr-only">Search</span>
 					<input type="search" name="q" placeholder="Search name, ID or any field" autocomplete="off" bind:value={query} oninput={onSearch} />
 				</label>
@@ -287,15 +287,15 @@
 		padding: 10px 14px;
 		border-radius: 12px;
 		background: var(--ink);
-		color: #fff;
+		color: var(--surface);
 	}
 	.bulkbar .btn {
-		background: #fff;
+		background: var(--surface);
 	}
 	.bulkbar .ghost {
 		background: transparent;
-		color: #fff;
-		border-color: rgb(255 255 255 / 0.4);
+		color: var(--surface);
+		border-color: color-mix(in srgb, var(--surface) 40%, transparent);
 	}
 	.bulkbar form {
 		display: contents;
@@ -303,7 +303,7 @@
 	.bulkbar .link {
 		background: none;
 		border: 0;
-		color: #fff;
+		color: var(--surface);
 		text-decoration: underline;
 		cursor: pointer;
 		font: inherit;
@@ -322,7 +322,7 @@
 		margin: 0;
 	}
 	.row.checked {
-		background: #f6f3ee;
+		background: var(--ground-2);
 	}
 	.name {
 		color: inherit;
@@ -360,7 +360,7 @@
 		padding: 0 12px;
 		border-radius: 8px;
 		border: 1px solid var(--input-border);
-		background: #fff;
+		background: var(--surface);
 	}
 	.search:focus-within {
 		outline: 2px solid var(--accent);
@@ -378,13 +378,13 @@
 		padding: 10px;
 		border-radius: 8px;
 		border: 1px solid var(--input-border);
-		background: #fff;
+		background: var(--surface);
 	}
 	.chip {
 		padding: 9px 14px;
 		border-radius: 999px;
 		border: 1px solid var(--input-border);
-		background: #fff;
+		background: var(--surface);
 		font-weight: 600;
 		color: var(--ink);
 		text-decoration: none;
@@ -396,7 +396,7 @@
 		color: var(--accent-ink);
 	}
 	.table {
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		overflow: hidden;
@@ -424,7 +424,7 @@
 		font-size: 13px;
 	}
 	.row:hover {
-		background: #faf9f7;
+		background: var(--surface-hover);
 		color: var(--ink);
 	}
 	.row.selected {
@@ -440,7 +440,7 @@
 		width: 34px;
 		height: 34px;
 		border-radius: 17px;
-		background: #e9e5dd;
+		background: var(--ground-2);
 		overflow: hidden;
 		display: flex;
 		align-items: flex-end;
@@ -527,7 +527,7 @@
 		flex: 1 1 260px;
 		max-width: 360px;
 		box-sizing: border-box;
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 20px;
@@ -536,6 +536,14 @@
 		gap: 16px;
 		position: sticky;
 		top: 20px;
+		/* Taller than the window? Scroll inside the panel instead of waiting for the list to end. */
+		max-height: calc(100vh - 40px);
+		max-height: calc(100dvh - 40px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	.panel > :global(*) {
+		flex-shrink: 0;
 	}
 	.panel h2 {
 		margin: 0;
@@ -572,7 +580,7 @@
 		cursor: pointer;
 	}
 	.sides button.on {
-		background: #fff;
+		background: var(--surface);
 		color: var(--ink);
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 	}

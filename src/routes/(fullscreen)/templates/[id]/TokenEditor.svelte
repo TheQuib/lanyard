@@ -103,7 +103,7 @@
 	}
 	.mini {
 		border: 1px solid var(--input-border);
-		background: #fff;
+		background: var(--surface);
 		border-radius: 6px;
 		font: 12px ui-monospace, 'SF Mono', Menlo, monospace;
 		padding: 4px 8px;
@@ -116,7 +116,7 @@
 	.warn {
 		margin: 0;
 		font-size: 12px;
-		color: #9b1c1c;
+		color: var(--danger);
 	}
 	.result {
 		margin: 0;

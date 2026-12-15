@@ -417,7 +417,7 @@
 		border-radius: 4px;
 	}
 	.card {
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 20px;
@@ -482,7 +482,7 @@
 	.drop:hover,
 	.drop:focus-within {
 		border-color: var(--accent);
-		background: #fffaf4;
+		background: var(--accent-wash);
 	}
 	.file {
 		display: flex;
@@ -529,7 +529,7 @@
 		padding: 8px 10px;
 		border-radius: 8px;
 		border: 1px solid var(--input-border);
-		background: #fff;
+		background: var(--surface);
 	}
 	.map select {
 		width: 100%;
@@ -611,9 +611,9 @@
 		gap: 6px;
 		padding: 12px 14px;
 		border-radius: 10px;
-		background: #fdf2f2;
-		box-shadow: 0 0 0 1px #f3c7c7;
-		color: #7a1b1b;
+		background: var(--danger-soft);
+		box-shadow: 0 0 0 1px var(--danger-edge);
+		color: var(--danger);
 	}
 	.unknown ul {
 		margin: 0;
@@ -661,7 +661,7 @@
 		margin: 0;
 	}
 	.error {
-		color: #9b1c1c;
+		color: var(--danger);
 		margin: 0;
 	}
 </style>

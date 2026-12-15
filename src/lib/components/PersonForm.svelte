@@ -116,7 +116,7 @@
 
 <style>
 	.card {
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 24px;
@@ -170,7 +170,7 @@
 		padding: 10px 12px;
 		border-radius: 8px;
 		border: 1px solid var(--input-border);
-		background: #fff;
+		background: var(--surface);
 		font-size: 14px;
 		font-weight: 400;
 		color: var(--ink);
@@ -178,10 +178,10 @@
 	}
 	.invalid input,
 	.invalid select {
-		border-color: #c0392b;
+		border-color: var(--danger);
 	}
 	.err {
-		color: #9b1c1c;
+		color: var(--danger);
 		font-size: 12px;
 		font-weight: 500;
 	}

@@ -244,7 +244,7 @@
 		padding: 6px 8px;
 		border: 1px solid var(--border);
 		border-radius: 6px;
-		background: #fff;
+		background: var(--surface);
 		min-width: 0;
 		width: 100%;
 		box-sizing: border-box;
@@ -306,7 +306,7 @@
 		color: var(--ink);
 	}
 	.seg:not(.pill) button.on {
-		background: #fff;
+		background: var(--surface);
 		color: var(--ink);
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 	}
@@ -328,7 +328,7 @@
 	}
 	.aligns button {
 		border: 1px solid var(--border);
-		background: #fff;
+		background: var(--surface);
 		border-radius: 6px;
 		padding: 5px 0;
 		cursor: pointer;
@@ -350,7 +350,7 @@
 		font-size: 12px;
 	}
 	.danger {
-		color: #9b1c1c;
+		color: var(--danger);
 	}
 	.hint {
 		font-size: 12px;

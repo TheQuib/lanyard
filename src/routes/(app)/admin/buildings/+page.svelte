@@ -78,7 +78,7 @@
 <style>
 	.card {
 		max-width: 920px;
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 18px 20px;
@@ -155,7 +155,7 @@
 		font-size: 12px;
 	}
 	.danger {
-		color: #9b1c1c;
+		color: var(--danger);
 	}
 	.muted {
 		color: var(--muted);

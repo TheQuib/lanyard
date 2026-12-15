@@ -17,6 +17,12 @@ Setup and operations for the people who run the server. Nothing here appears in 
 Entra app registration, role groups, `.env` and first start are in the
 [README](../README.md#setup).
 
+## Light and dark
+
+Lanyard follows the computer's light or dark setting. Anyone can override it for their browser with
+the three buttons at the bottom of the sidebar (match computer, light, dark). Badges, badge previews,
+the designer's card and the print pages always stay light, because that's how badges print.
+
 ## Importing people and photos
 
 Everything comes in through **Import** in the sidebar. Admins import people data and photos;

@@ -6,6 +6,7 @@ import { getPlatform, setPlatform } from '#lib/server/platform.ts';
 import { checkSettings, dataDir, sessionSecret } from '#lib/server/settings.ts';
 import { seedTemplates } from '#lib/server/templates.ts';
 import { SESSION_COOKIE, validateSession } from '#lib/server/auth/session.ts';
+import { readTheme, THEME_COOKIE } from '#lib/theme.ts';
 
 export const init: ServerInit = async () => {
 	if (building) return;
@@ -45,7 +46,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 		redirect(303, `/signin${next}`);
 	}
 
-	const response = await resolve(event);
+	// Light or dark is written into <html> here so the page never flashes the wrong colours.
+	// Print pages (/print/badges, /print/calibrate) are always light: they show exactly what prints.
+	const theme = path.startsWith('/print/') ? 'light' : readTheme(event.cookies.get(THEME_COOKIE));
+	const response = await resolve(event, {
+		transformPageChunk: ({ html }) => (theme === 'system' ? html : html.replace('<html lang="en"', `<html lang="en" data-theme="${theme}"`))
+	});
 	response.headers.set('X-Frame-Options', 'DENY');
 	response.headers.set('Referrer-Policy', 'same-origin');
 	response.headers.set('X-Content-Type-Options', 'nosniff');

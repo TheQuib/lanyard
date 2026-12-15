@@ -88,7 +88,7 @@
 <style>
 	.card {
 		max-width: 820px;
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 18px 20px;
@@ -120,7 +120,7 @@
 		gap: 8px 14px;
 		padding: 10px 4px;
 		border-top: 1px solid var(--border);
-		background: #fff;
+		background: var(--surface);
 	}
 	li.dragging {
 		opacity: 0.4;
@@ -159,7 +159,7 @@
 		font-size: 12px;
 	}
 	.danger {
-		color: #9b1c1c;
+		color: var(--danger);
 	}
 	.muted {
 		color: var(--muted);

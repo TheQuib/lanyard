@@ -53,7 +53,7 @@
 	.card {
 		width: 100%;
 		max-width: 360px;
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 32px 28px;
@@ -82,8 +82,8 @@
 		font-weight: 500;
 	}
 	.notice.error {
-		background: #fdecec;
-		color: #9b1c1c;
+		background: var(--danger-soft);
+		color: var(--danger);
 	}
 	.wide {
 		justify-content: center;

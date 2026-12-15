@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { COMMIT, VERSION, VERSION_LABEL } from '#lib/version.ts';
+	import ThemeSwitch from '#lib/components/ThemeSwitch.svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { APP_NAME } from '#lib/config.ts';
@@ -113,7 +114,10 @@
 				</button>
 			</form>
 		</div>
-		<p class="version" title={COMMIT ? `Lanyard ${VERSION}, built from ${COMMIT}` : `Lanyard ${VERSION}`}>Lanyard {VERSION_LABEL}</p>
+		<div class="foot">
+			<p class="version" title={COMMIT ? `Lanyard ${VERSION}, built from ${COMMIT}` : `Lanyard ${VERSION}`}>Lanyard {VERSION_LABEL}</p>
+			<ThemeSwitch theme={data.theme} />
+		</div>
 	</nav>
 
 	<main class="content">
@@ -167,11 +171,11 @@
 		text-decoration: none;
 	}
 	.nav:hover {
-		background: #f1efea;
+		background: var(--ground-2);
 		color: var(--ink);
 	}
 	.nav.active {
-		background: #fff;
+		background: var(--surface);
 		box-shadow: 0 0 0 1px var(--border);
 		color: var(--ink);
 		font-weight: 600;
@@ -193,13 +197,26 @@
 		padding: 9px 10px;
 		border-radius: 8px;
 		border: 1px solid var(--input-border);
-		background: #fff;
+		background: var(--surface);
 		font-size: 14px;
 		font-weight: 500;
 		color: var(--ink);
 	}
-	.version {
+	.foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 6px 10px;
 		margin: 10px 8px 0;
+	}
+	.foot :global(.seg) {
+		width: 96px;
+		flex: none;
+	}
+	.version {
+		margin: 0;
+		white-space: nowrap;
 		font-size: 11px;
 		color: var(--muted);
 		font-variant-numeric: tabular-nums;
@@ -215,7 +232,7 @@
 		height: 32px;
 		border-radius: 16px;
 		background: var(--ink);
-		color: #fff;
+		color: var(--surface);
 		font-size: 12px;
 		font-weight: 700;
 		display: flex;
@@ -249,7 +266,7 @@
 		cursor: pointer;
 	}
 	.signout:hover {
-		background: #f1efea;
+		background: var(--ground-2);
 		color: var(--ink);
 	}
 	.content {
@@ -290,7 +307,7 @@
 			color: var(--ink);
 		}
 		.menu:hover {
-			background: #f1efea;
+			background: var(--ground-2);
 		}
 		.brand.small {
 			padding: 0;

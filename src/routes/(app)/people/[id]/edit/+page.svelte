@@ -52,7 +52,7 @@
 <style>
 	.photos {
 		margin-top: 20px;
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 20px 24px;
@@ -88,7 +88,7 @@
 		height: 120px;
 		object-fit: cover;
 		border-radius: 8px;
-		background: #e9e5dd;
+		background: var(--ground-2);
 		outline: 1px solid var(--border);
 	}
 	li.current img {

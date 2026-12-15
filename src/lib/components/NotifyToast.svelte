@@ -34,11 +34,11 @@
 		max-width: 100%;
 		box-sizing: border-box;
 		padding: 12px 8px 12px 12px;
-		background: #fff;
+		background: var(--surface);
 		color: var(--ink);
 		border: 1px solid var(--border);
 		border-radius: 12px;
-		box-shadow: 0 10px 30px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
+		box-shadow: 0 10px 30px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06), 0 0 0 1px var(--border);
 		font: 14px/1.4 Inter, system-ui, sans-serif;
 	}
 	.icon {
@@ -53,8 +53,8 @@
 		color: var(--accent-ink);
 	}
 	.error .icon {
-		background: #fdecec;
-		color: #9b1c1c;
+		background: var(--danger-soft);
+		color: var(--danger);
 	}
 	.icon svg {
 		width: 16px;

@@ -66,7 +66,7 @@
 
 <style>
 	.card {
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 8px 0;

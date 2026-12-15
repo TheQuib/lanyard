@@ -172,7 +172,7 @@
 		top: 20px;
 	}
 	.card {
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 16px 20px;
@@ -185,7 +185,7 @@
 	.chip {
 		padding: 6px 14px;
 		border-radius: 999px;
-		background: #fff;
+		background: var(--surface);
 		box-shadow: 0 0 0 1px var(--border);
 		text-decoration: none;
 		color: var(--ink);
@@ -197,7 +197,7 @@
 		font-weight: 500;
 	}
 	.chip.on {
-		background: #fbeedd;
+		background: var(--accent-wash);
 		box-shadow: 0 0 0 1.5px var(--accent);
 		color: var(--accent-ink);
 	}
@@ -287,7 +287,7 @@
 		margin: 0;
 	}
 	.warn {
-		color: #9b1c1c;
+		color: var(--danger);
 		font-size: 12px;
 		font-weight: 600;
 	}

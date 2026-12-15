@@ -64,10 +64,10 @@
 		padding: 8px 10px;
 		border: 1px solid var(--input-border);
 		border-radius: 8px;
-		background: #fff;
+		background: var(--surface);
 	}
 	.card {
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 6px 20px 14px;

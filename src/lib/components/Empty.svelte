@@ -7,7 +7,7 @@
 
 <style>
 	.empty {
-		background: #fff;
+		background: var(--surface);
 		border-radius: 12px;
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 48px 24px;

@@ -11,10 +11,80 @@
 	--border: #e3e1dc;
 	--input-border: #d6d3cc;
 	--gray: #a4a5a5;
+	--accent-hover: #c47622;
+	--accent-ink-hover: #6e3a08;
+	--accent-wash: #fffaf4;
+	--on-accent: #1b1b1d;
+	/* Cards, panels, inputs, buttons. */
+	--surface: #fff;
+	--surface-hover: #faf9f7;
+	/* Subtle fills: chips, tracks, placeholders. */
+	--ground-2: #f1efea;
+	--danger: #9b1c1c;
+	--danger-soft: #fdecec;
+	--danger-edge: #f3c7c7;
+	--shadow: rgb(0 0 0 / 0.1);
 	--radius: 8px;
 	--radius-card: 12px;
 	color-scheme: light;
 }
+
+/* Dark: chosen in the sidebar (data-theme on <html>, set by hooks.server.ts), or the system's choice. */
+:root[data-theme='dark'] {
+	--accent: #e0913a;
+	--accent-hover: #eba253;
+	--accent-ink: #f2b46c;
+	--accent-ink-hover: #f8ca94;
+	--accent-soft: #3a2a17;
+	--accent-edge: #6e4c25;
+	--accent-wash: #2a2118;
+	--on-accent: #1b1b1d;
+	--ink: #ececee;
+	--ink-2: #cdcdd1;
+	--muted: #a0a1a6;
+	--ground: #151517;
+	--ground-2: #2b2b30;
+	--sidebar: #1a1a1d;
+	--surface: #212124;
+	--surface-hover: #2a2a2e;
+	--border: #33333a;
+	--input-border: #47474f;
+	--gray: #74757b;
+	--danger: #f19a9a;
+	--danger-soft: #3b1e1e;
+	--danger-edge: #6e2e2e;
+	--shadow: rgb(0 0 0 / 0.45);
+	color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--accent: #e0913a;
+		--accent-hover: #eba253;
+		--accent-ink: #f2b46c;
+		--accent-ink-hover: #f8ca94;
+		--accent-soft: #3a2a17;
+		--accent-edge: #6e4c25;
+		--accent-wash: #2a2118;
+		--on-accent: #1b1b1d;
+		--ink: #ececee;
+		--ink-2: #cdcdd1;
+		--muted: #a0a1a6;
+		--ground: #151517;
+		--ground-2: #2b2b30;
+		--sidebar: #1a1a1d;
+		--surface: #212124;
+		--surface-hover: #2a2a2e;
+		--border: #33333a;
+		--input-border: #47474f;
+		--gray: #74757b;
+		--danger: #f19a9a;
+		--danger-soft: #3b1e1e;
+		--danger-edge: #6e2e2e;
+		--shadow: rgb(0 0 0 / 0.45);
+		color-scheme: dark;
+	}
+}
+
 
 html {
 	-webkit-text-size-adjust: 100%;
@@ -33,7 +103,7 @@ a {
 	color: var(--accent-ink);
 }
 a:hover {
-	color: #6e3a08;
+	color: var(--accent-ink-hover);
 }
 
 button,
@@ -58,7 +128,7 @@ h1 {
 	padding: 10px 16px;
 	border-radius: var(--radius);
 	border: 1px solid var(--input-border);
-	background: #fff;
+	background: var(--surface);
 	font-weight: 600;
 	text-decoration: none;
 	color: var(--ink);
@@ -66,16 +136,18 @@ h1 {
 }
 .btn:hover {
 	color: var(--ink);
-	background: #faf9f7;
+	background: var(--surface-hover);
 }
 .btn.primary {
 	border: 0;
 	background: var(--accent);
+	color: var(--on-accent);
 	font-weight: 700;
 	padding: 11px 17px;
 }
 .btn.primary:hover {
-	background: #c47622;
+	background: var(--accent-hover);
+	color: var(--on-accent);
 }
 .btn:disabled {
 	opacity: 0.5;
@@ -107,8 +179,8 @@ h1 {
 	left: 0;
 	z-index: -1;
 	border-radius: 6px;
-	background: #fff;
-	box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+	background: var(--surface);
+	box-shadow: 0 1px 2px var(--shadow);
 	pointer-events: none;
 	transition:
 		transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),

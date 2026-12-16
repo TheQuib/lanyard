@@ -7,8 +7,9 @@ import type { BuildingScope } from './roster/search.ts';
 
 /** Buildings offered in the sidebar picker and the one currently picked. */
 export async function buildingChoice(db: AppDatabase, user: User, cookies: Cookies) {
-	const options =
-		user.role === 'operator' ? [...user.buildings].sort() : [...(await knownBuildings(db)), ALL_BUILDINGS];
+	const names = user.role === 'operator' ? [...user.buildings].sort() : await knownBuildings(db);
+	// All comes first, so it is the default until someone picks. For operators it means all of theirs.
+	const options = user.role === 'operator' && names.length < 2 ? names : [ALL_BUILDINGS, ...names];
 	const saved = cookies.get(BUILDING_COOKIE);
 	const building = saved && options.includes(saved) ? saved : (options[0] ?? null);
 	return { options, building };

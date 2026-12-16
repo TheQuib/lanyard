@@ -35,6 +35,11 @@
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
   },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    }
+  },
   "imports": {
     "#lib": "./src/lib",
     "#lib/*": "./src/lib/*"

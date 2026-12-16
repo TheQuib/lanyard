@@ -4,7 +4,7 @@ Setup and operations for the people who run the server. Nothing here appears in 
 
 ## What runs where
 
-- One Docker container (Node 24) serving the app on port 3000.
+- One Docker container (Node 26) serving the app on port 3000.
 - A reverse proxy of your choice (nginx, Caddy, IIS, Traefik, …) in front of it handles HTTPS.
   Keep it on the internal network.
 - Everything Lanyard stores lives in `/data` inside the container (mount a volume there):

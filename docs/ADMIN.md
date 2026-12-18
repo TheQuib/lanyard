@@ -44,6 +44,9 @@ check the choices, then save them under a name to reuse next time.
   (case doesn't matter), so `JSHS` and `Jersey Shore Area High School` land in the same place. A
   building that isn't on the list stops the import: the preview lists it with a row count. Fix the
   file, give the building that name or abbreviation, or tick **Add them as new buildings**.
+- The preview warns when a column doesn't fit the person type, such as **Title / department** filled
+  in for students or **Grade** for staff. Change where the column goes, for example to **Custom
+  field** for a graduation year, or import it as is.
 - Rows with no ID, no name, an unknown student/staff value or a repeated ID are skipped and listed
   by line number in the preview.
 - The whole import saves at once; if anything fails, nothing changes.
@@ -142,6 +145,8 @@ Operators can only change people in their buildings. Every bulk change is in the
   - Square brackets mark an optional part that disappears when a field inside is blank:
     `{typeLabel}[ · Grade {grade}] · {buildingAbbr}` prints `Student · Grade 10 · JSHS` for a
     student and `Staff · JSHS` for staff. Type `\[` for a real bracket.
+  - `{title}` works for students too, for example a graduation year imported into
+    **Title / department**. The **Role line** field only shows it for staff.
   - The editor shows what the preview person's badge will say and flags placeholders that aren't
     fields; those print as typed.
 

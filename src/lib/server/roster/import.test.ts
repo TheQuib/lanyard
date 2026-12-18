@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ImportMapping } from '#lib/roster/mapping.ts';
-import { planImport, readImport, type ExistingPerson } from './import.ts';
+import { fieldMismatches, planImport, readImport, type ExistingPerson } from './import.ts';
 
 const mapping: ImportMapping = {
 	columns: { ID: 'externalId', First: 'firstName', Last: 'lastName', Type: 'type', School: 'building', Grade: 'grade', Locker: 'custom', Junk: 'ignore' },
@@ -34,6 +34,21 @@ describe('readImport', () => {
 		const { records } = readImport('ID,F,L\n7,Dana,Whitmer', m);
 		expect(records[0]).toMatchObject({ type: 'staff', building: 'Middle School' });
 		expect(records[0].grade).toBeUndefined();
+	});
+});
+
+describe('fieldMismatches', () => {
+	const m: ImportMapping = { columns: { ID: 'externalId', F: 'firstName', L: 'lastName', Type: 'type', Year: 'title', Gr: 'grade' }, fixedType: null, fixedBuilding: null };
+	const check = (rows: string[]) => fieldMismatches(readImport(['ID,F,L,Type,Year,Gr', ...rows].join('\n'), m).records, m);
+
+	it('counts titles on students and grades on staff', () => {
+		expect(check(['1,A,B,student,2029,9', '2,C,D,student,2030,', '3,E,F,staff,Science,10'])).toEqual([
+			{ column: 'Year', field: 'title', type: 'student', count: 2, example: '2029' },
+			{ column: 'Gr', field: 'grade', type: 'staff', count: 1, example: '10' }
+		]);
+	});
+	it('ignores blanks and fields that fit', () => {
+		expect(check(['1,A,B,student,,9', '2,C,D,staff,Science,'])).toEqual([]);
 	});
 });
 

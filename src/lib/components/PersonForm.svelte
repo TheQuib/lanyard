@@ -85,14 +85,13 @@
 				Grade
 				<input name="grade" value={values.grade ?? ''} autocomplete="off" inputmode="text" placeholder="e.g. 9 or K" />
 			</label>
-			<input type="hidden" name="title" value={values.title ?? ''} />
 		{:else}
-			<label>
-				Title / department
-				<input name="title" value={values.title ?? ''} autocomplete="off" placeholder="e.g. Science" />
-			</label>
 			<input type="hidden" name="grade" value={values.grade ?? ''} />
 		{/if}
+		<label>
+			Title / department
+			<input name="title" value={values.title ?? ''} autocomplete="off" placeholder={type === 'student' ? 'Optional' : 'e.g. Science'} />
+		</label>
 	</div>
 
 	{#if fields.length}

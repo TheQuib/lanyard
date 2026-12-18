@@ -581,9 +581,8 @@
 						<label>ID<input value={preview?.externalId ?? ''} oninput={(e) => setPreview({ externalId: e.currentTarget.value })} /></label>
 						{#if personType === 'student'}
 							<label>Grade<input value={preview?.grade ?? ''} oninput={(e) => setPreview({ grade: e.currentTarget.value || null })} /></label>
-						{:else}
-							<label>Title / dept.<input value={preview?.title ?? ''} oninput={(e) => setPreview({ title: e.currentTarget.value || null })} /></label>
 						{/if}
+						<label>Title / dept.<input value={preview?.title ?? ''} oninput={(e) => setPreview({ title: e.currentTarget.value || null })} /></label>
 						<label class="span">Building
 							<select value={preview?.building ?? ''} onchange={(e) => setPreview({ building: e.currentTarget.value || null })}>
 								<option value="">None</option>

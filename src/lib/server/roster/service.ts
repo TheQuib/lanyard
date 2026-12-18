@@ -7,7 +7,7 @@ import { matchBuilding } from '#lib/buildings.ts';
 import { ImportError } from './import.ts';
 import type { Platform } from '../platform.ts';
 import type { AppDatabase } from '../db/index.ts';
-import { planImport, readImport as readCsv, type ExistingPerson, type ImportPlan, type SkippedRow } from './import.ts';
+import { fieldMismatches, planImport, readImport as readCsv, type ExistingPerson, type FieldMismatch, type ImportPlan, type SkippedRow } from './import.ts';
 import { ensureFields, listFields } from '../fields.ts';
 
 /** Reads the file, filing extra columns under existing custom fields when the names match (ignoring case). */
@@ -51,6 +51,8 @@ export interface ImportPreview {
 	newFields: string[];
 	/** Buildings in the file that aren't on the list, with how many rows name each. */
 	unknownBuildings: { name: string; count: number }[];
+	/** Columns filled in for a person type that doesn't normally use them. A warning, not a block. */
+	mismatches: FieldMismatch[];
 }
 
 async function loadExisting(db: AppDatabase): Promise<ExistingPerson[]> {
@@ -80,6 +82,7 @@ export async function previewImport(
 	const plan = planImport(records, await loadExisting(db), { full });
 	return {
 		unknownBuildings,
+		mismatches: fieldMismatches(records, mapping),
 		newFields: await newFieldNames(db, mapping),
 		rows: records.length + skipped.length,
 		add: {

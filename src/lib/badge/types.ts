@@ -21,7 +21,7 @@ export const FIELD_KEYS = {
 	typeLabel: 'Student or staff',
 	grade: 'Grade',
 	title: 'Title / department',
-	roleLine: 'Role line (Student · Grade 10)',
+	roleLine: 'Role line (Student · Grade 10 or Staff · Title)',
 	building: 'Building',
 	buildingShort: 'Building short name',
 	buildingAbbr: 'Building abbreviation',

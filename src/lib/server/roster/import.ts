@@ -103,6 +103,27 @@ export function readImport(
 	return { headers, records, skipped };
 }
 
+export interface FieldMismatch {
+	/** The column in the file. */
+	column: string;
+	field: 'grade' | 'title';
+	type: PersonType;
+	count: number;
+	/** A value from the file, to make the mistake easy to spot. */
+	example: string;
+}
+
+/** Columns filled in for people who don't normally have that field: titles on students, grades on staff. */
+export function fieldMismatches(records: ImportRecord[], mapping: ImportMapping): FieldMismatch[] {
+	const out: FieldMismatch[] = [];
+	for (const [field, type] of [['title', 'student'], ['grade', 'staff']] as const) {
+		const hits = records.filter((r) => r.type === type && r[field]);
+		const column = Object.keys(mapping.columns).find((h) => mapping.columns[h] === field);
+		if (hits.length && column) out.push({ column, field, type, count: hits.length, example: hits[0][field]! });
+	}
+	return out;
+}
+
 export class ImportError extends Error {}
 
 /** The subset of a stored person the planner needs. */

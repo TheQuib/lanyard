@@ -21,6 +21,7 @@ describe('fields', () => {
 		expect(fillTokens('Valid for {schoolYear}', student)).toBe('Valid for 2026–27');
 		expect(fillTokens('{nope} {fullName}', student)).toBe('{nope} Avery Kowalski');
 		expect(fieldValue({ ...student, type: 'staff', title: 'Science' }, 'roleLine')).toBe('Staff · Science');
+		expect(fieldValue({ ...student, title: '2029' }, 'title')).toBe('2029');
 	});
 	it('rolls the school year over on July 1', () => {
 		expect(schoolYear(new Date(2027, 5, 30))).toBe('2026–27');

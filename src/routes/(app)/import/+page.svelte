@@ -300,6 +300,12 @@
 							<label class="check"><input type="checkbox" name="addBuildings" bind:checked={addBuildings} /> <span>Add {p.unknownBuildings.length === 1 ? 'it' : 'them'} as new buildings</span></label>
 						</div>
 					{/if}
+					{#each p.mismatches as m (m.field)}
+						<div class="mismatch" role="alert">
+							<strong>{plural(m.count, m.type === 'student' ? 'student has' : 'staff member has', m.type === 'student' ? 'students have' : 'staff have')} a {PERSON_FIELDS[m.field]} value</strong>
+							<p>Column <span class="mono">{m.column}</span> (for example “{m.example}”) goes to {PERSON_FIELDS[m.field]}, which is normally only for {m.type === 'student' ? 'staff' : 'students'}. If it holds something else, change where it goes in step 2. You can still import it as is.</p>
+						</div>
+					{/each}
 					{#if p.newFields.length}
 						<p class="muted small">New custom fields: {p.newFields.join(', ')}</p>
 					{/if}
@@ -614,6 +620,21 @@
 		background: var(--danger-soft);
 		box-shadow: 0 0 0 1px var(--danger-edge);
 		color: var(--danger);
+	}
+	.mismatch {
+		padding: 12px 14px;
+		border-radius: 10px;
+		background: var(--accent-soft);
+		box-shadow: 0 0 0 1px var(--accent-edge);
+		color: var(--accent-ink);
+	}
+	.mismatch + .mismatch {
+		margin-top: 10px;
+	}
+	.mismatch p {
+		margin: 6px 0 0;
+		font-size: 13px;
+		color: var(--ink);
 	}
 	.unknown ul {
 		margin: 0;

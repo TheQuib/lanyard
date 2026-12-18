@@ -257,7 +257,8 @@
 				{/if}
 				<dl>
 					<dt>Building</dt><dd>{s.person.building ?? '—'}</dd>
-					<dt>{s.person.type === 'student' ? 'Grade' : 'Title / dept.'}</dt><dd>{s.person.type === 'student' ? (s.person.grade ?? '—') : (s.person.title ?? '—')}</dd>
+					{#if s.person.type === 'student'}<dt>Grade</dt><dd>{s.person.grade ?? '—'}</dd>{/if}
+					{#if s.person.type === 'staff' || s.person.title}<dt>Title / dept.</dt><dd>{s.person.title ?? '—'}</dd>{/if}
 					{#each data.fields as fl (fl.id)}
 						<dt>{fl.name}</dt><dd>{s.person.customFields[fl.name] || '—'}</dd>
 					{/each}

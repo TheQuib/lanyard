@@ -5,11 +5,11 @@ services:
   lanyard:
     container_name: lanyard
     # Pin a release so updates only happen when you change this line.
-    #   0.2.1  exactly this release
+    #   0.2.2  exactly this release
     #   0.2    this release plus later 0.2.x fixes
     #   latest newest release (not recommended for schools)
     # Releases: https://github.com/TheQuib/lanyard/releases
-    image: ghcr.io/thequib/lanyard:0.2.1
+    image: ghcr.io/thequib/lanyard:0.2.2
     # To build from this checkout instead, comment out image above and uncomment:
     # build: .
     restart: unless-stopped

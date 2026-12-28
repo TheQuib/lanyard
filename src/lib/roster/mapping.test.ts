@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applySavedMapping, mappingProblems, suggestMapping } from './mapping.ts';
+import { applySavedMapping, mappingProblems, PERSON_FIELDS, suggestMapping } from './mapping.ts';
 
 describe('suggestMapping', () => {
 	it('recognises common SIS headers', () => {
@@ -12,6 +12,14 @@ describe('suggestMapping', () => {
 			School: 'building',
 			Locker: 'ignore'
 		});
+	});
+	it("recognises the app's own labels", () => {
+		const m = suggestMapping(Object.values(PERSON_FIELDS));
+		expect(Object.values(m.columns)).toEqual(Object.keys(PERSON_FIELDS));
+	});
+	it('sends columns named like a custom field to it, ignoring case', () => {
+		const m = suggestMapping(['ID', 'HOMEROOM', 'Locker'], ['Homeroom']);
+		expect(m.columns).toEqual({ ID: 'externalId', HOMEROOM: 'custom', Locker: 'ignore' });
 	});
 	it('maps each field once', () => {
 		const m = suggestMapping(['ID', 'Student ID']);

@@ -131,10 +131,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       # What schools actually run. A failure here means it's time for a patch release.
-      - name: Scan ghcr.io/${{ github.repository_owner }}/lanyard:latest
+      # The name must be lowercase, so it can't use github.repository_owner (TheQuib).
+      - name: Scan ghcr.io/thequib/lanyard:latest
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/lanyard:latest
+          image-ref: ghcr.io/thequib/lanyard:latest
           format: table
           ignore-unfixed: true
           severity: CRITICAL,HIGH

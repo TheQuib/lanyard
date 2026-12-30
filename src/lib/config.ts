@@ -1,15 +1,24 @@
 /** Product name shown in the UI. Change it here only. */
 export const APP_NAME = 'Lanyard';
 
-/** District details used on badges and in the header. Editable in settings later. */
-export const DISTRICT = {
+/** Who the badges are for. Admins change it under Admin → Organization. */
+export interface Organization {
+	name: string;
+	/** Never blank: falls back to the name. */
+	shortName: string;
+}
+
+/** Used until an admin saves their own. */
+export const DEFAULT_ORGANIZATION: Organization = {
 	name: 'Jersey Shore Area School District',
-	shortName: 'Jersey Shore',
+	shortName: 'Jersey Shore'
+};
+
+/** Fixed text on the starting badge templates. After that, it's edited in the designer. */
+export const DISTRICT = {
 	mark: 'JS',
-	/** Badge header: short name in caps over this line. */
-	tagline: 'Area School District',
-	/** Name split over two lines on the badge back. */
-	nameLines: ['Jersey Shore Area', 'School District']
+	/** Badge header: the organization's short name in caps over this line. */
+	tagline: 'Area School District'
 } as const;
 
 /** Return-to details for badge backs. Edit the default templates or these values. */

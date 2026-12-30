@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { schoolYear } from '#lib/config.ts';
+import { DEFAULT_ORGANIZATION, schoolYear } from '#lib/config.ts';
 import { calibrationTemplate } from './calibration.ts';
 import { bwipCodes } from './codes.ts';
 import { toBadgeData } from './data.ts';
@@ -12,7 +12,7 @@ import type { PhotoBorder, TextStyle } from './types.ts';
 const student = toBadgeData({
 	externalId: '240318', type: 'student', firstName: 'Avery', lastName: 'Kowalski', building: 'High School',
 	grade: '10', title: null, customFields: { Homeroom: '112' }, photoId: 'ph1'
-}, new Date('2026-09-01'));
+}, DEFAULT_ORGANIZATION, new Date('2026-09-01'));
 
 describe('fields', () => {
 	it('fills values and tokens', () => {
@@ -53,6 +53,11 @@ describe('renderSide', () => {
 		expect(svg).toContain('href="/photos/file/ph1"');
 		expect(svg).toContain('>2026–27</text>');
 		expect((svg.match(/<svg/g) ?? []).length).toBe(2); // badge + barcode
+	});
+	it('shows the organization on the starting templates', () => {
+		const data = { ...student, organization: 'Pine Creek Schools', organizationShort: 'Pine Creek' };
+		expect(renderSide(t.front, t.orientation, data)).toContain('>PINE CREEK</text>');
+		expect(renderSide(t.back!, t.orientation, data)).toContain('>Pine Creek Schools</text>');
 	});
 	it('puts a QR code and building on the back', () => {
 		const svg = renderSide(t.back!, t.orientation, student, { codes: bwipCodes });
@@ -128,7 +133,7 @@ import type { BadgeData as Data } from './types.ts';
 describe('placeholders (pro mode)', () => {
 	const base: Data = {
 		externalId: '240318', type: 'student', firstName: 'Avery', lastName: 'Kowalski', building: 'Jersey Shore Area High School',
-		buildingShort: 'Jersey Shore HS', buildingAbbr: 'JSHS', grade: '10', title: null, customFields: { Bus: '7' }, schoolYear: '2026–27', photoUrl: null
+		buildingShort: 'Jersey Shore HS', buildingAbbr: 'JSHS', grade: '10', title: null, customFields: { Bus: '7' }, organization: 'Jersey Shore Area School District', organizationShort: 'Jersey Shore', schoolYear: '2026–27', photoUrl: null
 	};
 	it('mixes text and fields', () => {
 		expect(fill('Grade {grade} · {buildingAbbr}', base)).toBe('Grade 10 · JSHS');

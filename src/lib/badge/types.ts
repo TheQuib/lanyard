@@ -25,6 +25,8 @@ export const FIELD_KEYS = {
 	building: 'Building',
 	buildingShort: 'Building short name',
 	buildingAbbr: 'Building abbreviation',
+	organization: 'Organization',
+	organizationShort: 'Organization short name',
 	schoolYear: 'School year'
 } as const;
 export type FieldKey = keyof typeof FIELD_KEYS | `custom:${string}`;
@@ -174,6 +176,9 @@ export interface BadgeData {
 	grade: string | null;
 	title: string | null;
 	customFields: Record<string, string>;
+	organization: string;
+	/** The organization's short name; falls back to the name. */
+	organizationShort: string;
 	schoolYear: string;
 	/** URL of the current photo, or null. */
 	photoUrl: string | null;

@@ -6,7 +6,7 @@
 
 	const batch = $derived(form && 'people' in form ? form : data);
 	const people = $derived(batch.people);
-	const jobs = $derived(people.map((p) => ({ key: p.id, template: p.template, data: toBadgeData(p) })));
+	const jobs = $derived(people.map((p) => ({ key: p.id, template: p.template, data: toBadgeData(p, batch.organization) })));
 	const title = $derived(batch.test ? 'Template test print' : people.length === 1 ? `Badge for ${people[0].firstName} ${people[0].lastName}` : `${people.length.toLocaleString()} badges`);
 
 	let logged = $state(false);

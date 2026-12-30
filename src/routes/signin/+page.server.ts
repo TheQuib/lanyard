@@ -6,6 +6,7 @@ import { createSession } from '#lib/server/auth/session.ts';
 import { upsertUserOnSignIn } from '#lib/server/auth/users.ts';
 import { audit } from '#lib/server/audit.ts';
 import { getPlatform } from '#lib/server/platform.ts';
+import { getOrganization } from '#lib/server/organization.ts';
 import { entraConfig, sessionSecret } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -18,11 +19,12 @@ const ERRORS: Record<string, string> = {
 	failed: "Sign-in didn't work. Try again."
 };
 
-export const load: PageServerLoad = ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	const next = safeNext(url.searchParams.get('next'));
 	if (locals.user) redirect(303, next);
 	const code = url.searchParams.get('error');
 	return {
+		organization: (await getOrganization(getPlatform().db)).name,
 		next,
 		error: code ? (ERRORS[code] ?? ERRORS.failed) : null,
 		signedOut: url.searchParams.has('signed-out'),

@@ -29,7 +29,7 @@ function front(): BadgeElement[] {
 		{ id: 'band', name: 'Header band', type: 'rect', ...box(0, 0, 204, 44), fill: ACCENT, stroke: null, strokeWidth: 0, radius: 0 },
 		{ id: 'mark-bg', name: 'District mark', type: 'rect', ...box(12, 10, 24, 24), fill: INK, stroke: null, strokeWidth: 0, radius: px(5) },
 		{ id: 'mark', name: 'District mark text', type: 'text', ...box(12, 10, 24, 24), text: DISTRICT.mark, style: style({ size: pt(10), weight: 800, color: '#ffffff' }) },
-		{ id: 'district', name: 'District name', type: 'text', ...box(44, 11, 104, 11), text: DISTRICT.shortName, style: style({ size: pt(9), weight: 800, align: 'left', letterSpacing: 0.08, uppercase: true, shrink: true }) },
+		{ id: 'district', name: 'District name', type: 'text', ...box(44, 11, 104, 11), text: '{organizationShort}', style: style({ size: pt(9), weight: 800, align: 'left', letterSpacing: 0.08, uppercase: true, shrink: true }) },
 		{ id: 'tagline', name: 'District tagline', type: 'text', ...box(44, 22, 104, 10), text: DISTRICT.tagline, style: style({ size: pt(8), weight: 500, align: 'left', shrink: true }) },
 		{ id: 'year', name: 'School year', type: 'text', ...box(148, 17, 44, 10), text: '{schoolYear}', style: style({ size: pt(8), weight: 700, align: 'right' }) },
 		{ id: 'photo', name: 'Photo', type: 'photo', ...box(50, 58, 104, 130), radius: px(6) },
@@ -42,11 +42,9 @@ function front(): BadgeElement[] {
 }
 
 function back(): BadgeElement[] {
-	const [line1, line2] = DISTRICT.nameLines;
 	return [
 		{ id: 'return', name: 'Return label', type: 'text', ...box(16, 18, 172, 12), text: 'If found, return to', style: style({ size: pt(9), color: MUTED }) },
-		{ id: 'name1', name: 'District name line 1', type: 'text', ...box(16, 32, 172, 14), text: line1, style: style({ size: pt(11), weight: 700, shrink: true }) },
-		{ id: 'name2', name: 'District name line 2', type: 'text', ...box(16, 46, 172, 14), text: line2, style: style({ size: pt(11), weight: 700, shrink: true }) },
+		{ id: 'name', name: 'District name', type: 'text', ...box(16, 38, 172, 16), text: '{organization}', style: style({ size: pt(11), weight: 700, shrink: true }) },
 		{ id: 'address', name: 'Address', type: 'text', ...box(16, 63, 172, 12), text: DISTRICT_CONTACT.address, style: style({ size: pt(9), color: MUTED, shrink: true }) },
 		{ id: 'phone', name: 'Phone', type: 'text', ...box(16, 76, 172, 12), text: DISTRICT_CONTACT.phone, style: style({ size: pt(9), color: MUTED, shrink: true }) },
 		{ id: 'qr', name: 'QR code', type: 'qr', ...box(60, 102, 84, 84), content: '{externalId}', color: INK },

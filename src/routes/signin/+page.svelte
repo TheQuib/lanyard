@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { APP_NAME, DISTRICT } from '#lib/config.ts';
+	import { APP_NAME } from '#lib/config.ts';
 	import Logo from '#lib/components/Logo.svelte';
 
 	let { data } = $props();
@@ -13,7 +13,7 @@
 			<Logo size={40} />
 			<span>{APP_NAME}</span>
 		</div>
-		<p class="muted">{DISTRICT.name}</p>
+		<p class="muted">{data.organization}</p>
 
 		{#if data.error}
 			<p class="notice error" role="alert">{data.error}</p>

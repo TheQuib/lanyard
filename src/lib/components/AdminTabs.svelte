@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	const tabs = [
 		{ href: '/admin', label: 'Users' },
+		{ href: '/admin/organization', label: 'Organization' },
 		{ href: '/admin/buildings', label: 'Buildings' },
 		{ href: '/admin/fields', label: 'Fields' },
 		{ href: '/admin/audit', label: 'Audit log' },

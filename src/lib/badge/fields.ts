@@ -28,6 +28,10 @@ export function fieldValue(data: BadgeData, key: FieldKey | string): string {
 			return data.buildingShort ?? '';
 		case 'buildingAbbr':
 			return data.buildingAbbr ?? '';
+		case 'organization':
+			return data.organization;
+		case 'organizationShort':
+			return data.organizationShort;
 		case 'schoolYear':
 			return data.schoolYear;
 		default:

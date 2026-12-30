@@ -48,7 +48,7 @@
 	const blankPreview = (): PreviewPerson => ({ externalId: '', firstName: '', lastName: '', building: null, grade: null, title: null, customFields: {} });
 	const sample = $derived(
 		sampleKey === 'custom' && preview
-			? toBadgeData({ ...preview, ...previewBuilding(preview.building), type: personType, photoId: null })
+			? toBadgeData({ ...preview, ...previewBuilding(preview.building), type: personType, photoId: null }, data.organization)
 			: (samples.find((s) => s.key === sampleKey)?.data ?? samples[0].data)
 	);
 	function previewBuilding(name: string | null) {

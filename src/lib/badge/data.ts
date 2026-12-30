@@ -1,4 +1,4 @@
-import { schoolYear } from '#lib/config.ts';
+import { schoolYear, type Organization } from '#lib/config.ts';
 import type { BadgeData } from './types.ts';
 import { buildingVariants } from '#lib/buildings.ts';
 
@@ -47,7 +47,7 @@ export function parsePreviewPerson(v: unknown): PreviewPerson | null {
 	return empty ? null : p;
 }
 
-export function toBadgeData(p: BadgePerson, now = new Date()): BadgeData {
+export function toBadgeData(p: BadgePerson, org: Organization, now = new Date()): BadgeData {
 	const names = buildingVariants(p.building ? { name: p.building, shortName: p.buildingShort ?? null, abbreviation: p.buildingAbbr ?? null } : null, null);
 	return {
 		buildingShort: names.short,
@@ -60,6 +60,8 @@ export function toBadgeData(p: BadgePerson, now = new Date()): BadgeData {
 		grade: p.grade,
 		title: p.title,
 		customFields: p.customFields ?? {},
+		organization: org.name,
+		organizationShort: org.shortName,
 		schoolYear: schoolYear(now),
 		photoUrl: p.photoId ? `/photos/file/${p.photoId}` : null
 	};

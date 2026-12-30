@@ -166,6 +166,14 @@ export const buildings = sqliteTable(
 	(t) => [uniqueIndex('buildings_name').on(sql`lower(${t.name})`)]
 );
 
+/** Settings admins change in the app, one row each (see server/organization.ts). */
+export const appSettings = sqliteTable('app_settings', {
+	key: text('key').primaryKey(),
+	value: text('value', { mode: 'json' }).$type<unknown>().notNull(),
+	updatedBy: text('updated_by').references(() => users.id),
+	updatedAt: now('updated_at')
+});
+
 export type Building = typeof buildings.$inferSelect;
 export type Person = typeof people.$inferSelect;
 export type User = typeof users.$inferSelect;

@@ -91,7 +91,7 @@
 						{#each rows.slice(0, PREVIEWS) as r (r.id)}
 							<label class="tile" class:off={unselected[r.id]}>
 								<div class="preview">
-									<Badge template={data.templates[r.type]} data={toBadgeData(r)} idPrefix="q{r.id.slice(0, 6)}" />
+									<Badge template={data.templates[r.type]} data={toBadgeData(r, data.organization)} idPrefix="q{r.id.slice(0, 6)}" />
 								</div>
 								<span class="tname"><input type="checkbox" checked={!unselected[r.id]} onchange={(e) => (unselected[r.id] = !e.currentTarget.checked)} /> {fullName(r)}</span>
 								{#if !r.photoId}<span class="warn">No photo</span>{/if}

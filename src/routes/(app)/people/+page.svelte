@@ -239,7 +239,7 @@
 					<p class="muted">{s.person.externalId} · {typeLabel(s.person.type)}{#if !s.person.active} · Inactive{/if}</p>
 				</div>
 				<div class="badge-preview" class:landscape={s.template.orientation === 'landscape'}>
-					<Badge template={s.template} data={toBadgeData(s.person)} side={shownSide} />
+					<Badge template={s.template} data={toBadgeData(s.person, data.organization)} side={shownSide} />
 				</div>
 				{#if twoSided}
 					<div class="sides" role="group" aria-label="Badge side">

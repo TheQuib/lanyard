@@ -201,20 +201,20 @@ photos, prints, template and field changes, building assignments and backups. Fi
 
 ## Versions and updating
 
-The running version shows in the account menu (for example **Lanyard v0.3.0**) and at
+The running version shows in the account menu (for example **Lanyard v0.4.0**) and at
 `/healthz`, which anyone on the network can read without signing in:
 
 ```sh
 curl http://localhost:3000/healthz
-# {"status":"ok","version":"0.3.0","commit":"3f2a9c1"}
+# {"status":"ok","version":"0.4.0","commit":"3f2a9c1"}
 ```
 
 **Image tags** (`ghcr.io/thequib/lanyard`):
 
 | Tag | What it is |
 |---|---|
-| `0.3.0` | Exactly that release. Pin this for schools. |
-| `0.3` | The newest 0.3.x: bug fixes only, no new features |
+| `0.4.0` | Exactly that release. Pin this for schools. |
+| `0.4` | The newest 0.4.x: bug fixes only, no new features |
 | `latest` | The newest release |
 | `edge`, `sha-3f2a9c1` | Unreleased builds from `main`, for testing |
 

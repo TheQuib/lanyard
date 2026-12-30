@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { requireRole } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
+import { getOrganization } from '#lib/server/organization.ts';
 import { loadPrintPeople, printedBefore } from '#lib/server/print.ts';
 import { samplePeople } from '#lib/server/template-samples.ts';
 import { defaultTemplatesByType, getTemplate, toBadgeTemplate } from '#lib/server/templates.ts';
@@ -10,9 +11,10 @@ import type { Actions, PageServerLoad } from './$types';
 async function prepare(user: User, ids: string[]) {
 	const { db } = getPlatform();
 	const people = await loadPrintPeople(db, user, ids);
-	const [defaults, before] = await Promise.all([defaultTemplatesByType(db), printedBefore(db, people.map((p) => p.id))]);
+	const [defaults, before, organization] = await Promise.all([defaultTemplatesByType(db), printedBefore(db, people.map((p) => p.id)), getOrganization(db)]);
 	return {
 		test: false,
+		organization,
 		people: people.map((p) => ({ ...p, template: toBadgeTemplate(defaults[p.type]), templateId: defaults[p.type].id, printedBefore: before.has(p.id) }))
 	};
 }
@@ -20,8 +22,8 @@ async function prepare(user: User, ids: string[]) {
 export const load: PageServerLoad = async ({ locals, url, request }) => {
 	const user = requireRole(locals, 'operator');
 	// Batches arrive by POST (too many ids for a URL); the action below handles them.
-	if (request.method === 'POST') return { test: false, people: [] };
 	const { db } = getPlatform();
+	if (request.method === 'POST') return { test: false, organization: await getOrganization(db), people: [] };
 	const templateId = url.searchParams.get('template');
 	const ids = (url.searchParams.get('ids') ?? '').split(',').filter(Boolean);
 
@@ -35,7 +37,7 @@ export const load: PageServerLoad = async ({ locals, url, request }) => {
 			: row.sample
 				? [{ ...row.sample, type: row.personType, photoId: null, id: 'preview' }]
 				: (await samplePeople(db))[row.personType].slice(0, 1).map((s) => ({ ...s.person, id: s.key }));
-		return { test: true, people: people.map((p) => ({ ...p, template: toBadgeTemplate(row), templateId: row.id, printedBefore: false })) };
+		return { test: true, organization: await getOrganization(db), people: people.map((p) => ({ ...p, template: toBadgeTemplate(row), templateId: row.id, printedBefore: false })) };
 	}
 	return prepare(user, ids);
 };

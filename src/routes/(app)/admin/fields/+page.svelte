@@ -25,7 +25,7 @@
 	});
 </script>
 
-<PageHeader title="Admin" subtitle="Extra fields every person can have, students and staff alike." />
+<PageHeader title="Admin" />
 <AdminTabs />
 
 
@@ -89,8 +89,9 @@
 	.card {
 		max-width: 820px;
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 18px 20px;
 		display: flex;
 		flex-direction: column;
@@ -105,8 +106,8 @@
 	.rename input[name='name'] {
 		flex: 1 1 220px;
 		padding: 9px 12px;
-		border: 1px solid var(--input-border);
-		border-radius: 8px;
+		border: 1px solid var(--border-control);
+		border-radius: var(--radius);
 	}
 	ul {
 		list-style: none;
@@ -127,7 +128,7 @@
 	}
 	.grip {
 		cursor: grab;
-		color: var(--gray);
+		color: var(--border-control);
 		letter-spacing: -2px;
 	}
 	.name {
@@ -145,18 +146,19 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.toggle input {
-		accent-color: var(--accent);
+		accent-color: var(--brand-line);
 	}
 	.actions {
+		margin-top: 0;
 		display: flex;
 		gap: 6px;
 	}
 	.btn.small {
 		padding: 5px 10px;
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	.danger {
 		color: var(--danger);
@@ -166,6 +168,6 @@
 		margin: 0;
 	}
 	.small {
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 </style>

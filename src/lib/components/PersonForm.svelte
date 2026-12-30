@@ -95,7 +95,7 @@
 	</div>
 
 	{#if fields.length}
-		<div class="grid">
+		<div class="fields">
 			{#each fields as f (f)}
 				<label>
 					{f}
@@ -126,8 +126,9 @@
 <style>
 	.card {
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 24px;
 		display: flex;
 		flex-direction: column;
@@ -144,7 +145,7 @@
 		gap: 10px 20px;
 	}
 	legend {
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 600;
 		color: var(--muted);
 		margin-bottom: 8px;
@@ -158,7 +159,7 @@
 	}
 	input[type='radio'],
 	input[type='checkbox'] {
-		accent-color: var(--accent);
+		accent-color: var(--brand-line);
 		width: 16px;
 		height: 16px;
 	}
@@ -171,19 +172,19 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 600;
 		color: var(--muted);
 	}
 	input:not([type='radio']):not([type='checkbox']),
 	select {
 		padding: 10px 12px;
-		border-radius: 8px;
-		border: 1px solid var(--input-border);
+		border-radius: var(--radius);
+		border: 1px solid var(--border-control);
 		background: var(--surface);
-		font-size: 14px;
+		font-size: var(--type-row);
 		font-weight: 400;
-		color: var(--ink);
+		color: var(--text);
 		min-width: 0;
 	}
 	.invalid input,
@@ -192,7 +193,7 @@
 	}
 	.err {
 		color: var(--danger);
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 500;
 	}
 	.check {

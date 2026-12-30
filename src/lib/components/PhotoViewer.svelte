@@ -51,10 +51,10 @@
 		display: block;
 		max-width: calc(var(--vw) - 32px);
 		max-height: calc(var(--vh) - 120px);
-		border-radius: 8px;
+		border-radius: var(--radius);
 	}
 	figcaption {
-		font-size: 13px;
+		font-size: var(--type-label);
 		color: #c9c9cc;
 	}
 	button {

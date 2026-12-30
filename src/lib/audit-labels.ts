@@ -8,6 +8,7 @@ export const AUDIT_GROUPS = {
 	access: { label: 'Sign-in and users', actions: ['sign_in', 'sign_in_denied', 'sign_out', 'user_buildings'] },
 	fields: { label: 'Custom fields', actions: ['field_add', 'field_rename', 'field_delete', 'people_bulk_edit'] },
 	buildings: { label: 'Buildings', actions: ['building_add', 'building_update', 'building_delete'] },
+	organization: { label: 'Organization', actions: ['organization_update'] },
 	backup: { label: 'Backups', actions: ['backup_download'] }
 } as const;
 export type AuditGroup = keyof typeof AUDIT_GROUPS;
@@ -57,6 +58,8 @@ export function describeAudit(action: string, details: Details, target: string |
 			return d.from ? `Renamed the building ${String(d.from)} to ${String(d.to)}` : `Changed the building ${String(d.name)}`;
 		case 'building_delete':
 			return `Deleted the building ${String(d.name)}`;
+		case 'organization_update':
+			return d.from !== d.name ? `Renamed the organization from ${String(d.from)} to ${String(d.name)}` : `Changed the organization's short name to ${d.shortName ? String(d.shortName) : 'the full name'}`;
 		case 'field_add':
 			return `Added the field ${String(d.name)}`;
 		case 'field_rename':

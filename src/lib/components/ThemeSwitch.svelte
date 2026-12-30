@@ -28,8 +28,8 @@
 <style>
 	.seg {
 		display: flex;
-		background: var(--ground-2);
-		border-radius: 8px;
+		background: var(--bg);
+		border-radius: var(--radius);
 		padding: 2px;
 	}
 	button {
@@ -39,12 +39,14 @@
 		justify-content: center;
 		border: 0;
 		background: none;
-		padding: 4px 0;
-		border-radius: 6px;
+		padding: 6px 0;
+		min-height: 0;
+		width: auto;
+		border-radius: var(--radius);
 		color: var(--muted);
 		cursor: pointer;
 	}
 	button.on {
-		color: var(--ink);
+		color: var(--text);
 	}
 </style>

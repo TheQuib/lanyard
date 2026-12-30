@@ -17,7 +17,7 @@
 	});
 </script>
 
-<PageHeader title="Templates" subtitle="Badges print with the default template for students and for staff. Open a template to change who it’s for.">
+<PageHeader title="Templates">
 	{#snippet actions()}
 		<form method="POST" action="?/create"><button class="btn primary">New template</button></form>
 	{/snippet}
@@ -41,7 +41,7 @@
 				<div class="row">
 					<form method="POST" action="?/duplicate"><input type="hidden" name="id" value={t.id} /><button class="btn small">Duplicate</button></form>
 					{#if t.isDefault}
-						<span class="tag">Default</span>
+						<span class="status">Default</span>
 					{:else}
 						<form method="POST" action="?/makeDefault" use:enhance><input type="hidden" name="id" value={t.id} /><button class="btn small">Make default</button></form>
 					{/if}
@@ -53,7 +53,7 @@
 
 <style>
 	h2 {
-		font-size: 15px;
+		font-size: var(--type-body);
 		margin: 24px 0 12px;
 	}
 	.grid {
@@ -63,8 +63,9 @@
 	}
 	.card {
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 16px;
 	}
 	.tpl {
@@ -79,7 +80,7 @@
 		margin: auto 0;
 		align-self: center;
 		width: 150px;
-		border-radius: 8px;
+		border-radius: var(--radius);
 		overflow: hidden;
 		box-shadow: 0 0 0 1px var(--border);
 	}
@@ -87,7 +88,7 @@
 		width: 100%;
 	}
 	.preview:hover {
-		box-shadow: 0 0 0 2px var(--accent);
+		box-shadow: 0 0 0 2px var(--brand-line);
 	}
 	.meta {
 		display: flex;
@@ -95,13 +96,13 @@
 		gap: 2px;
 	}
 	.name {
-		font-weight: 700;
-		color: var(--ink);
+		font-weight: 600;
+		color: var(--text);
 		text-decoration: none;
 	}
 	.muted {
 		color: var(--muted);
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	.row {
 		display: flex;
@@ -112,13 +113,8 @@
 	.row .btn {
 		white-space: nowrap;
 	}
-	.tag {
-		font-size: 12px;
-		font-weight: 700;
-		color: var(--accent-ink);
-	}
 	.btn.small {
 		padding: 5px 10px;
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 </style>

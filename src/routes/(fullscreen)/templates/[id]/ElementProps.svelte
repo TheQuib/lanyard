@@ -243,14 +243,12 @@
 
 <style>
 	.eyebrow {
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		color: var(--accent-ink);
-		text-transform: uppercase;
+		font-size: var(--type-count);
+		font-weight: 600;
+		color: var(--brand-ink);
 	}
 	h2 {
-		font-size: 17px;
+		font-size: var(--type-heading);
 		margin: 2px 0 0;
 		overflow-wrap: anywhere;
 	}
@@ -258,18 +256,18 @@
 		display: flex;
 		flex-direction: column;
 		gap: 5px;
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 600;
-		color: var(--ink-2);
+		color: var(--text);
 	}
 	input:not([type='checkbox']):not([type='color']),
 	select {
 		font: inherit;
 		font-weight: 400;
-		font-size: 13px;
+		font-size: var(--type-label);
 		padding: 6px 8px;
 		border: 1px solid var(--border);
-		border-radius: 6px;
+		border-radius: var(--radius);
 		background: var(--surface);
 		min-width: 0;
 		width: 100%;
@@ -286,11 +284,15 @@
 		grid-template-columns: repeat(4, 1fr);
 		gap: 6px;
 	}
+	.four input:not([type="checkbox"]):not([type="color"]) {
+		padding-inline: 6px 2px;
+		appearance: textfield;
+	}
 	.four label {
 		display: flex;
 		flex-direction: column;
 		gap: 3px;
-		font-size: 11px;
+		font-size: var(--type-count);
 		color: var(--muted);
 	}
 	.color {
@@ -304,17 +306,17 @@
 		height: 28px;
 		padding: 0;
 		border: 1px solid var(--border);
-		border-radius: 6px;
+		border-radius: var(--radius);
 		background: none;
 		flex-shrink: 0;
 	}
 	code {
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	.seg {
 		display: flex;
-		background: var(--ground);
-		border-radius: 8px;
+		background: var(--bg);
+		border-radius: var(--radius);
 		padding: 3px;
 	}
 	.seg button {
@@ -322,28 +324,28 @@
 		border: 0;
 		background: none;
 		padding: 5px 0;
-		border-radius: 6px;
+		border-radius: var(--radius);
 		font-weight: 600;
-		font-size: 12px;
+		font-size: var(--type-small);
 		color: var(--muted);
 		cursor: pointer;
 	}
 	.seg button.on {
-		color: var(--ink);
+		color: var(--text);
 	}
 	.seg:not(.pill) button.on {
 		background: var(--surface);
-		color: var(--ink);
-		box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+		color: var(--text);
+		box-shadow: 0 0 0 1px var(--border), var(--shadow);
 	}
 	.toggle {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.toggle input {
-		accent-color: var(--accent);
+		accent-color: var(--brand-line);
 		width: 16px;
 		height: 16px;
 	}
@@ -355,13 +357,13 @@
 	.aligns button {
 		border: 1px solid var(--border);
 		background: var(--surface);
-		border-radius: 6px;
+		border-radius: var(--radius);
 		padding: 5px 0;
 		cursor: pointer;
-		font-size: 14px;
+		font-size: var(--type-row);
 	}
 	.aligns button:hover {
-		border-color: var(--accent);
+		border-color: var(--brand-line);
 	}
 	.row {
 		display: flex;
@@ -373,13 +375,13 @@
 	}
 	.btn.small {
 		padding: 6px 8px;
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	.danger {
 		color: var(--danger);
 	}
 	.hint {
-		font-size: 12px;
+		font-size: var(--type-small);
 		color: var(--muted);
 		margin: 0;
 	}

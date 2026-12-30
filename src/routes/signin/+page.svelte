@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { APP_NAME, DISTRICT } from '#lib/config.ts';
+	import { APP_NAME } from '#lib/config.ts';
 	import Logo from '#lib/components/Logo.svelte';
 
 	let { data } = $props();
@@ -7,21 +7,21 @@
 
 <svelte:head><title>Sign in · {APP_NAME}</title></svelte:head>
 
-<main class="wrap">
-	<section class="card">
-		<div class="brand">
-			<Logo size={40} />
-			<span>{APP_NAME}</span>
-		</div>
-		<p class="muted">{DISTRICT.name}</p>
+<main class="auth-page">
+	<div class="auth-panel">
+	<section class="auth-brand">
+		<Logo size={56} />
+		<div><h1>{APP_NAME}</h1><p>{data.organization}</p></div>
+	</section>
+	<section class="auth-form">
 
 		{#if data.error}
-			<p class="notice error" role="alert">{data.error}</p>
+			<p class="alert error" role="alert">{data.error}</p>
 		{:else if data.signedOut}
-			<p class="notice">Signed out.</p>
+			<p class="alert ok">Signed out.</p>
 		{/if}
 
-		<a class="btn primary wide" href="/auth/login?next={encodeURIComponent(data.next)}">
+		<a class="btn wide" href="/auth/login?next={encodeURIComponent(data.next)}">
 			<svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true">
 				<rect x="1" y="1" width="9" height="9" fill="#f25022" /><rect x="11" y="1" width="9" height="9" fill="#7fba00" />
 				<rect x="1" y="11" width="9" height="9" fill="#00a4ef" /><rect x="11" y="11" width="9" height="9" fill="#ffb900" />
@@ -40,64 +40,15 @@
 			</form>
 		{/if}
 	</section>
+	</div>
 </main>
 
 <style>
-	.wrap {
-		min-height: 100vh;
-		display: grid;
-		place-items: center;
-		padding: 24px 16px;
-		box-sizing: border-box;
-	}
-	.card {
-		width: 100%;
-		max-width: 360px;
-		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
-		padding: 32px 28px;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		font-size: 24px;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-	}
-	.muted {
-		margin: -8px 0 4px;
-		color: var(--muted);
-	}
-	.notice {
-		margin: 0;
-		padding: 10px 12px;
-		border-radius: 8px;
-		background: var(--accent-soft);
-		color: var(--accent-ink);
-		font-weight: 500;
-	}
-	.notice.error {
-		background: var(--danger-soft);
-		color: var(--danger);
-	}
-	.wide {
-		justify-content: center;
-	}
-	.dev {
-		border-top: 1px solid var(--border);
-		padding-top: 16px;
-	}
-	.small {
-		font-size: 12px;
-		margin: 0 0 8px;
-	}
-	.row {
-		display: flex;
-		gap: 8px;
-	}
+	.auth-panel { border: 1px solid var(--border); min-height: 440px; }
+	.auth-brand :global(.logo) { background: var(--on-brand); color: var(--brand); border-radius: var(--radius-l); }
+	.auth-brand :global(.logo svg) { stroke: var(--brand); }
+	.alert { margin: 0; }
+	.wide { height: 46px; font-weight: 600; }
+	.muted { color: var(--muted); font-size: var(--type-label); margin: 0; }
+	.dev .row { display: flex; gap: 8px; }
 </style>

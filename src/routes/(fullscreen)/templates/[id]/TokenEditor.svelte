@@ -77,16 +77,16 @@
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 600;
 		color: var(--muted);
 	}
 	textarea {
 		font: 13px/1.45 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 		padding: 7px 9px;
-		border: 1px solid var(--input-border);
-		border-radius: 6px;
-		color: var(--ink);
+		border: 1px solid var(--border-control);
+		border-radius: var(--radius);
+		color: var(--text);
 		resize: vertical;
 	}
 	.insert {
@@ -97,33 +97,33 @@
 		flex: 1;
 		min-width: 0;
 		padding: 5px 8px;
-		border: 1px solid var(--input-border);
-		border-radius: 6px;
-		font-size: 12px;
+		border: 1px solid var(--border-control);
+		border-radius: var(--radius);
+		font-size: var(--type-small);
 	}
 	.mini {
-		border: 1px solid var(--input-border);
+		border: 1px solid var(--border-control);
 		background: var(--surface);
-		border-radius: 6px;
+		border-radius: var(--radius);
 		font: 12px ui-monospace, 'SF Mono', Menlo, monospace;
 		padding: 4px 8px;
 		cursor: pointer;
 		white-space: nowrap;
 	}
 	.mini:hover {
-		background: var(--ground);
+		background: var(--bg);
 	}
 	.warn {
 		margin: 0;
-		font-size: 12px;
+		font-size: var(--type-small);
 		color: var(--danger);
 	}
 	.result {
 		margin: 0;
-		font-size: 12px;
+		font-size: var(--type-small);
 		padding: 6px 8px;
-		background: var(--ground);
-		border-radius: 6px;
+		background: var(--bg);
+		border-radius: var(--radius);
 		overflow-wrap: anywhere;
 	}
 	.result span {
@@ -132,7 +132,7 @@
 		margin-right: 4px;
 	}
 	details {
-		font-size: 12px;
+		font-size: var(--type-small);
 		color: var(--muted);
 	}
 	summary {
@@ -146,10 +146,10 @@
 		gap: 4px;
 	}
 	code {
-		font-size: 11px;
-		background: var(--ground);
+		font-size: var(--type-count);
+		background: var(--bg);
 		padding: 1px 4px;
-		border-radius: 4px;
-		color: var(--ink);
+		border-radius: var(--radius-s);
+		color: var(--text);
 	}
 </style>

@@ -6,12 +6,5 @@
 <div class="empty">{@render children()}</div>
 
 <style>
-	.empty {
-		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
-		padding: 48px 24px;
-		text-align: center;
-		color: var(--muted);
-	}
+	.empty { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); }
 </style>

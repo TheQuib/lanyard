@@ -83,6 +83,7 @@ Map Entra group object IDs to roles with environment variables.
 
 ### 5. Admin
 - Users and roles view.
+- Organization name and short name, shown on sign-in and through badge fields.
 - Audit log view.
 - Download a backup (consistent SQLite backup plus the photos folder as a zip).
 

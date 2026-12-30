@@ -178,20 +178,20 @@
 
 <style>
 	.drop {
-		border: 1.5px dashed var(--gray);
-		border-radius: 12px;
+		border: 1.5px dashed var(--border-control);
+		border-radius: var(--radius-l);
 		padding: 28px 16px;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		gap: 6px;
 		cursor: pointer;
-		color: var(--ink-2);
+		color: var(--text);
 	}
 	.drop:hover,
 	.drop:focus-within {
-		border-color: var(--accent);
-		background: var(--accent-wash);
+		border-color: var(--brand-line);
+		background: var(--brand-tint);
 	}
 	.drop.busy {
 		cursor: progress;
@@ -208,7 +208,7 @@
 		color: var(--muted);
 	}
 	.ids {
-		font-size: 12px;
+		font-size: var(--type-small);
 		color: var(--muted);
 		overflow-wrap: anywhere;
 		margin-top: 6px !important;
@@ -216,7 +216,7 @@
 	summary {
 		cursor: pointer;
 		font-weight: 600;
-		color: var(--accent-ink);
+		color: var(--brand-ink);
 	}
 	.check {
 		display: flex;
@@ -224,7 +224,7 @@
 		gap: 8px;
 	}
 	.check input {
-		accent-color: var(--accent);
+		accent-color: var(--brand-line);
 	}
 	.row {
 		display: flex;
@@ -232,20 +232,20 @@
 	}
 	.bar {
 		height: 8px;
-		border-radius: 4px;
-		background: var(--ground-2);
+		border-radius: var(--radius-s);
+		background: var(--bg);
 		overflow: hidden;
 	}
 	.bar div {
 		height: 100%;
-		background: var(--accent);
+		background: var(--brand);
 		transition: width 0.15s;
 	}
 	.fails {
 		list-style: none;
 		padding: 0;
 		margin: 6px 0 0;
-		font-size: 13px;
+		font-size: var(--type-label);
 		max-height: 200px;
 		overflow-y: auto;
 	}

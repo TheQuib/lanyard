@@ -21,6 +21,6 @@
 <style>
 	.btn.small {
 		padding: 5px 10px;
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 </style>

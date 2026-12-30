@@ -35,11 +35,11 @@
 		box-sizing: border-box;
 		padding: 12px 8px 12px 12px;
 		background: var(--surface);
-		color: var(--ink);
+		color: var(--text);
 		border: 1px solid var(--border);
-		border-radius: 12px;
-		box-shadow: 0 10px 30px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06), 0 0 0 1px var(--border);
-		font: 14px/1.4 Inter, system-ui, sans-serif;
+		border-radius: var(--radius-l);
+		box-shadow: var(--shadow-lg);
+		font: var(--type-row)/1.4 var(--font);
 	}
 	.icon {
 		flex: none;
@@ -49,11 +49,11 @@
 		width: 30px;
 		height: 30px;
 		border-radius: 50%;
-		background: var(--accent-soft);
-		color: var(--accent-ink);
+		background: var(--brand-tint);
+		color: var(--brand-ink);
 	}
 	.error .icon {
-		background: var(--danger-soft);
+		background: var(--danger-bg);
 		color: var(--danger);
 	}
 	.icon svg {
@@ -73,7 +73,7 @@
 	}
 	.body {
 		color: var(--muted);
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.close {
 		flex: none;
@@ -81,7 +81,7 @@
 		height: 26px;
 		padding: 0;
 		border: 0;
-		border-radius: 6px;
+		border-radius: var(--radius);
 		background: none;
 		color: var(--muted);
 		display: inline-flex;
@@ -90,8 +90,8 @@
 		cursor: pointer;
 	}
 	.close:hover {
-		background: var(--ground);
-		color: var(--ink);
+		background: var(--bg);
+		color: var(--text);
 	}
 	@media (max-width: 767px) {
 		.toast {

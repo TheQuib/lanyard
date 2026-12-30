@@ -40,10 +40,16 @@
 	};
 </script>
 
-<dialog bind:this={dialog} onclose={onclose} aria-labelledby="bulk-title">
+<dialog class="dialog" bind:this={dialog} onclose={onclose} aria-labelledby="bulk-title">
 	<form method="POST" action="?/bulkEdit" use:enhance={submit}>
-		<h2 id="bulk-title">Edit {count.toLocaleString()} {count === 1 ? 'person' : 'people'}</h2>
-		<p class="muted">Tick the fields to change. Everything else stays as it is. Leave a ticked field blank to clear it.</p>
+		<div class="dialog-head">
+			<div class="dialog-title"><h2 id="bulk-title">Edit {count.toLocaleString()} {count === 1 ? 'person' : 'people'}</h2></div>
+			<button type="button" class="dialog-close" aria-label="Close" onclick={() => dialog.close()}>
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+			</button>
+		</div>
+		<div class="dialog-body">
+		<p class="hint">Tick the fields to change. Leave a ticked field blank to clear it.</p>
 
 		{#if ids}{#each ids as id (id)}<input type="hidden" name="id" value={id} />{/each}{:else}<input type="hidden" name="all" value="1" /><input type="hidden" name="filters" value={filters} />{/if}
 
@@ -76,40 +82,24 @@
 			{/each}
 		</div>
 
-		{#if error}<p class="err" role="alert">{error}</p>{/if}
-		<div class="buttons">
-			<button type="button" class="btn" onclick={() => dialog.close()}>Cancel</button>
+		{#if error}<p class="alert error" role="alert">{error}</p>{/if}
+		<div class="dialog-actions">
+			<button type="button" class="btn push" onclick={() => dialog.close()}>Cancel</button>
 			<button class="btn primary" disabled={busy || ticked === 0}>{busy ? 'Saving…' : `Change ${count.toLocaleString()} ${count === 1 ? 'person' : 'people'}`}</button>
+		</div>
 		</div>
 	</form>
 </dialog>
 
 <style>
-	dialog {
-		border: 0;
-		border-radius: 14px;
-		padding: 0;
-		width: min(560px, calc(100vw - 24px));
-		max-height: calc(100dvh / var(--content-zoom) - 40px);
-		box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+	@media (min-width: 768px) {
+		.dialog {
+			width: 560px;
+		}
 	}
-	dialog::backdrop {
-		background: rgb(20 20 20 / 0.4);
-	}
-	form {
-		padding: 22px 24px;
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
-	}
-	h2 {
-		margin: 0;
-		font-size: 18px;
-	}
-	.muted {
-		margin: 0;
-		color: var(--muted);
-		font-size: 13px;
+	.hint {
+		margin: 0 0 16px;
+		font-size: var(--type-label);
 	}
 	.rows {
 		display: grid;
@@ -119,35 +109,30 @@
 	}
 	.tick {
 		display: flex;
-		gap: 8px;
+		gap: 9px;
 		align-items: center;
 		font-weight: 600;
-		font-size: 14px;
-	}
-	.tick input {
-		width: 18px;
-		height: 18px;
-		accent-color: var(--accent);
+		font-size: var(--type-row);
 	}
 	.rows input:not([type='checkbox']),
 	.rows select {
+		width: 100%;
 		padding: 8px 10px;
-		border: 1px solid var(--input-border);
-		border-radius: 8px;
+		border: 1px solid var(--border-control);
+		border-radius: var(--radius);
+		background: var(--surface);
+		font: inherit;
+		font-size: var(--type-row);
+		color: inherit;
 		min-width: 0;
 	}
-	.rows :disabled {
-		background: var(--ground);
+	.rows input:not([type='checkbox']):disabled,
+	.rows select:disabled {
+		background: var(--bg);
 		opacity: 0.6;
 	}
-	.err {
-		color: var(--danger);
-		margin: 0;
-	}
-	.buttons {
-		display: flex;
-		justify-content: flex-end;
-		gap: 10px;
+	.alert {
+		margin: 14px 0 0;
 	}
 	@media (max-width: 480px) {
 		.rows {

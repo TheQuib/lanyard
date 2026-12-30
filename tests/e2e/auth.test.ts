@@ -18,9 +18,15 @@ test('viewers see People but not Admin', async ({ page }) => {
 test('admins see every section and can sign out', async ({ page }) => {
 	await page.goto('/signin');
 	await page.getByRole('button', { name: 'Admin' }).click();
-	for (const name of ['People', 'Photos', 'Print queue', 'Templates', 'Admin']) {
-		await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+	for (const name of ['People', 'Import', 'Print', 'Templates', 'Admin']) {
+		await expect(page.getByRole('navigation').getByRole('link', { name, exact: true })).toBeVisible();
 	}
-	await page.getByRole('button', { name: 'Sign out' }).click();
+	// The menu needs the page's script, so a click before it loads does nothing.
+	const signOut = page.getByRole('button', { name: 'Sign out' });
+	await expect(async () => {
+		if (!(await signOut.isVisible())) await page.getByRole('button', { name: 'Account' }).click();
+		await expect(signOut).toBeVisible({ timeout: 500 });
+	}).toPass();
+	await signOut.click();
 	await expect(page.getByText('Signed out.')).toBeVisible();
 });

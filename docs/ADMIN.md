@@ -20,7 +20,7 @@ Entra app registration, role groups, `.env` and first start are in the
 ## Light and dark
 
 Lanyard follows the computer's light or dark setting. Anyone can override it for their browser with
-the three buttons at the bottom of the sidebar (match computer, light, dark). Badges, badge previews,
+the three **Theme** buttons in the account menu (match computer, light, dark). Badges, badge previews,
 the designer's card and the print pages always stay light, because that's how badges print.
 
 ## Importing people and photos
@@ -67,6 +67,16 @@ and what changed. **Full history** opens the audit log filtered to imports.
 **Year rollover:** import the new full export with **This file lists everyone**, then use bulk
 edit on **People** for anything the export doesn't carry (for example, tick grade 9 and set the
 building).
+
+## Organization
+
+**Admin → Organization** sets the organization's name and an optional short name (blank means use
+the name). The name shows on the sign-in page.
+
+Badges show them through the **Organization** and **Organization short name** fields in the
+designer. New installs start with templates that use these fields. Templates made before this
+setting existed have the name typed in as plain text: open the template, click the name, and
+replace the text with `{organization}` or `{organizationShort}`.
 
 ## Buildings
 
@@ -140,7 +150,8 @@ Operators can only change people in their buildings. Every bulk change is in the
 - Templates that have printed badges can't be deleted.
 - Fonts are limited to Inter, Arial, Georgia and Courier New so badges look the same on every PC.
 - Logos are stored inside the template (PNG or JPEG, up to about 500 KB).
-- The district's return address and phone on the badge back are plain text in the template.
+- The return address and phone on the badge back, and the mark and tagline on the front, are plain
+  text in the template.
 - Text and data fields can be turned 90° either way or 180° (**Rotate** in the text properties),
   for example a vertical grade or year along the edge of the badge.
 - **Placeholders (pro mode):** text can mix fixed words with fields. Static text always supports
@@ -190,7 +201,7 @@ photos, prints, template and field changes, building assignments and backups. Fi
 
 ## Versions and updating
 
-The running version shows at the bottom of the sidebar (for example **Lanyard v0.3.0**) and at
+The running version shows in the account menu (for example **Lanyard v0.3.0**) and at
 `/healthz`, which anyone on the network can read without signing in:
 
 ```sh

@@ -165,7 +165,7 @@
 	const plural = (v: number, one: string, many = one + 's') => `${n(v)} ${v === 1 ? one : many}`;
 </script>
 
-<PageHeader title="Import" subtitle="Bring in the photographer's data file and photos, or any CSV export, in bulk." />
+<PageHeader title="Import" />
 
 {#if !data.canImportPeople}
 	<!-- Operators: photos only. -->
@@ -428,7 +428,7 @@
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.hist li {
 		display: grid;
@@ -445,20 +445,32 @@
 			grid-template-columns: 1fr;
 		}
 	}
+	@media (max-width: 600px) {
+		h2 .light {
+			display: none;
+		}
+	}
 	.light {
 		font-weight: 400;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	code {
-		font-size: 12px;
-		background: var(--ground);
+		font-size: var(--type-small);
+		background: var(--bg);
 		padding: 1px 5px;
-		border-radius: 4px;
+		border-radius: var(--radius-s);
+	}
+	.card + :global(.card) {
+		margin-top: 0;
+	}
+	.card :global(p) {
+		margin: 0;
 	}
 	.card {
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 20px;
 		margin-bottom: 16px;
 		display: flex;
@@ -468,7 +480,7 @@
 	}
 	h2 {
 		margin: 0;
-		font-size: 16px;
+		font-size: var(--type-lead);
 		display: flex;
 		align-items: center;
 		gap: 10px;
@@ -476,10 +488,10 @@
 	.num {
 		width: 24px;
 		height: 24px;
-		border-radius: 12px;
-		background: var(--accent-soft);
-		color: var(--accent-ink);
-		font-size: 12px;
+		border-radius: var(--radius-l);
+		background: var(--brand-tint);
+		color: var(--brand-ink);
+		font-size: var(--type-small);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -495,7 +507,7 @@
 		color: var(--muted);
 	}
 	.small {
-		font-size: 12px;
+		font-size: var(--type-small);
 		margin: 0;
 	}
 	.strong {
@@ -507,8 +519,8 @@
 		margin-right: 6px;
 	}
 	.drop {
-		border: 1.5px dashed var(--gray);
-		border-radius: 12px;
+		border: 1.5px dashed var(--border-control);
+		border-radius: var(--radius-l);
 		padding: 32px 16px;
 		display: flex;
 		flex-direction: column;
@@ -516,12 +528,12 @@
 		gap: 6px;
 		text-align: center;
 		cursor: pointer;
-		color: var(--ink-2);
+		color: var(--text);
 	}
 	.drop:hover,
 	.drop:focus-within {
-		border-color: var(--accent);
-		background: var(--accent-wash);
+		border-color: var(--brand-line);
+		background: var(--brand-tint);
 	}
 	.template {
 		display: flex;
@@ -553,7 +565,7 @@
 	}
 	th {
 		text-align: left;
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 600;
 		color: var(--muted);
 		padding: 6px 8px;
@@ -575,8 +587,8 @@
 	select,
 	input:not([type='checkbox']):not([type='file']) {
 		padding: 8px 10px;
-		border-radius: 8px;
-		border: 1px solid var(--input-border);
+		border-radius: var(--radius);
+		border: 1px solid var(--border-control);
 		background: var(--surface);
 	}
 	.map select {
@@ -587,7 +599,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 600;
 		color: var(--muted);
 	}
@@ -601,9 +613,9 @@
 		gap: 16px;
 	}
 	.fixed select {
-		font-size: 14px;
+		font-size: var(--type-row);
 		font-weight: 500;
-		color: var(--ink);
+		color: var(--text);
 		min-width: 200px;
 	}
 	.check {
@@ -611,12 +623,12 @@
 		gap: 10px;
 		align-items: flex-start;
 		padding: 12px;
-		border-radius: 8px;
-		background: var(--ground);
+		border-radius: var(--radius);
+		background: var(--bg);
 	}
 	.check input {
 		margin-top: 3px;
-		accent-color: var(--accent);
+		accent-color: var(--brand-line);
 	}
 	.check span {
 		display: flex;
@@ -636,7 +648,7 @@
 	.problems {
 		margin: 0;
 		padding-left: 18px;
-		color: var(--accent-ink);
+		color: var(--brand-ink);
 	}
 	.stats {
 		display: grid;
@@ -645,55 +657,55 @@
 		margin-bottom: 12px;
 	}
 	.stat {
-		border-radius: 8px;
+		border-radius: var(--radius);
 		box-shadow: 0 0 0 1px var(--border);
 		padding: 12px;
 		display: flex;
 		flex-direction: column;
 		color: var(--muted);
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.unknown {
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
 		padding: 12px 14px;
-		border-radius: 10px;
-		background: var(--danger-soft);
-		box-shadow: 0 0 0 1px var(--danger-edge);
+		border-radius: var(--radius);
+		background: var(--danger-bg);
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 35%, var(--border));
 		color: var(--danger);
 	}
 	.mismatch {
 		padding: 12px 14px;
-		border-radius: 10px;
-		background: var(--accent-soft);
-		box-shadow: 0 0 0 1px var(--accent-edge);
-		color: var(--accent-ink);
+		border-radius: var(--radius);
+		background: var(--brand-tint);
+		box-shadow: 0 0 0 1px var(--brand-line);
+		color: var(--brand-ink);
 	}
 	.mismatch + .mismatch {
 		margin-top: 10px;
 	}
 	.mismatch p {
 		margin: 6px 0 0;
-		font-size: 13px;
-		color: var(--ink);
+		font-size: var(--type-label);
+		color: var(--text);
 	}
 	.unknown ul {
 		margin: 0;
 		padding-left: 18px;
 	}
 	.unknown .check {
-		color: var(--ink);
+		color: var(--text);
 	}
 	.stat.warn {
-		background: var(--accent-soft);
-		box-shadow: 0 0 0 1px var(--accent-edge);
-		color: var(--accent-ink);
+		background: var(--brand-tint);
+		box-shadow: 0 0 0 1px var(--brand-line);
+		color: var(--brand-ink);
 	}
 	.big {
-		font-size: 24px;
-		font-weight: 800;
-		color: var(--ink);
+		font-size: var(--type-title);
+		font-weight: 600;
+		color: var(--text);
 	}
 	details {
 		border-top: 1px solid var(--border);

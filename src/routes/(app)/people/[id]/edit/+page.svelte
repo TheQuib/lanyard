@@ -65,8 +65,9 @@
 	.photos {
 		margin-top: 20px;
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 20px 24px;
 		max-width: 640px;
 		box-sizing: border-box;
@@ -82,7 +83,7 @@
 	}
 	h2 {
 		margin: 0;
-		font-size: 16px;
+		font-size: var(--type-lead);
 	}
 	ul {
 		list-style: none;
@@ -102,7 +103,7 @@
 	.view {
 		padding: 0;
 		border: 0;
-		border-radius: 8px;
+		border-radius: var(--radius);
 		background: none;
 		line-height: 0;
 		cursor: zoom-in;
@@ -114,29 +115,29 @@
 		width: 96px;
 		height: 120px;
 		object-fit: cover;
-		border-radius: 8px;
-		background: var(--ground-2);
+		border-radius: var(--radius);
+		background: var(--bg);
 		outline: 1px solid var(--border);
 	}
 	li.current img {
-		outline: 3px solid var(--accent);
+		outline: 3px solid var(--brand-line);
 	}
 	.tag {
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 600;
-		color: var(--accent-ink);
+		color: var(--brand-ink);
 		padding: 4px 0;
 	}
 	.btn.small {
 		padding: 5px 10px;
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	.muted {
 		color: var(--muted);
 		margin: 8px 0 0;
 	}
 	.small {
-		font-size: 11px;
+		font-size: var(--type-count);
 		margin: 0;
 		text-align: center;
 	}

@@ -4,6 +4,7 @@ import { toBadgeData } from '#lib/badge/data.ts';
 import { TemplateError } from '#lib/badge/validate.ts';
 import { requireRole } from '#lib/server/guard.ts';
 import { getPlatform } from '#lib/server/platform.ts';
+import { getOrganization } from '#lib/server/organization.ts';
 import { customFieldKeys } from '#lib/server/roster/search.ts';
 import { samplePeople } from '#lib/server/template-samples.ts';
 import { deleteTemplate, duplicateTemplate, getTemplate, saveTemplate, setDefaultTemplate, toBadgeTemplate } from '#lib/server/templates.ts';
@@ -13,7 +14,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	requireRole(locals, 'admin');
 	const { db } = getPlatform();
 	const row = await getTemplate(db, params.id);
-	const samples = await samplePeople(db);
+	const [samples, organization] = await Promise.all([samplePeople(db), getOrganization(db)]);
 	return {
 		id: row.id,
 		name: row.name,
@@ -22,9 +23,10 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		template: toBadgeTemplate(row),
 		sample: row.sample ?? null,
 		samples: {
-			student: samples.student.map((s) => ({ key: s.key, label: s.label, data: toBadgeData(s.person) })),
-			staff: samples.staff.map((s) => ({ key: s.key, label: s.label, data: toBadgeData(s.person) }))
+			student: samples.student.map((s) => ({ key: s.key, label: s.label, data: toBadgeData(s.person, organization) })),
+			staff: samples.staff.map((s) => ({ key: s.key, label: s.label, data: toBadgeData(s.person, organization) }))
 		},
+		organization,
 		customFields: await customFieldKeys(db),
 		buildings: (await listBuildings(db)).map((b) => ({ name: b.name, shortName: b.shortName, abbreviation: b.abbreviation }))
 	};

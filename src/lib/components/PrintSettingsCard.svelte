@@ -53,7 +53,7 @@
 	</fieldset>
 
 	<div class="row">
-		<a class="btn primary" href="/print/calibrate" target="_blank" rel="noopener">Print alignment test badge</a>
+		<a class="btn" href="/print/calibrate" target="_blank" rel="noopener">Print alignment test badge</a>
 		<button class="btn" onclick={() => (settings = { ...DEFAULT_PRINT_SETTINGS })}>Reset</button>
 	</div>
 	<p class="muted small">In the print dialog, pick the card printer, set margins to None and scale to 100%. Turn off headers and footers.</p>
@@ -62,12 +62,17 @@
 <style>
 	.card {
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 18px 20px;
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
+	}
+	.card {
+		margin-top: 0;
+		font-size: var(--type-row);
 	}
 	.head {
 		display: flex;
@@ -76,11 +81,11 @@
 	}
 	h2 {
 		margin: 0;
-		font-size: 16px;
+		font-size: var(--type-lead);
 	}
 	.saved {
-		color: var(--accent-ink);
-		font-size: 13px;
+		color: var(--brand-ink);
+		font-size: var(--type-label);
 		font-weight: 600;
 	}
 	.muted {
@@ -88,7 +93,7 @@
 		margin: 0;
 	}
 	.small {
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	fieldset {
 		border: 0;
@@ -109,7 +114,7 @@
 	}
 	input[type='radio'],
 	input[type='checkbox'] {
-		accent-color: var(--accent);
+		accent-color: var(--brand-line);
 	}
 	.nudge {
 		display: flex;
@@ -118,8 +123,8 @@
 	.nudge input {
 		width: 72px;
 		padding: 6px 8px;
-		border: 1px solid var(--border);
-		border-radius: 6px;
+		border: 1px solid var(--border-control);
+		border-radius: var(--radius);
 	}
 	.row {
 		display: flex;

@@ -7,7 +7,7 @@
 	const n = (v: number) => v.toLocaleString();
 </script>
 
-<PageHeader title="Admin" subtitle="Download everything Lanyard stores, to keep somewhere safe." />
+<PageHeader title="Admin" />
 <AdminTabs />
 
 <section class="card">
@@ -24,8 +24,9 @@
 	.card {
 		max-width: 640px;
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 20px 24px;
 		display: flex;
 		flex-direction: column;
@@ -33,13 +34,13 @@
 	}
 	h2 {
 		margin: 0;
-		font-size: 16px;
+		font-size: var(--type-lead);
 	}
 	p {
 		margin: 0;
 	}
 	.muted {
 		color: var(--muted);
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 </style>

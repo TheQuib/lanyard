@@ -29,6 +29,6 @@
 		text-align: center;
 	}
 	h1 {
-		font-size: 22px;
+		font-size: var(--type-title);
 	}
 </style>

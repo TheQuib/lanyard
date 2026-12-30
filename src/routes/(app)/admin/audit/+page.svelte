@@ -18,7 +18,7 @@
 	const oldest = $derived(data.entries.at(-1)?.at);
 </script>
 
-<PageHeader title="Admin" subtitle="Everything people change in Lanyard is recorded here." />
+<PageHeader title="Admin" />
 <AdminTabs />
 
 <div class="filters">
@@ -61,15 +61,18 @@
 		margin-bottom: 14px;
 	}
 	select {
+		width: auto;
+		font-size: var(--type-row);
 		padding: 8px 10px;
-		border: 1px solid var(--input-border);
-		border-radius: 8px;
+		border: 1px solid var(--border-control);
+		border-radius: var(--radius);
 		background: var(--surface);
 	}
 	.card {
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 6px 20px 14px;
 	}
 	ul {
@@ -77,13 +80,16 @@
 		margin: 0;
 		padding: 0;
 	}
+	li:last-child {
+		border-bottom: 0;
+	}
 	li {
 		display: grid;
 		grid-template-columns: 170px 160px 1fr;
 		gap: 4px 16px;
 		padding: 10px 0;
 		border-bottom: 1px solid var(--border);
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	time {
 		color: var(--muted);
@@ -103,13 +109,16 @@
 	}
 	.btn.small {
 		padding: 7px 12px;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.muted {
 		color: var(--muted);
 	}
 	@media (max-width: 700px) {
-		li {
+		li:last-child {
+		border-bottom: 0;
+	}
+	li {
 			grid-template-columns: 1fr auto;
 		}
 		.what {

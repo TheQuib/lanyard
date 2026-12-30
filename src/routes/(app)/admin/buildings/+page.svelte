@@ -14,7 +14,7 @@
 	});
 </script>
 
-<PageHeader title="Admin" subtitle="The district's buildings. People can only be put in buildings on this list." />
+<PageHeader title="Admin" />
 <AdminTabs />
 
 <section class="card">
@@ -79,8 +79,9 @@
 	.card {
 		max-width: 920px;
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 18px 20px;
 		display: flex;
 		flex-direction: column;
@@ -96,21 +97,27 @@
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 600;
 		color: var(--muted);
 		min-width: 0;
 	}
 	label input {
 		padding: 8px 11px;
-		border: 1px solid var(--input-border);
-		border-radius: 8px;
+		border: 1px solid var(--border-control);
+		border-radius: var(--radius);
 		font: inherit;
-		font-size: 14px;
+		font-size: var(--type-row);
 		font-weight: 400;
-		color: var(--ink);
+		color: var(--text);
 	}
 	@media (max-width: 720px) {
+		td:nth-child(2),
+		th:nth-child(2),
+		td:nth-child(3):not(:only-child),
+		th:nth-child(3) {
+			display: none;
+		}
 		.grid {
 			grid-template-columns: 1fr;
 		}
@@ -118,11 +125,11 @@
 	table {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 14px;
+		font-size: var(--type-row);
 	}
 	th {
 		text-align: left;
-		font-size: 12px;
+		font-size: var(--type-small);
 		color: var(--muted);
 		font-weight: 600;
 		padding: 6px 8px;
@@ -133,7 +140,7 @@
 		vertical-align: middle;
 	}
 	tr.editing td {
-		background: var(--ground);
+		background: var(--bg);
 	}
 	.name {
 		font-weight: 600;
@@ -142,9 +149,13 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.actions {
-		display: flex;
-		gap: 6px;
-		justify-content: flex-end;
+		display: table-cell;
+		text-align: right;
+		white-space: nowrap;
+	}
+	.actions form {
+		display: inline-block;
+		margin-left: 4px;
 	}
 	.row {
 		display: flex;
@@ -152,7 +163,7 @@
 	}
 	.btn.small {
 		padding: 5px 10px;
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	.danger {
 		color: var(--danger);
@@ -162,9 +173,9 @@
 		margin: 0;
 	}
 	.small {
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	code {
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 </style>

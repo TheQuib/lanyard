@@ -11,7 +11,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 	const [{ options, building }, organization] = await Promise.all([buildingChoice(db, user, cookies), getOrganization(db)]);
 	return {
 		user: { name: user.name, role: user.role },
-		buildings: options,
+		buildingOptions: options,
 		building,
 		organization,
 		theme: readTheme(cookies.get(THEME_COOKIE))

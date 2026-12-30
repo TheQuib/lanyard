@@ -253,7 +253,7 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="screen">
-	<section class="stage">
+	<section class="stage theme-dark">
 		<header>
 			<a class="back" href={data.back}>
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -294,7 +294,7 @@
 					{:else if cameraError}
 						<p class="cam-error" role="alert">{cameraError}</p>
 					{:else}
-						<svg class="oval" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="200" cy="205" rx="107" ry="135" fill="none" stroke="#d38229" stroke-width="3" stroke-dasharray="10 8" vector-effect="non-scaling-stroke" /></svg>
+						<svg class="oval" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="200" cy="205" rx="107" ry="135" fill="none" stroke="var(--brand-line)" stroke-width="3" stroke-dasharray="10 8" vector-effect="non-scaling-stroke" /></svg>
 						<span class="hint">Center face in the oval</span>
 					{/if}
 				</div>
@@ -328,7 +328,7 @@
 	<aside class="queue">
 		{#if current}
 			<div>
-				<span class="label">NOW</span>
+				<span class="label">Now</span>
 				<h1>{current.firstName} {current.lastName}</h1>
 				<p class="muted">{current.detail}</p>
 				{#if current.photoId}<p class="has">Has a photo. Saving replaces it; the old one is kept.</p>{/if}
@@ -342,7 +342,7 @@
 			</div>
 
 			<div class="next">
-				<span class="label">UP NEXT</span>
+				<span class="label">Up next</span>
 				{#each upNext as p (p.id)}
 					<button type="button" class="person" onclick={() => pick(p)}>
 						<span class="initials">{initials(p)}</span>
@@ -388,8 +388,8 @@
 	.stage {
 		flex: 1 1 auto;
 		min-width: 0;
-		background: #1b1b1d;
-		color: #fff;
+		background: var(--bg);
+		color: var(--text);
 		display: flex;
 		flex-direction: column;
 		padding: 16px 24px 24px;
@@ -407,13 +407,13 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		color: #fff;
+		color: var(--text);
 		text-decoration: none;
 		font-weight: 600;
 		justify-self: start;
 	}
 	.back:hover {
-		color: #f3d3ad;
+		color: var(--brand-ink);
 	}
 	.title {
 		font-weight: 600;
@@ -421,8 +421,8 @@
 	}
 	.cam {
 		justify-self: end;
-		font-size: 12px;
-		color: #a4a5a5;
+		font-size: var(--type-small);
+		color: var(--muted);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -441,9 +441,9 @@
 		height: 100%;
 		max-width: 100%;
 		aspect-ratio: 4 / 5;
-		border-radius: 12px;
+		border-radius: var(--radius-l);
 		overflow: hidden;
-		background: #2a2a2e;
+		background: var(--surface);
 	}
 	video {
 		width: 100%;
@@ -467,9 +467,10 @@
 		left: 50%;
 		transform: translateX(-50%);
 		padding: 6px 12px;
-		border-radius: 999px;
-		background: rgba(27, 27, 29, 0.75);
-		font-size: 13px;
+		border-radius: var(--radius-full);
+		background: color-mix(in srgb, var(--bg) 80%, transparent);
+		color: var(--text);
+		font-size: var(--type-label);
 		font-weight: 600;
 		white-space: nowrap;
 	}
@@ -482,7 +483,7 @@
 		justify-content: center;
 		text-align: center;
 		padding: 24px;
-		color: #e8e8ea;
+		color: var(--text);
 	}
 	.controls {
 		display: flex;
@@ -493,10 +494,10 @@
 	}
 	.ghost {
 		padding: 11px 18px;
-		border-radius: 8px;
-		border: 1px solid #4a4a50;
-		background: transparent;
-		color: #fff;
+		border-radius: var(--radius);
+		border: 1px solid var(--border-control);
+		background: var(--surface);
+		color: var(--text);
 		font-weight: 600;
 		cursor: pointer;
 		min-width: 116px;
@@ -509,9 +510,10 @@
 		width: 68px;
 		height: 68px;
 		border-radius: 50%;
-		border: 4px solid #fff;
-		background: var(--accent);
-		box-shadow: inset 0 0 0 3px #1b1b1d;
+		padding: 0;
+		border: 4px solid var(--text) !important;
+		background: var(--brand);
+		box-shadow: inset 0 0 0 3px var(--bg);
 		cursor: pointer;
 		flex-shrink: 0;
 	}
@@ -523,11 +525,11 @@
 	}
 	.save {
 		padding: 12px 22px;
-		border-radius: 8px;
+		border-radius: var(--radius);
 		border: 0;
-		background: var(--accent);
-		color: var(--on-accent);
-		font-weight: 700;
+		background: var(--brand);
+		color: var(--on-brand);
+		font-weight: 600;
 		cursor: pointer;
 		min-width: 150px;
 	}
@@ -540,11 +542,11 @@
 	}
 	.finished h2 {
 		margin: 0;
-		font-size: 24px;
+		font-size: var(--type-title);
 	}
 	.finished p {
 		margin: 0 0 12px;
-		color: #c9c9cc;
+		color: var(--muted);
 	}
 	.toast {
 		position: absolute;
@@ -553,9 +555,9 @@
 		transform: translateX(-50%);
 		margin: 0;
 		padding: 8px 14px;
-		border-radius: 8px;
-		background: #fff;
-		color: #1b1b1d;
+		border-radius: var(--radius);
+		background: var(--text);
+		color: var(--bg);
 		font-weight: 600;
 		white-space: nowrap;
 		max-width: calc(100% - 32px);
@@ -563,13 +565,13 @@
 		text-overflow: ellipsis;
 	}
 	.toast.error {
-		background: #9b1c1c;
-		color: #fff;
+		background: var(--danger);
+		color: var(--bg);
 	}
 	.queue {
 		flex: 0 0 300px;
 		background: var(--surface);
-		color: var(--ink);
+		color: var(--text);
 		padding: 24px 20px;
 		display: flex;
 		flex-direction: column;
@@ -578,16 +580,15 @@
 		box-sizing: border-box;
 	}
 	.label {
-		font-size: 12px;
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		color: var(--accent-ink);
+		font-size: var(--type-small);
+		font-weight: 600;
+		color: var(--brand-ink);
 	}
 	.next .label {
 		color: var(--muted);
 	}
 	h1 {
-		font-size: 24px;
+		font-size: var(--type-title);
 		margin: 4px 0 2px;
 	}
 	.muted {
@@ -595,28 +596,28 @@
 		margin: 0;
 	}
 	.small {
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.has {
 		margin: 8px 0 0;
-		font-size: 12px;
-		color: var(--accent-ink);
+		font-size: var(--type-small);
+		color: var(--brand-ink);
 	}
 	.counts {
 		display: flex;
 		justify-content: space-between;
-		font-size: 13px;
+		font-size: var(--type-label);
 		margin-bottom: 6px;
 	}
 	.bar {
 		height: 6px;
 		border-radius: 3px;
-		background: var(--ground-2);
+		background: var(--bg);
 		overflow: hidden;
 	}
 	.bar div {
 		height: 100%;
-		background: var(--accent);
+		background: var(--brand);
 		transition: width 0.2s;
 	}
 	.next,
@@ -640,16 +641,16 @@
 		width: 100%;
 	}
 	.person:hover strong {
-		color: var(--accent-ink);
+		color: var(--brand-ink);
 	}
 	.initials {
 		width: 32px;
 		height: 32px;
 		box-sizing: border-box;
-		border-radius: 16px;
-		border: 1.5px dashed var(--gray);
-		font-size: 11px;
-		font-weight: 700;
+		border-radius: 50%;
+		background: var(--border);
+		font-size: var(--type-count);
+		font-weight: 600;
 		color: var(--muted);
 		display: flex;
 		align-items: center;
@@ -663,16 +664,17 @@
 	}
 	.who strong {
 		font-weight: 600;
-		font-size: 14px;
+		font-size: var(--type-row);
 	}
 	.who small {
 		color: var(--muted);
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	.spacer {
 		flex: 1;
 	}
 	.actions {
+		margin: 0;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 10px;
@@ -685,8 +687,8 @@
 	}
 	.find input {
 		padding: 10px 12px;
-		border-radius: 8px;
-		border: 1px solid var(--input-border);
+		border-radius: var(--radius);
+		border: 1px solid var(--border-control);
 		background: var(--surface);
 	}
 	.find .btn {
@@ -716,8 +718,8 @@
 			gap: 8px;
 			margin-top: 8px;
 			padding: 10px 12px;
-			background: rgb(255 255 255 / 0.08);
-			border-radius: 10px;
+			background: var(--surface);
+			border-radius: var(--radius);
 		}
 		.who-now {
 			flex: 1;
@@ -726,13 +728,13 @@
 			flex-direction: column;
 		}
 		.who-now strong {
-			font-size: 17px;
+			font-size: var(--type-heading);
 			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
 		}
 		.who-now small {
-			color: #c8c8cb;
+			color: var(--muted);
 			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
@@ -748,7 +750,7 @@
 		.ghost.small {
 			padding: 8px 12px;
 			min-width: 0;
-			font-size: 13px;
+			font-size: var(--type-label);
 		}
 		.controls {
 			gap: 16px;

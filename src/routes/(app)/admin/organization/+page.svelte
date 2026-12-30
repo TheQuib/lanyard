@@ -12,7 +12,7 @@
 	});
 </script>
 
-<PageHeader title="Admin" subtitle="Who the badges are for." />
+<PageHeader title="Admin" />
 <AdminTabs />
 
 <section class="card">
@@ -33,8 +33,9 @@
 		max-width: 640px;
 		box-sizing: border-box;
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-l);
+		box-shadow: var(--shadow);
 		padding: 20px 24px;
 		display: flex;
 		flex-direction: column;
@@ -49,22 +50,22 @@
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		font-size: 12px;
+		font-size: var(--type-label);
 		font-weight: 600;
 		color: var(--muted);
 	}
 	input {
 		padding: 9px 12px;
-		border: 1px solid var(--input-border);
-		border-radius: 8px;
+		border: 1px solid var(--border-control);
+		border-radius: var(--radius);
 		background: var(--surface);
-		font-size: 14px;
+		font-size: var(--type-row);
 		font-weight: 400;
-		color: var(--ink);
+		color: var(--text);
 	}
 	.muted {
 		margin: 0;
 		color: var(--muted);
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 </style>

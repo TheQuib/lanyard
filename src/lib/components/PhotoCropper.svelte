@@ -124,11 +124,11 @@
 		max-height: 100%;
 		max-width: 100%;
 		aspect-ratio: 4 / 5;
-		border-radius: 12px;
+		border-radius: var(--radius-l);
 		overflow: hidden;
 		touch-action: none;
 		cursor: grab;
-		background: #2a2a2e;
+		background: var(--surface);
 		flex: 1 1 auto;
 		min-height: 0;
 	}
@@ -177,10 +177,10 @@
 		left: 50%;
 		transform: translateX(-50%);
 		padding: 6px 12px;
-		border-radius: 999px;
-		background: rgba(27, 27, 29, 0.75);
-		color: #fff;
-		font-size: 13px;
+		border-radius: var(--radius-full);
+		background: color-mix(in srgb, var(--bg) 80%, transparent);
+		color: var(--text);
+		font-size: var(--type-label);
 		font-weight: 600;
 		pointer-events: none;
 		white-space: nowrap;
@@ -189,11 +189,11 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		color: #c9c9cc;
+		color: var(--muted);
 		width: min(320px, 100%);
 	}
 	.zoom input {
 		flex: 1;
-		accent-color: var(--accent);
+		accent-color: var(--brand-line);
 	}
 </style>

@@ -1,92 +1,34 @@
-:root {
-	--accent: #d38229;
-	--accent-ink: #8f4d0e;
-	--accent-soft: #fbeedf;
-	--accent-edge: #e0b98c;
-	--ink: #1b1b1d;
-	--ink-2: #3d3e40;
-	--muted: #5d5e60;
-	--ground: #f5f4f1;
-	--sidebar: #fbfaf8;
-	--border: #e3e1dc;
-	--input-border: #d6d3cc;
-	--gray: #a4a5a5;
-	--accent-hover: #c47622;
-	--accent-ink-hover: #6e3a08;
-	--accent-wash: #fffaf4;
-	--on-accent: #1b1b1d;
-	/* Cards, panels, inputs, buttons. */
-	--surface: #fff;
-	--surface-hover: #faf9f7;
-	/* Subtle fills: chips, tracks, placeholders. */
-	--ground-2: #f1efea;
-	--danger: #9b1c1c;
-	--danger-soft: #fdecec;
-	--danger-edge: #f3c7c7;
-	--shadow: rgb(0 0 0 / 0.1);
-	--radius: 8px;
-	--radius-card: 12px;
-	/* Page content scale. Divide vh/dvh lengths by this inside .content, since zoom multiplies them too. */
-	--content-zoom: 1;
-	color-scheme: light;
-}
+/* Lanyard on Pebble (https://github.com/TheQuib/pebble): the rules are in its DESIGN.md.
+   Every color, corner, text size and speed comes from its tokens. */
 
-/* Dark: chosen in the sidebar (data-theme on <html>, set by hooks.server.ts), or the system's choice. */
-:root[data-theme='dark'] {
-	--accent: #e0913a;
-	--accent-hover: #eba253;
-	--accent-ink: #f2b46c;
-	--accent-ink-hover: #f8ca94;
-	--accent-soft: #3a2a17;
-	--accent-edge: #6e4c25;
-	--accent-wash: #2a2118;
-	--on-accent: #1b1b1d;
-	--ink: #ececee;
-	--ink-2: #cdcdd1;
-	--muted: #a0a1a6;
-	--ground: #151517;
-	--ground-2: #2b2b30;
-	--sidebar: #1a1a1d;
-	--surface: #212124;
-	--surface-hover: #2a2a2e;
-	--border: #33333a;
-	--input-border: #47474f;
-	--gray: #74757b;
-	--danger: #f19a9a;
-	--danger-soft: #3b1e1e;
-	--danger-edge: #6e2e2e;
-	--shadow: rgb(0 0 0 / 0.45);
-	color-scheme: dark;
+/* Lanyard's orange, with the forms Pebble's brandFor() works out for it. accent.test.ts checks them. */
+:root,
+.theme-light {
+	--brand: #d38229;
+	--on-brand: #111111;
+	--brand-line: #c67a27;
+	--brand-ink: #9c601e;
+}
+:root[data-theme='dark'],
+.theme-dark {
+	--brand: #d38229;
+	--on-brand: #111111;
+	--brand-line: #d38229;
+	--brand-ink: #d38229;
 }
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
-		--accent: #e0913a;
-		--accent-hover: #eba253;
-		--accent-ink: #f2b46c;
-		--accent-ink-hover: #f8ca94;
-		--accent-soft: #3a2a17;
-		--accent-edge: #6e4c25;
-		--accent-wash: #2a2118;
-		--on-accent: #1b1b1d;
-		--ink: #ececee;
-		--ink-2: #cdcdd1;
-		--muted: #a0a1a6;
-		--ground: #151517;
-		--ground-2: #2b2b30;
-		--sidebar: #1a1a1d;
-		--surface: #212124;
-		--surface-hover: #2a2a2e;
-		--border: #33333a;
-		--input-border: #47474f;
-		--gray: #74757b;
-		--danger: #f19a9a;
-		--danger-soft: #3b1e1e;
-		--danger-edge: #6e2e2e;
-		--shadow: rgb(0 0 0 / 0.45);
-		color-scheme: dark;
+		--brand: #d38229;
+		--on-brand: #111111;
+		--brand-line: #d38229;
+		--brand-ink: #d38229;
 	}
 }
 
+/* Page content scale. Divide vh/dvh lengths by this inside .content, since zoom multiplies them too. */
+:root {
+	--content-zoom: 1;
+}
 /* Very large windows (1440p and up, maximized). */
 @media (min-width: 2200px) {
 	:root {
@@ -94,72 +36,36 @@
 	}
 }
 
-html {
-	-webkit-text-size-adjust: 100%;
-}
-
-body {
-	margin: 0;
-	background: var(--ground);
-	color: var(--ink);
-	font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-	font-size: 14px;
-	line-height: 1.4;
-}
-
-a {
-	color: var(--accent-ink);
-}
-a:hover {
-	color: var(--accent-ink-hover);
-}
-
-button,
+/* Pebble styles fields by their type, and many here don't name one. */
 input,
 select,
 textarea {
 	font: inherit;
 	color: inherit;
 }
+/* An iPhone zooms the page into any field under 16px, so this beats the screens' own sizes. */
+@media (pointer: coarse) {
+	input,
+	select,
+	textarea {
+		font-size: var(--type-lead) !important;
+	}
+}
 
 h1 {
 	margin: 0;
-	font-size: 28px;
-	font-weight: 800;
-	letter-spacing: -0.02em;
+	font-size: var(--type-title);
+	font-weight: 600;
+	letter-spacing: -0.01em;
 }
 
 .btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	padding: 10px 16px;
-	border-radius: var(--radius);
-	border: 1px solid var(--input-border);
-	background: var(--surface);
-	font-weight: 600;
-	text-decoration: none;
-	color: var(--ink);
-	cursor: pointer;
+	white-space: nowrap;
 }
-.btn:hover {
-	color: var(--ink);
-	background: var(--surface-hover);
-}
-.btn.primary {
-	border: 0;
-	background: var(--accent);
-	color: var(--on-accent);
-	font-weight: 700;
-	padding: 11px 17px;
-}
-.btn.primary:hover {
-	background: var(--accent-hover);
-	color: var(--on-accent);
-}
-.btn:disabled {
-	opacity: 0.5;
-	cursor: not-allowed;
+
+/* Badges print exactly as designed, so the app's number style stays out of them. */
+svg text {
+	font-variant-numeric: normal;
 }
 
 .sr-only {
@@ -172,7 +78,7 @@ h1 {
 }
 
 :focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--brand-line);
 	outline-offset: 2px;
 }
 
@@ -186,24 +92,12 @@ h1 {
 	top: 0;
 	left: 0;
 	z-index: -1;
-	border-radius: 6px;
+	border-radius: calc(var(--radius) - 3px);
 	background: var(--surface);
-	box-shadow: 0 1px 2px var(--shadow);
+	box-shadow: 0 0 0 1px var(--border), var(--shadow);
 	pointer-events: none;
-	transition:
-		transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
-		width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
-		opacity 150ms;
+	transition: transform var(--t) var(--ease), width var(--t) var(--ease);
 }
 .seg-pill.instant {
 	transition: none;
-}
-.seg.pill > button {
-	transition: color 180ms;
-}
-@media (prefers-reduced-motion: reduce) {
-	.seg-pill,
-	.seg.pill > button {
-		transition: none;
-	}
 }

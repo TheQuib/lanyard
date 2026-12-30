@@ -53,320 +53,97 @@
 			.join('')
 	);
 	let menuOpen = $state(false);
-	afterNavigate(() => (menuOpen = false));
-	const current = $derived(visible.find((i) => isActive(i.href))?.label ?? APP_NAME);
+	let shown = $state<string | null>(null);
+	let timer: ReturnType<typeof setTimeout>;
+	const over = (e: PointerEvent, k: string | null) => {
+		if (e.pointerType !== 'mouse') return;
+		clearTimeout(timer);
+		timer = setTimeout(() => (shown = k), k ? 80 : 120);
+	};
+	function onKey(e: KeyboardEvent) {
+		if (e.key !== 'Escape') return;
+		// Back to the button, if the focus was in the account menu.
+		if (menuOpen) document.activeElement?.closest('.account')?.querySelector<HTMLElement>(':scope > button')?.focus();
+		menuOpen = false;
+		shown = null;
+	}
+	const main = $derived(visible.filter((i) => i.href !== '/admin'));
+	const foot = $derived(visible.filter((i) => i.href === '/admin'));
+
+	afterNavigate(() => ((menuOpen = false), (shown = null)));
 
 	const isActive = (href: string) =>
 		page.url.pathname === href || page.url.pathname.startsWith(href + '/');
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (menuOpen = false)} />
+<svelte:window onkeydown={onKey} onclick={(e) => !(e.target as Element).closest('.account') && (menuOpen = false)} />
+
+{#snippet place(item: NavItem)}
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div class="rail-item" onpointerenter={(e) => over(e, item.href)} onpointerleave={(e) => over(e, null)}>
+		<a class="rail-icon" href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} onfocus={(e) => e.currentTarget.matches(':focus-visible') && (shown = item.href)} onblur={() => (shown = null)}>
+			<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{@html item.icon}</svg>
+			<span class="rail-label">{item.label}</span>
+		</a>
+		<a class="rail-panel rail-name" hidden={shown !== item.href || menuOpen} href={item.href} tabindex="-1" aria-hidden="true">{item.label}</a>
+	</div>
+{/snippet}
+{#snippet account()}
+	<div class="rail-person"><strong>{data.user.name}</strong>{ROLE_LABELS[data.user.role]}</div>
+	<div class="rail-group theme"><span>Theme</span><ThemeSwitch theme={data.theme} /></div>
+	<div class="rail-group">
+		<form method="POST" action="/auth/signout"><button>Sign out</button></form>
+	</div>
+	<div class="version" title={COMMIT ? `built from ${COMMIT}` : undefined}>Lanyard {VERSION_LABEL}</div>
+{/snippet}
 
 <div class="shell">
 	<header class="topbar">
-		<button class="menu" aria-label="Menu" aria-expanded={menuOpen} aria-controls="sidebar" onclick={() => (menuOpen = !menuOpen)}>
-			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-		</button>
-		<a class="brand small" href="/people"><Logo /><span>{current}</span></a>
-		{#if data.building}<span class="where">{data.building}</span>{/if}
+		<a class="home" href="/people"><Logo size={28} /><span>{APP_NAME}</span></a>
+		<div class="account">
+			<button class="who" aria-label="Account" aria-expanded={menuOpen} onclick={() => (menuOpen = !menuOpen)}><span class="avatar">{initials}</span></button>
+			{#if menuOpen}<div class="menu rail-list drop">{@render account()}</div>{/if}
+		</div>
 	</header>
-	{#if menuOpen}<button class="backdrop" aria-label="Close menu" onclick={() => (menuOpen = false)}></button>{/if}
 
-	<nav class="sidebar" class:open={menuOpen} id="sidebar" aria-label="Main">
-		<a class="brand" href="/people">
-			<Logo />
-			<span>{APP_NAME}</span>
-		</a>
-
-		{#each visible as item (item.href)}
-			<a class="nav" class:active={isActive(item.href)} href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">{@html item.icon}</svg>
-				{item.label}
-			</a>
-		{/each}
-
-		<div class="spacer"></div>
-
-		{#if data.buildings.length > 0}
-			<form method="POST" action="/building?back={encodeURIComponent(page.url.pathname + page.url.search)}">
-				<label class="building">
-					Building
-					<select name="building" value={data.building} onchange={(e) => e.currentTarget.form?.requestSubmit()}>
-						{#each data.buildings as b (b)}
-							<option value={b}>{b}</option>
-						{/each}
-					</select>
-				</label>
-				<noscript><button class="btn">Change</button></noscript>
-			</form>
-		{/if}
-
-		<div class="me">
-			<div class="avatar" aria-hidden="true">{initials}</div>
-			<div class="who">
-				<span class="name">{data.user.name}</span>
-				<span class="role">{ROLE_LABELS[data.user.role]}</span>
+	<div class="rail">
+		<a class="rail-brand" href="/people" aria-label={APP_NAME}><Logo size={34} /></a>
+		<nav aria-label="Main">{#each main as item (item.href)}{@render place(item)}{/each}</nav>
+		<nav class="rail-foot" aria-label="Admin and account">
+			{#each foot as item (item.href)}{@render place(item)}{/each}
+			<div class="rail-item account">
+				<button class="rail-icon" aria-expanded={menuOpen} onclick={() => (menuOpen = !menuOpen)}><span class="avatar">{initials}</span><span class="rail-label">Account</span></button>
+				<div class="rail-panel rail-list" hidden={!menuOpen}>{@render account()}</div>
 			</div>
-			<form method="POST" action="/auth/signout">
-				<button class="signout" title="Sign out">
-					<span class="sr-only">Sign out</span>
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" /></svg>
-				</button>
-			</form>
-		</div>
-		<div class="foot">
-			<p class="version" title={COMMIT ? `Lanyard ${VERSION}, built from ${COMMIT}` : `Lanyard ${VERSION}`}>Lanyard {VERSION_LABEL}</p>
-			<ThemeSwitch theme={data.theme} />
-		</div>
-	</nav>
+		</nav>
+	</div>
 
 	<main class="content">
 		{@render children()}
 	</main>
+
+	<nav class="bottom-bar" aria-label="Main">
+		{#each visible as item (item.href)}
+			<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{@html item.icon}</svg>
+				<span>{item.label}</span>
+			</a>
+		{/each}
+	</nav>
 </div>
 
 <style>
-	.shell {
-		min-height: 100dvh;
-		display: flex;
-	}
-	/* Desktop: the sidebar stays put while the page scrolls. */
-	.sidebar {
-		width: 232px;
-		flex-shrink: 0;
-		box-sizing: border-box;
-		height: 100dvh;
-		position: sticky;
-		top: 0;
-		overflow-y: auto;
-		padding: 24px 16px;
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		border-right: 1px solid var(--border);
-		background: var(--sidebar);
-	}
-	.topbar,
-	.backdrop {
-		display: none;
-	}
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 0 8px 20px;
-		font-size: 18px;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		color: var(--ink);
-		text-decoration: none;
-	}
-	.nav {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 10px 12px;
-		border-radius: 8px;
-		color: var(--ink-2);
-		text-decoration: none;
-	}
-	.nav:hover {
-		background: var(--ground-2);
-		color: var(--ink);
-	}
-	.nav.active {
-		background: var(--surface);
-		box-shadow: 0 0 0 1px var(--border);
-		color: var(--ink);
-		font-weight: 600;
-	}
-	.spacer {
-		flex-grow: 1;
-		min-height: 24px;
-	}
-	.building {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		padding: 0 8px;
-		font-size: 12px;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.building select {
-		padding: 9px 10px;
-		border-radius: 8px;
-		border: 1px solid var(--input-border);
-		background: var(--surface);
-		font-size: 14px;
-		font-weight: 500;
-		color: var(--ink);
-	}
-	.foot {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 6px 10px;
-		margin: 10px 8px 0;
-	}
-	.foot :global(.seg) {
-		width: 96px;
-		flex: none;
-	}
-	.version {
-		margin: 0;
-		white-space: nowrap;
-		font-size: 11px;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.me {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 16px 8px 0;
-	}
-	.avatar {
-		width: 32px;
-		height: 32px;
-		border-radius: 16px;
-		background: var(--ink);
-		color: var(--surface);
-		font-size: 12px;
-		font-weight: 700;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-	}
-	.who {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-		flex-grow: 1;
-	}
-	.name {
-		font-size: 13px;
-		font-weight: 600;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.role {
-		font-size: 12px;
-		color: var(--muted);
-	}
-	.signout {
-		border: 0;
-		background: none;
-		padding: 6px;
-		border-radius: 6px;
-		color: var(--muted);
-		cursor: pointer;
-	}
-	.signout:hover {
-		background: var(--ground-2);
-		color: var(--ink);
-	}
-	.content {
-		flex: 1;
-		min-width: 0;
-		box-sizing: border-box;
-		padding: 28px 32px;
-		zoom: var(--content-zoom);
-	}
-
-	/* Tablets and phones: a top bar with a slide-out menu. */
-	@media (max-width: 1023px) {
-		.shell {
-			flex-direction: column;
-		}
-		.topbar {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			position: sticky;
-			top: 0;
-			z-index: 20;
-			height: 56px;
-			padding: 0 12px;
-			padding-top: env(safe-area-inset-top);
-			background: var(--sidebar);
-			border-bottom: 1px solid var(--border);
-		}
-		.menu {
-			border: 0;
-			background: none;
-			width: 44px;
-			height: 44px;
-			border-radius: 8px;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			cursor: pointer;
-			color: var(--ink);
-		}
-		.menu:hover {
-			background: var(--ground-2);
-		}
-		.brand.small {
-			padding: 0;
-			font-size: 17px;
-			min-width: 0;
-		}
-		.brand.small span {
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
-		.where {
-			margin-left: auto;
-			font-size: 13px;
-			color: var(--muted);
-			white-space: nowrap;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			max-width: 40%;
-		}
-		.sidebar {
-			position: fixed;
-			z-index: 40;
-			left: 0;
-			top: 0;
-			width: min(300px, 85vw);
-			transform: translateX(-100%);
-			transition: transform 0.2s ease;
-			box-shadow: none;
-			padding-bottom: calc(24px + env(safe-area-inset-bottom));
-		}
-		.sidebar.open {
-			transform: none;
-			box-shadow: 0 0 40px rgb(0 0 0 / 0.2);
-		}
-		.backdrop {
-			display: block;
-			position: fixed;
-			inset: 0;
-			z-index: 30;
-			border: 0;
-			background: rgb(0 0 0 / 0.3);
-		}
-		.nav {
-			padding: 12px;
-		}
-		.content {
-			padding: 20px;
-		}
-	}
-	@media (max-width: 600px) {
-		.content {
-			padding: 16px 14px;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.sidebar {
-			transition: none;
-		}
+	.content { min-width: 0; padding: 24px 28px 40px; zoom: var(--content-zoom); }
+	.topbar { display: none; }
+	.theme { display: flex; align-items: center; justify-content: space-between; padding-inline: 10px; font-weight: 550; }
+	.theme :global(.seg) { width: 108px; }
+	.version { padding: 6px 10px 0; color: var(--muted); font-size: var(--type-small); }
+	@media (max-width: 767px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse) {
+		.topbar { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 8px 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+		.home { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; text-decoration: none; }
+		.account { position: relative; }
+		.who { border: 0; background: none; width: 44px; height: 44px; padding: 0; }
+		.drop { width: 236px; min-width: 0; }
+		.content { padding: 16px 14px 24px; }
 	}
 </style>

@@ -20,7 +20,7 @@ Entra app registration, role groups, `.env` and first start are in the
 ## Light and dark
 
 Lanyard follows the computer's light or dark setting. Anyone can override it for their browser with
-the three buttons at the bottom of the sidebar (match computer, light, dark). Badges, badge previews,
+the three **Theme** buttons in the account menu (match computer, light, dark). Badges, badge previews,
 the designer's card and the print pages always stay light, because that's how badges print.
 
 ## Importing people and photos
@@ -196,7 +196,7 @@ photos, prints, template and field changes, building assignments and backups. Fi
 
 ## Versions and updating
 
-The running version shows at the bottom of the sidebar (for example **Lanyard v0.2.2**) and at
+The running version shows in the account menu (for example **Lanyard v0.2.2**) and at
 `/healthz`, which anyone on the network can read without signing in:
 
 ```sh

@@ -91,7 +91,7 @@
 <main>
 	{#each pages as p (p.key)}
 		<section class="sheet" style:width="{p.page.width}in" style:height="{p.page.height}in">
-			<div class="badge" style={p.style}>{@html p.svg}</div>
+			<div class="art" style={p.style}>{@html p.svg}</div>
 		</section>
 	{/each}
 </main>
@@ -99,7 +99,7 @@
 <style>
 	:global(body) {
 		margin: 0;
-		background: #e9e7e2;
+		background: var(--bg);
 	}
 	.toolbar {
 		position: sticky;
@@ -111,7 +111,7 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 12px 20px;
-		background: #fff;
+		background: var(--surface);
 		box-shadow: 0 1px 0 var(--border);
 	}
 	.toolbar div:first-child {
@@ -122,14 +122,15 @@
 	}
 	.muted {
 		color: var(--muted);
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.warn {
-		color: #9b1c1c;
-		font-size: 13px;
+		color: var(--warn);
+		font-size: var(--type-label);
 		font-weight: 600;
 	}
 	.actions {
+		margin: 0;
 		display: flex;
 		gap: 8px;
 	}
@@ -149,14 +150,14 @@
 		position: relative;
 		overflow: hidden;
 		background: #fff;
-		box-shadow: 0 2px 10px rgb(0 0 0 / 0.15);
+		box-shadow: var(--shadow-lg);
 	}
-	.badge {
+	.art {
 		position: absolute;
 		transform-origin: center;
 		line-height: 0;
 	}
-	.badge :global(svg) {
+	.art :global(svg) {
 		width: 100%;
 		height: 100%;
 		display: block;
@@ -185,7 +186,7 @@
 			break-after: auto;
 			page-break-after: auto;
 		}
-		.badge :global(svg) {
+		.art :global(svg) {
 			-webkit-print-color-adjust: exact;
 			print-color-adjust: exact;
 		}

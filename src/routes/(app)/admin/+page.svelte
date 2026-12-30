@@ -9,7 +9,7 @@
 	let open = $state<string | null>(null);
 </script>
 
-<PageHeader title="Admin" subtitle="Roles come from Microsoft groups and update at each sign-in." />
+<PageHeader title="Admin" note="Roles come from Microsoft groups and update at each sign-in." />
 <AdminTabs />
 
 <section class="card">
@@ -67,12 +67,13 @@
 <style>
 	.card {
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 8px 0;
 	}
 	h2 {
-		font-size: 16px;
+		font-size: var(--type-lead);
 		margin: 8px 16px 4px;
 	}
 	.scroll {
@@ -85,7 +86,7 @@
 	}
 	th {
 		text-align: left;
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 600;
 		color: var(--muted);
 		padding: 12px 16px;
@@ -105,7 +106,7 @@
 		border: 0;
 		background: none;
 		padding: 0;
-		color: var(--accent-ink);
+		color: var(--brand-ink);
 		text-decoration: underline;
 		cursor: pointer;
 		text-align: left;
@@ -113,7 +114,7 @@
 	.saved {
 		margin-left: 8px;
 		color: var(--muted);
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	.pick {
 		display: flex;
@@ -126,7 +127,7 @@
 		align-items: center;
 	}
 	.pick input {
-		accent-color: var(--accent);
+		accent-color: var(--brand-line);
 	}
 	.row {
 		display: flex;
@@ -135,6 +136,6 @@
 	}
 	.btn.small {
 		padding: 6px 12px;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 </style>

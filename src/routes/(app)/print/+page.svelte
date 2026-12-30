@@ -62,7 +62,7 @@
 	};
 </script>
 
-<PageHeader title="Print" subtitle={[page.data.building ? `Badges to print at ${page.data.building}` : 'Badges to print', `${plural(data.results.total, 'person', 'people')}`].join(' · ')} />
+<PageHeader title="Print" scoped />
 
 {#if data.noBuildings}
 	<Empty>You don't have any buildings yet. Ask a Lanyard admin to assign yours.</Empty>
@@ -71,7 +71,7 @@
 		<section class="main">
 			<div class="batches" role="group" aria-label="Quick lists">
 				{#each batches as b (b.label)}
-					<a class="chip" class:on={isBatch(b.params)} href={`/print?${new URLSearchParams(b.params)}`} data-sveltekit-replacestate>{b.label}{#if b.count !== null} <span>· {n(b.count)}</span>{/if}</a>
+					<a class="chip" class:on={isBatch(b.params)} href={`/print?${new URLSearchParams(b.params)}`} data-sveltekit-replacestate>{b.label}{#if b.count !== null} <span>{n(b.count)}</span>{/if}</a>
 				{/each}
 			</div>
 			<form class="filters" onsubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q'); goto(href({ q: String(q ?? '') || null }), { replace: true, reset: false }); }}>
@@ -173,9 +173,16 @@
 	}
 	.card {
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 16px 20px;
+	}
+	.card + :global(.card) {
+		margin-top: 0;
+	}
+	.listhead .muted {
+		font-size: var(--type-label);
 	}
 	.batches {
 		display: flex;
@@ -184,22 +191,23 @@
 	}
 	.chip {
 		padding: 6px 14px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: var(--surface);
 		box-shadow: 0 0 0 1px var(--border);
 		text-decoration: none;
-		color: var(--ink);
+		color: var(--text);
 		font-weight: 600;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.chip span {
+		margin-left: 5px;
 		color: var(--muted);
 		font-weight: 500;
 	}
 	.chip.on {
-		background: var(--accent-wash);
-		box-shadow: 0 0 0 1.5px var(--accent);
-		color: var(--accent-ink);
+		background: var(--brand-tint);
+		box-shadow: 0 0 0 1px var(--brand-line);
+		color: var(--brand-ink);
 	}
 	.filters {
 		display: flex;
@@ -209,18 +217,20 @@
 	}
 	.filters input[type='search'] {
 		padding: 8px 12px;
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		min-width: 240px;
+		border: 1px solid var(--border-control);
+		border-radius: var(--radius);
+		width: 280px;
+		font-size: var(--type-row);
 	}
 	.check {
+		margin: 0;
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	input[type='checkbox'] {
-		accent-color: var(--accent);
+		accent-color: var(--brand-line);
 	}
 	.listhead {
 		display: flex;
@@ -241,12 +251,12 @@
 		cursor: pointer;
 	}
 	.tile .preview {
-		border-radius: 7px;
+		border-radius: var(--radius-s);
 		overflow: hidden;
 		box-shadow: 0 0 0 1px var(--border);
 	}
 	.tile:not(.off) .preview {
-		box-shadow: 0 0 0 2px var(--accent);
+		box-shadow: 0 0 0 2px var(--brand-line);
 	}
 	.off {
 		opacity: 0.45;
@@ -255,14 +265,14 @@
 		display: flex;
 		gap: 6px;
 		align-items: center;
-		font-size: 13px;
+		font-size: var(--type-label);
 		font-weight: 600;
 	}
 	table {
 		width: 100%;
 		border-collapse: collapse;
 		margin-top: 12px;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	th {
 		text-align: left;
@@ -276,19 +286,19 @@
 		border-bottom: 1px solid var(--border);
 	}
 	h2 {
-		font-size: 15px;
+		font-size: var(--type-body);
 		margin: 0;
 	}
 	.muted {
 		color: var(--muted);
 	}
 	.small {
-		font-size: 12px;
+		font-size: var(--type-small);
 		margin: 0;
 	}
 	.warn {
-		color: var(--danger);
-		font-size: 12px;
+		color: var(--warn);
+		font-size: var(--type-small);
 		font-weight: 600;
 	}
 	.go {
@@ -304,7 +314,7 @@
 	.big {
 		justify-content: center;
 		padding: 12px;
-		font-size: 15px;
+		font-size: var(--type-body);
 	}
 	/* Narrow screens: the print button stays pinned to the bottom. */
 	@media (max-width: 1023px) {
@@ -319,15 +329,15 @@
 		.go {
 			position: fixed;
 			z-index: 15;
-			left: 0;
+			left: var(--go-left, 0px);
 			right: 0;
-			bottom: 0;
+			bottom: var(--bottom-bar);
 			flex-direction: row;
 			flex-wrap: wrap;
 			align-items: center;
 			border-radius: 0;
 			padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-			box-shadow: 0 -1px 0 var(--border), 0 -6px 20px rgb(0 0 0 / 0.08);
+			box-shadow: 0 -1px 0 var(--border), var(--shadow-lg);
 		}
 		.go .sum {
 			flex: 1;
@@ -340,13 +350,15 @@
 			display: none;
 		}
 	}
+	@media (min-width: 768px) and (max-width: 1023px) {
+		.go { --go-left: var(--rail); }
+	}
 	@media (max-width: 600px) {
 		.grid {
 			grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
 		}
 		.filters input[type='search'] {
-			min-width: 0;
-			flex: 1 1 100%;
+			width: 100%;
 		}
 	}
 </style>

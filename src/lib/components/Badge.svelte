@@ -30,15 +30,15 @@
 	});
 </script>
 
-<div class="badge" role="img" aria-label={label ?? `${side === 'back' ? 'Back' : 'Front'} of badge for ${data.firstName} ${data.lastName}`}>
+<div class="badge-art" role="img" aria-label={label ?? `${side === 'back' ? 'Back' : 'Front'} of badge for ${data.firstName} ${data.lastName}`}>
 	{@html svg}
 </div>
 
 <style>
-	.badge {
+	.badge-art {
 		line-height: 0;
 	}
-	.badge :global(svg) {
+	.badge-art :global(svg) {
 		width: 100%;
 		height: auto;
 		display: block;

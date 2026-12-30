@@ -87,18 +87,13 @@
 		timer = setTimeout(() => nav(href({ q: query.trim() })), 250);
 	}
 
-	const subtitle = $derived(
-		data.noBuildings ? undefined : [page.data.building, `${n(data.counts.total)} people`, data.counts.needsPhoto ? `${n(data.counts.needsPhoto)} need photos` : null]
-			.filter(Boolean)
-			.join(' · ')
-	);
 	const first = $derived((f.page - 1) * data.pageSize + 1);
 	const last = $derived(Math.min(f.page * data.pageSize, data.results.total));
 	const anyFilter = $derived(!!(f.q || f.type || f.grade || f.needsPhoto || f.inactive));
 	const selectedId = $derived(data.selected?.person.id);
 </script>
 
-<PageHeader title="People" {subtitle}>
+<PageHeader title="People" scoped>
 	{#snippet actions()}
 		{#if data.canImport}<a class="btn" href="/import">Import</a>{/if}
 		{#if data.canAdd && data.results.total > 0}
@@ -119,6 +114,11 @@
 {:else}
 	<div class="layout" style:--pick={data.canBulk ? '22px' : '0px'}>
 		<section class="list" data-sveltekit-reset="false" data-sveltekit-replacestate>
+			<div class="views" role="group" aria-label="Views">
+				<button aria-pressed={!f.needsPhoto && !f.inactive} onclick={() => nav(href({ photo: null, status: null }))}>Everyone <span class="count">{n(data.counts.total)}</span></button>
+				<button aria-pressed={f.needsPhoto} onclick={() => nav(href({ photo: 'missing', status: null }))}>Needs photo <span class="count">{n(data.counts.needsPhoto)}</span></button>
+				<button aria-pressed={f.inactive} onclick={() => nav(href({ status: 'inactive', photo: null }))}>Inactive</button>
+			</div>
 			<form class="filters" method="GET" onsubmit={(e) => { e.preventDefault(); nav(href({ q: query.trim() })); }}>
 				<label class="search">
 					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke: var(--muted)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -136,12 +136,6 @@
 						{#each data.counts.grades as g (g)}<option value={g}>Grade {g}</option>{/each}
 					</select>
 				{/if}
-				<a class="chip" class:on={f.needsPhoto} href={href({ photo: f.needsPhoto ? null : 'missing' })}>
-					Needs photo · {n(data.counts.needsPhoto)}
-				</a>
-				<a class="chip" class:on={f.inactive} href={href({ status: f.inactive ? null : 'inactive' })}>
-					Inactive
-				</a>
 			</form>
 
 
@@ -199,9 +193,9 @@
 							{#each listCols as c (c.id)}<span class="col-extra">{p.customFields[c.name] ?? ''}</span>{/each}
 							<span class="col-photo">
 								{#if p.hasPhoto}
-									<span class="ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>On file</span>
+									<span class="status">On file</span>
 								{:else}
-									<span class="needed">Needed</span>
+									<span class="status warn">Needed</span>
 								{/if}
 							</span>
 						</div>
@@ -248,7 +242,7 @@
 					</div>
 				{/if}
 				{#if s.canEdit}
-					<a class="btn primary" href="/print/badges?ids={s.person.id}" target="_blank" rel="noopener">Print badge</a>
+					<a class="btn" href="/print/badges?ids={s.person.id}" target="_blank" rel="noopener">Print badge</a>
 					<div class="panel-actions">
 						<a class="btn" href="/photos/capture?id={s.person.id}">{s.person.photoId ? 'Retake photo' : 'Take photo'}</a>
 						<UploadPhotoButton personId={s.person.id} />
@@ -292,17 +286,18 @@
 		align-items: center;
 		gap: 8px 10px;
 		padding: 10px 14px;
-		border-radius: 12px;
-		background: var(--ink);
-		color: var(--surface);
+		border-radius: var(--radius-l);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow-lg);
 	}
 	.bulkbar .btn {
 		background: var(--surface);
 	}
 	.bulkbar .ghost {
 		background: transparent;
-		color: var(--surface);
-		border-color: color-mix(in srgb, var(--surface) 40%, transparent);
+		border-color: transparent;
+		color: var(--muted);
 	}
 	.bulkbar form {
 		display: contents;
@@ -310,8 +305,8 @@
 	.bulkbar .link {
 		background: none;
 		border: 0;
-		color: var(--surface);
-		text-decoration: underline;
+		color: var(--brand-ink);
+		padding: 0;
 		cursor: pointer;
 		font: inherit;
 	}
@@ -319,17 +314,18 @@
 		flex: 1;
 	}
 	.pick {
+		font-size: inherit;
 		display: flex;
 		align-items: center;
 	}
 	.pick input {
 		width: 18px;
 		height: 18px;
-		accent-color: var(--accent);
+		accent-color: var(--brand-line);
 		margin: 0;
 	}
 	.row.checked {
-		background: var(--ground-2);
+		background: var(--bg);
 	}
 	.name {
 		color: inherit;
@@ -351,8 +347,9 @@
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 18px;
+		gap: 14px;
 	}
+	.views { margin: -8px 0 -4px; }
 	.filters {
 		display: flex;
 		flex-wrap: wrap;
@@ -365,47 +362,36 @@
 		align-items: center;
 		gap: 8px;
 		padding: 0 12px;
-		border-radius: 8px;
-		border: 1px solid var(--input-border);
+		border-radius: var(--radius);
+		border: 1px solid var(--border-control);
 		background: var(--surface);
 	}
 	.search:focus-within {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--brand-line);
 		outline-offset: 1px;
 	}
 	.search input {
 		border: 0;
 		outline: 0;
-		padding: 10px 0;
+		padding: 8px 0;
+		font-size: var(--type-row);
 		flex-grow: 1;
 		background: transparent;
 		min-width: 0;
 	}
 	select {
-		padding: 10px;
-		border-radius: 8px;
-		border: 1px solid var(--input-border);
+		padding: 8px 10px;
+		width: auto;
+		font-size: var(--type-row);
+		border-radius: var(--radius);
+		border: 1px solid var(--border-control);
 		background: var(--surface);
-	}
-	.chip {
-		padding: 9px 14px;
-		border-radius: 999px;
-		border: 1px solid var(--input-border);
-		background: var(--surface);
-		font-weight: 600;
-		color: var(--ink);
-		text-decoration: none;
-		white-space: nowrap;
-	}
-	.chip.on {
-		border-color: var(--accent-edge);
-		background: var(--accent-soft);
-		color: var(--accent-ink);
 	}
 	.table {
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		overflow: hidden;
 	}
 	.inner {
@@ -420,22 +406,22 @@
 		align-items: center;
 	}
 	.head {
-		font-size: 12px;
+		font-size: var(--type-label);
 		font-weight: 600;
 		color: var(--muted);
 	}
 	.row {
 		border-top: 1px solid var(--border);
-		color: var(--ink);
+		color: var(--text);
 		text-decoration: none;
-		font-size: 13px;
+		font-size: var(--type-row);
 	}
 	.row:hover {
-		background: var(--surface-hover);
-		color: var(--ink);
+		background: color-mix(in srgb, var(--bg) 50%, var(--surface));
+		color: var(--text);
 	}
 	.row.selected {
-		background: var(--accent-soft);
+		background: var(--brand-tint);
 	}
 	.name {
 		display: flex;
@@ -446,8 +432,8 @@
 	.avatar {
 		width: 34px;
 		height: 34px;
-		border-radius: 17px;
-		background: var(--ground-2);
+		border-radius: 50%;
+		background: var(--bg);
 		overflow: hidden;
 		display: flex;
 		align-items: flex-end;
@@ -459,10 +445,9 @@
 	}
 	.avatar.missing {
 		box-sizing: border-box;
-		background: none;
-		border: 1.5px dashed var(--gray);
-		font-size: 12px;
-		font-weight: 700;
+		background: var(--border);
+		font-size: var(--type-small);
+		font-weight: 600;
 		color: var(--muted);
 		align-items: center;
 	}
@@ -478,25 +463,11 @@
 		white-space: nowrap;
 	}
 	.who small {
-		font-size: 12px;
+		font-size: var(--type-small);
 		color: var(--muted);
 	}
 	.num {
 		font-variant-numeric: tabular-nums;
-	}
-	.ok {
-		display: inline-flex;
-		align-items: center;
-		gap: 5px;
-		color: var(--ink-2);
-	}
-	.needed {
-		padding: 3px 9px;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		color: var(--accent-ink);
-		font-size: 12px;
-		font-weight: 600;
 	}
 	.none {
 		border-top: 1px solid var(--border);
@@ -512,7 +483,7 @@
 		align-items: center;
 		padding: 12px 16px;
 		border-top: 1px solid var(--border);
-		font-size: 12px;
+		font-size: var(--type-small);
 	}
 	.pages {
 		display: flex;
@@ -520,7 +491,7 @@
 	}
 	.btn.small {
 		padding: 6px 12px;
-		font-size: 12px;
+		font-size: var(--type-small);
 		font-weight: 500;
 	}
 	.btn.disabled {
@@ -535,8 +506,9 @@
 		max-width: 360px;
 		box-sizing: border-box;
 		background: var(--surface);
-		border-radius: 12px;
-		box-shadow: 0 0 0 1px var(--border);
+		border-radius: var(--radius-l);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 		padding: 20px;
 		display: flex;
 		flex-direction: column;
@@ -554,20 +526,20 @@
 	}
 	.panel h2 {
 		margin: 0;
-		font-size: 18px;
-		font-weight: 800;
+		font-size: var(--type-heading);
+		font-weight: 600;
 		letter-spacing: -0.01em;
 	}
 	.panel p {
 		margin: 2px 0 0;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.badge-preview {
 		align-self: center;
 		width: 204px;
-		border-radius: 10px;
+		border-radius: var(--radius);
 		overflow: hidden;
-		box-shadow: 0 0 0 1px var(--border), 0 4px 14px rgb(0 0 0 / 0.08);
+		box-shadow: 0 0 0 1px var(--border), var(--shadow-lg);
 	}
 	.badge-preview.landscape {
 		width: 100%;
@@ -576,29 +548,29 @@
 	.sides {
 		align-self: center;
 		display: flex;
-		background: var(--ground);
-		border-radius: 8px;
+		background: var(--bg);
+		border-radius: var(--radius);
 		padding: 3px;
 	}
 	.sides button {
 		border: 0;
 		background: none;
 		padding: 4px 14px;
-		border-radius: 6px;
-		font-size: 13px;
+		border-radius: var(--radius);
+		font-size: var(--type-label);
 		font-weight: 600;
 		color: var(--muted);
 		cursor: pointer;
 	}
 	.sides button.on {
 		background: var(--surface);
-		color: var(--ink);
-		box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+		color: var(--text);
+		box-shadow: 0 0 0 1px var(--border), var(--shadow);
 	}
 	.panel-actions {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 10px;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 8px;
 	}
 	.panel-actions .edit {
 		grid-column: 1 / -1;
@@ -606,13 +578,15 @@
 	.panel :global(.btn) {
 		text-align: center;
 		justify-content: center;
+		padding-inline: 8px;
+		font-size: var(--type-row);
 	}
 	dl {
 		margin: 0;
 		display: grid;
 		grid-template-columns: auto 1fr;
 		gap: 8px 16px;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	dt {
 		color: var(--muted);
@@ -649,16 +623,17 @@
 			display: none;
 		}
 		.panel.picked {
+			margin-bottom: var(--bottom-bar);
 			display: flex;
 			position: fixed;
 			z-index: 25;
 			inset: auto 0 0 0;
 			top: max(56px, 8vh);
 			max-width: none;
-			border-radius: 16px 16px 0 0;
+			border-radius: var(--radius-l) var(--radius-l) 0 0;
 			overflow-y: auto;
 			padding-bottom: calc(24px + env(safe-area-inset-bottom));
-			box-shadow: 0 -10px 40px rgb(0 0 0 / 0.2);
+			box-shadow: var(--shadow-lg);
 		}
 		@media (min-width: 700px) {
 			.panel.picked {
@@ -674,11 +649,11 @@
 			top: 12px;
 			width: 40px;
 			height: 40px;
-			border-radius: 20px;
+			border-radius: 50%;
 			align-items: center;
 			justify-content: center;
-			color: var(--ink);
-			background: var(--ground);
+			color: var(--text);
+			background: var(--bg);
 		}
 		.panel h2 {
 			padding-right: 44px;

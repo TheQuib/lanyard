@@ -61,7 +61,7 @@
 	.muted {
 		color: var(--muted);
 		margin: 0;
-		font-size: 13px;
+		font-size: var(--type-label);
 	}
 	.confirm {
 		display: flex;
@@ -70,7 +70,7 @@
 		gap: 10px;
 	}
 	.error {
-		color: #9b1c1c;
+		color: var(--danger);
 		font-weight: 600;
 	}
 </style>

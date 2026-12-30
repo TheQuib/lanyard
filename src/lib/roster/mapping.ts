@@ -30,18 +30,22 @@ const ALIASES: Record<PersonField, string[]> = {
 	externalId: ['id', 'studentid', 'staffid', 'employeeid', 'empid', 'personid', 'studentnumber', 'idnumber', 'localid', 'stateid', 'number'],
 	firstName: ['firstname', 'first', 'fname', 'givenname', 'preferredfirstname'],
 	lastName: ['lastname', 'last', 'lname', 'surname', 'familyname'],
-	type: ['type', 'persontype', 'role', 'usertype', 'category'],
+	type: ['type', 'persontype', 'role', 'usertype', 'category', 'studentorstaff'],
 	building: ['building', 'school', 'schoolname', 'campus', 'location', 'site', 'buildingname'],
 	grade: ['grade', 'gradelevel', 'grd', 'gr', 'yearlevel'],
-	title: ['title', 'jobtitle', 'position', 'department', 'dept']
+	title: ['title', 'jobtitle', 'position', 'department', 'dept', 'titledepartment']
 };
 
 const PHOTO_ALIASES = ['photo', 'photofile', 'photofilename', 'image', 'imagefile', 'imagename', 'filename', 'file', 'picture', 'jpg', 'photoname'];
 
 const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-/** Guesses a mapping from header names. Unrecognised columns are ignored. */
-export function suggestMapping(headers: string[]): ImportMapping {
+/**
+ * Guesses a mapping from header names. Columns named like an existing custom field go to it;
+ * other unrecognised columns are ignored.
+ */
+export function suggestMapping(headers: string[], customFields: string[] = []): ImportMapping {
+	const custom = new Set(customFields.map((f) => f.toLowerCase()));
 	const columns: Record<string, ColumnTarget> = {};
 	const used = new Set<PersonField>();
 	for (const header of headers) {
@@ -50,7 +54,7 @@ export function suggestMapping(headers: string[]): ImportMapping {
 			(f) => !used.has(f) && ALIASES[f].includes(key)
 		);
 		const photo = !field && !Object.values(columns).includes('photo') && PHOTO_ALIASES.includes(key);
-		columns[header] = field ?? (photo ? 'photo' : 'ignore');
+		columns[header] = field ?? (photo ? 'photo' : custom.has(header.trim().toLowerCase()) ? 'custom' : 'ignore');
 		if (field) used.add(field);
 	}
 	return { columns, fixedType: null, fixedBuilding: null };

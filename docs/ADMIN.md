@@ -32,12 +32,17 @@ operators can import photos for their buildings.
 information system or HR system, with one header row. Lanyard guesses which column is which;
 check the choices, then save them under a name to reuse next time.
 
+- Starting from scratch? **Download template** on the Import page gives you a blank CSV with every
+  column, including your custom fields. Fill in one person per row. First name, last name, ID and
+  type (`student` or `staff`) are required; delete any optional columns you don't need.
+- For people already in Lanyard, a blank cell in an imported column clears the saved value. Remove
+  the column, or set it to **Don't import**, to leave those values alone.
 - People are matched by ID (case doesn't matter). Matching people are updated, new IDs are added.
 - **This file lists everyone** marks people inactive when they're missing from the file. It only
   looks at people with the same type (student/staff) and building as the rows in the file, so a
   one-building export never affects other buildings. Nobody is ever deleted.
 - Set extra columns (Homeroom, Teacher, Bus…) to **Custom field** to keep them. New ones are added
-  under **Admin → Fields** automatically.
+  under **Admin → Fields** automatically. Columns named like an existing custom field are matched to it.
 - If the photographer's file has a column with each photo's file name (`IMG_0412.JPG`), set it to
   **Photo file name**. Photos uploaded next are matched with it.
 - Buildings in the file are matched to **Admin → Buildings** by name, short name or abbreviation
@@ -196,20 +201,20 @@ photos, prints, template and field changes, building assignments and backups. Fi
 
 ## Versions and updating
 
-The running version shows in the account menu (for example **Lanyard v0.2.2**) and at
+The running version shows in the account menu (for example **Lanyard v0.3.0**) and at
 `/healthz`, which anyone on the network can read without signing in:
 
 ```sh
 curl http://localhost:3000/healthz
-# {"status":"ok","version":"0.2.2","commit":"3f2a9c1"}
+# {"status":"ok","version":"0.3.0","commit":"3f2a9c1"}
 ```
 
 **Image tags** (`ghcr.io/thequib/lanyard`):
 
 | Tag | What it is |
 |---|---|
-| `0.2.2` | Exactly that release. Pin this for schools. |
-| `0.2` | The newest 0.2.x: bug fixes only, no new features |
+| `0.3.0` | Exactly that release. Pin this for schools. |
+| `0.3` | The newest 0.3.x: bug fixes only, no new features |
 | `latest` | The newest release |
 | `edge`, `sha-3f2a9c1` | Unreleased builds from `main`, for testing |
 

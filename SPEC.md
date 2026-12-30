@@ -131,7 +131,7 @@ Stop after each step, summarize what changed and list anything that needs a deci
 
 One **Import** page in the sidebar (people data for admins, photos for operators too).
 
-- **People data:** any CSV, usually the photographer's data file or a student information system export. Match columns (saved per source), preview adds/updates/inactive, apply all at once. Extra columns can become custom fields. A "photo file name" column links photos to people.
+- **People data:** any CSV, usually the photographer's data file or a student information system export. Match columns (saved per source), preview adds/updates/inactive, apply all at once. Extra columns can become custom fields. A blank template with the built-in columns and custom fields can be downloaded. A "photo file name" column links photos to people.
 - **Photos:** a zip or loose images. Matched by the data file's photo column, then by ID file names. Optionally only fill in missing photos. Earlier photos are kept.
 - Year rollover is a normal full import plus bulk edit on People (for example, select a grade and change building).
 

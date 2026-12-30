@@ -13,6 +13,7 @@
 		type ColumnTarget,
 		type ImportMapping
 	} from '#lib/roster/mapping.ts';
+	import { TEMPLATE_COLUMNS } from '#lib/roster/template.ts';
 	import type { ImportPreview } from '#lib/server/roster/service.ts';
 	import type { SubmitFunction } from '$app/forms';
 
@@ -54,9 +55,14 @@
 		if (!picked) return;
 		try {
 			const text = decodeCsvBytes(await picked.arrayBuffer());
-			const [headerRow, ...rows] = parseCsv(text);
-			if (!headerRow || rows.length === 0) {
-				fileError = "That file has no rows. Check it's a CSV with a header row.";
+			const [headerRow, ...allRows] = parseCsv(text);
+			const rows = allRows.filter((r) => r.some((c) => c.trim()));
+			if (!headerRow) {
+				fileError = 'That file is empty. Choose a CSV with column headers in the first row and one person per row below.';
+				return;
+			}
+			if (rows.length === 0) {
+				fileError = 'That file has no people in it. Add one person per row below the column headers, save it as CSV and choose it again.';
 				return;
 			}
 			const headers = headerRow.map((h) => h.trim());
@@ -66,7 +72,7 @@
 			}
 			file = { name: picked.name, text, headers, samples: rows.slice(0, 3), rows: rows.length };
 			const saved = data.mappings.find((m) => m.id === savedId);
-			mapping = saved ? applySavedMapping(saved.mapping, headers) : suggestMapping(headers);
+			mapping = saved ? applySavedMapping(saved.mapping, headers) : suggestMapping(headers, data.customFields);
 		} catch {
 			fileError = "Couldn't read that file. Save it as CSV and try again.";
 		} finally {
@@ -196,6 +202,33 @@
 			</label>
 		{/if}
 		{#if fileError}<p class="error" role="alert">{fileError}</p>{/if}
+		{#if !file}
+			<div class="template">
+				<a class="btn" href="/import/template.csv" download>Download template</a>
+				<span class="muted">A blank CSV with the right columns. Fill in one person per row.</span>
+			</div>
+			<details>
+				<summary>What goes in each column</summary>
+				<div class="scroll">
+					<table>
+						<thead><tr><th>Column</th><th>Example</th><th>Notes</th></tr></thead>
+						<tbody>
+							{#each TEMPLATE_COLUMNS as c (c.header)}
+								<tr>
+									<td class="strong">{c.header}</td>
+									<td>{c.example || '—'}</td>
+									<td class="muted">{[c.required ? 'Required' : null, c.note].filter(Boolean).join(' · ')}</td>
+								</tr>
+							{/each}
+							{#each data.customFields as name (name)}
+								<tr><td class="strong">{name}</td><td>—</td><td class="muted">Custom field</td></tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+				<p class="muted note">For people already in Lanyard, a blank cell clears what's saved. Delete any optional columns you aren't filling in.</p>
+			</details>
+		{/if}
 	</section>
 
 	{#if file && mapping}
@@ -501,6 +534,15 @@
 	.drop:focus-within {
 		border-color: var(--brand-line);
 		background: var(--brand-tint);
+	}
+	.template {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 12px;
+	}
+	.note {
+		margin: 10px 0 0;
 	}
 	.file {
 		display: flex;
